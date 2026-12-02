@@ -1,0 +1,48 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Regenerate account OpenAPI",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"Backend/scripts/export_openapi.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run Backend tests",
+			"type": "shell",
+			"command": "python",
+			"args": ["-m", "pytest", "tests", "-q"],
+			"options": {
+				"cwd": "${workspaceFolder}\\Backend"
+			},
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Analyze back-office Flutter",
+			"type": "shell",
+			"command": "flutter",
+			"args": ["analyze"],
+			"options": {
+				"cwd": "${workspaceFolder}\\Frontend\\edulab_backoffice\\edulab_backoffice"
+			},
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Analyze mobile Flutter",
+			"type": "shell",
+			"command": "flutter",
+			"args": ["analyze"],
+			"options": {
+				"cwd": "${workspaceFolder}\\Frontend\\edulab_mobile"
+			},
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}
