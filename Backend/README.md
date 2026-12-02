@@ -26,6 +26,12 @@ Il publie aussi les dix définitions de `Simulations/packages/labo_core` dans
 `tentative.resultat` aux comptes rendus des simulations.
 Appliquer ensuite, dans l'ordre, la migration
 [`20261201133000_comptes_identifiants.sql`](../supabase/migrations/20261201133000_comptes_identifiants.sql).
+Appliquer également
+[`20261202140000_vue_stats_ministere.sql`](../supabase/migrations/20261202140000_vue_stats_ministere.sql)
+pour (re)créer explicitement la vue agrégée utilisée par le tableau de bord du
+ministère. L'ordre est important : exécuter d'abord le schéma initial, puis les
+migrations horodatées suivantes. Cette migration ne lit que les tentatives
+agrégées par établissement et matière; elle n'expose aucun nom d'élève.
 Créer le premier utilisateur du ministère dans Supabase Authentication, puis
 exécuter [`seed_ministere.sql`](../supabase/seed_ministere.sql) dans le SQL Editor en
 remplaçant les valeurs d'exemple. Les comptes d'établissement, d'enseignant et
