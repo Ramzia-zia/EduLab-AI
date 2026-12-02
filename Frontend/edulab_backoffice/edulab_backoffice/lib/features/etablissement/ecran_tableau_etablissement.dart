@@ -41,7 +41,7 @@ class EcranTableauEtablissement extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${d.nom}',
+                      Text(d.nom,
                           style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: Espace.xs),
                       Container(
@@ -93,10 +93,21 @@ class EcranTableauEtablissement extends ConsumerWidget {
           flex_droite: 2,
           gauche: Panneau(
             titre: 'Gestion des comptes',
-            enfant: const MessageEtat(
-              icone: Icons.info_outline,
-              message:
-                  'Les routes sécurisées de gestion des comptes ne sont pas encore disponibles.',
+            enfant: Wrap(
+              spacing: Espace.xs,
+              runSpacing: Espace.xs,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: () => context.go('/etablissement/enseignants'),
+                  icon: const Icon(Icons.person_outline),
+                  label: const Text('Gérer les enseignants'),
+                ),
+                ElevatedButton.icon(
+                  onPressed: () => context.go('/etablissement/eleves'),
+                  icon: const Icon(Icons.school_outlined),
+                  label: const Text('Gérer les élèves'),
+                ),
+              ],
             ),
           ),
           droite: Panneau(

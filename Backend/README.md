@@ -24,24 +24,25 @@ Le script crée les tables, les règles RLS et les vues statistiques utilisées 
 Il publie aussi les dix définitions de `Simulations/packages/labo_core` dans
 `public.experience`, avec leurs règles de sécurité et conseils, et réserve
 `tentative.resultat` aux comptes rendus des simulations.
-Créer ensuite chaque utilisateur dans Supabase Auth, puis enregistrer son profil.
-Exemple pour un responsable d'établissement (remplacer les valeurs) :
+Appliquer ensuite, dans l'ordre, la migration
+[`20261201133000_comptes_identifiants.sql`](../supabase/migrations/20261201133000_comptes_identifiants.sql).
+Créer le premier utilisateur du ministère dans Supabase Authentication, puis
+exécuter [`seed_ministere.sql`](../supabase/seed_ministere.sql) dans le SQL Editor en
+remplaçant les valeurs d'exemple. Les comptes d'établissement, d'enseignant et
+d'élève sont ensuite créés par les routes sécurisées de l'API.
 
-```sql
-insert into public.etablissement (id, nom, commune, region)
-values ('<uuid-etablissement>', 'Lycée Exemple', 'Lomé', 'Maritime');
-
-insert into public.profil (id, role, etablissement_id, nom_complet)
-select id, 'etablissement', '<uuid-etablissement>', 'Nom du responsable'
-from auth.users
-where email = 'responsable@example.tg';
-```
-
-Les autres rôles valides sont `eleve`, `enseignant` et `ministere` (ce dernier
-doit avoir `etablissement_id = null`). Le profil doit être inséré par un
-administrateur de base de données, jamais depuis le client public.
-Ne jamais placer la clé `service_role` dans Flutter : le serveur vérifie le jeton
-utilisateur et les politiques RLS restent actives.
+Dans Render, définir `SUPABASE_CLE_SERVICE` avec la clé secrète Supabase. Elle
+n'est utilisée que par le backend pour les opérations privilégiées de gestion
+des comptes et la résolution de l'identifiant lors de la connexion; elle ne
+doit jamais être ajoutée au client Flutter. Son absence n'empêche pas le
+démarrage de l'API ni les routes qui fonctionnent avec `SUPABASE_CLE_ANON` et le
+jeton de l'utilisateur. Les rôles sont `eleve`, `enseignant`, `etablissement`
+et `ministere`; `ministere` est le sommet de la hiérarchie et a
+`etablissement_id = null`.
+Les e-mails sont facultatifs pour les comptes `eleve` et `enseignant`; sans
+adresse fournie, l'API génère un e-mail Auth technique sous
+`comptes.edulab.invalid`, sans jamais le renvoyer au client. Vérifier que
+Supabase Auth accepte ce domaine avant de créer ces comptes.
 En production, définir `CORS_ORIGINES` dans `.env` avec les origines exactes du
 back-office et du mobile web (séparées par des virgules).
 

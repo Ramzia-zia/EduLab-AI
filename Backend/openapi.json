@@ -102,6 +102,34 @@
         "title": "BilanExperience",
         "type": "object"
       },
+      "ChangementMotDePasse": {
+        "additionalProperties": false,
+        "properties": {
+          "nouveau_mot_de_passe": {
+            "maxLength": 128,
+            "minLength": 12,
+            "title": "Nouveau Mot De Passe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nouveau_mot_de_passe"
+        ],
+        "title": "ChangementMotDePasse",
+        "type": "object"
+      },
+      "ChangementMotDePasseReponse": {
+        "properties": {
+          "etat": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Etat",
+            "type": "string"
+          }
+        },
+        "title": "ChangementMotDePasseReponse",
+        "type": "object"
+      },
       "ClasseResume": {
         "properties": {
           "enseignant_id": {
@@ -138,6 +166,42 @@
         "title": "ClasseResume",
         "type": "object"
       },
+      "ConnexionParIdentifiant": {
+        "additionalProperties": false,
+        "properties": {
+          "identifiant": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Identifiant",
+            "type": "string"
+          },
+          "mot_de_passe": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Mot De Passe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifiant",
+          "mot_de_passe"
+        ],
+        "title": "ConnexionParIdentifiant",
+        "type": "object"
+      },
+      "ConnexionParIdentifiantReponse": {
+        "properties": {
+          "jeton_renouvellement": {
+            "title": "Jeton Renouvellement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jeton_renouvellement"
+        ],
+        "title": "ConnexionParIdentifiantReponse",
+        "type": "object"
+      },
       "DemandeSynchronisation": {
         "properties": {
           "evenements": {
@@ -154,6 +218,195 @@
           "evenements"
         ],
         "title": "DemandeSynchronisation",
+        "type": "object"
+      },
+      "EtablissementCreation": {
+        "additionalProperties": false,
+        "properties": {
+          "commune": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commune"
+          },
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "nom": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Nom",
+            "type": "string"
+          },
+          "nom_complet": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Nom Complet",
+            "type": "string"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "telephone": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telephone"
+          }
+        },
+        "required": [
+          "nom",
+          "nom_complet",
+          "email"
+        ],
+        "title": "EtablissementCreation",
+        "type": "object"
+      },
+      "EtablissementCree": {
+        "properties": {
+          "actif": {
+            "title": "Actif",
+            "type": "boolean"
+          },
+          "commune": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commune"
+          },
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identifiant": {
+            "title": "Identifiant",
+            "type": "string"
+          },
+          "mot_de_passe_provisoire": {
+            "title": "Mot De Passe Provisoire",
+            "type": "string"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "telephone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telephone"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "actif",
+          "email",
+          "identifiant",
+          "mot_de_passe_provisoire"
+        ],
+        "title": "EtablissementCree",
+        "type": "object"
+      },
+      "EtablissementResume": {
+        "properties": {
+          "actif": {
+            "title": "Actif",
+            "type": "boolean"
+          },
+          "commune": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commune"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "actif"
+        ],
+        "title": "EtablissementResume",
         "type": "object"
       },
       "EvenementEntrant": {
@@ -417,8 +670,57 @@
         "title": "MessageHistorique",
         "type": "object"
       },
+      "MotDePasseReinitialise": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "minLength": 3,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Email"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identifiant": {
+            "title": "Identifiant",
+            "type": "string"
+          },
+          "mot_de_passe_provisoire": {
+            "title": "Mot De Passe Provisoire",
+            "type": "string"
+          },
+          "nom_complet": {
+            "title": "Nom Complet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom_complet",
+          "identifiant",
+          "mot_de_passe_provisoire"
+        ],
+        "title": "MotDePasseReinitialise",
+        "type": "object"
+      },
       "ProfilCourant": {
         "properties": {
+          "doit_changer_mot_de_passe": {
+            "default": false,
+            "title": "Doit Changer Mot De Passe",
+            "type": "boolean"
+          },
           "etablissement_actif": {
             "anyOf": [
               {
@@ -458,6 +760,10 @@
             "title": "Id",
             "type": "string"
           },
+          "identifiant": {
+            "title": "Identifiant",
+            "type": "string"
+          },
           "nom": {
             "title": "Nom",
             "type": "string"
@@ -470,7 +776,8 @@
         "required": [
           "id",
           "nom",
-          "role"
+          "role",
+          "identifiant"
         ],
         "title": "ProfilCourant",
         "type": "object"
@@ -576,6 +883,37 @@
         "title": "ReponseErreur",
         "type": "object"
       },
+      "ReponseEtablissements": {
+        "properties": {
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/EtablissementResume"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "taille": {
+            "title": "Taille",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "elements",
+          "page",
+          "taille",
+          "total"
+        ],
+        "title": "ReponseEtablissements",
+        "type": "object"
+      },
       "ReponseSynchronisation": {
         "properties": {
           "resultats": {
@@ -591,6 +929,37 @@
           "resultats"
         ],
         "title": "ReponseSynchronisation",
+        "type": "object"
+      },
+      "ReponseUtilisateurs": {
+        "properties": {
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/UtilisateurResume"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "taille": {
+            "title": "Taille",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "elements",
+          "page",
+          "taille",
+          "total"
+        ],
+        "title": "ReponseUtilisateurs",
         "type": "object"
       },
       "ResultatEvenement": {
@@ -778,6 +1147,194 @@
           "debut_le"
         ],
         "title": "TentativeCreation",
+        "type": "object"
+      },
+      "UtilisateurCreation": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "minLength": 3,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Email"
+          },
+          "nom_complet": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Nom Complet",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "eleve",
+              "enseignant"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "telephone": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telephone"
+          }
+        },
+        "required": [
+          "nom_complet",
+          "role"
+        ],
+        "title": "UtilisateurCreation",
+        "type": "object"
+      },
+      "UtilisateurCree": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "minLength": 3,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Email"
+          },
+          "etablissement_id": {
+            "format": "uuid",
+            "title": "Etablissement Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identifiant": {
+            "title": "Identifiant",
+            "type": "string"
+          },
+          "mot_de_passe_provisoire": {
+            "title": "Mot De Passe Provisoire",
+            "type": "string"
+          },
+          "nom_complet": {
+            "title": "Nom Complet",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "eleve",
+              "enseignant"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "telephone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telephone"
+          }
+        },
+        "required": [
+          "id",
+          "nom_complet",
+          "identifiant",
+          "role",
+          "etablissement_id",
+          "mot_de_passe_provisoire"
+        ],
+        "title": "UtilisateurCree",
+        "type": "object"
+      },
+      "UtilisateurResume": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "minLength": 3,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Email"
+          },
+          "etablissement_id": {
+            "format": "uuid",
+            "title": "Etablissement Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identifiant": {
+            "title": "Identifiant",
+            "type": "string"
+          },
+          "nom_complet": {
+            "title": "Nom Complet",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "eleve",
+              "enseignant"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "telephone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telephone"
+          }
+        },
+        "required": [
+          "id",
+          "nom_complet",
+          "identifiant",
+          "role",
+          "etablissement_id"
+        ],
+        "title": "UtilisateurResume",
         "type": "object"
       },
       "ValidationError": {
@@ -1123,6 +1680,303 @@
         ]
       }
     },
+    "/connexion/identifiant": {
+      "post": {
+        "description": "Résout l'identifiant côté serveur et vérifie le mot de passe avec Supabase Auth. La réponse ne contient ni adresse e-mail ni jeton d'accès.",
+        "operationId": "connecter_par_identifiant_connexion_identifiant_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnexionParIdentifiant"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnexionParIdentifiantReponse"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "Cache-Control": {
+                "description": "no-store",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "Identifiant ou mot de passe incorrect."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "limite_atteinte : trop de requêtes"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "SUPABASE_CLE_SERVICE absente ou Supabase indisponible."
+          }
+        },
+        "summary": "Se connecter avec un identifiant",
+        "tags": [
+          "authentification"
+        ]
+      }
+    },
+    "/etablissements": {
+      "get": {
+        "description": "Rôle : ministere. Liste paginée des établissements.",
+        "operationId": "lister_etablissements_etablissements_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseEtablissements"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les établissements",
+        "tags": [
+          "comptes"
+        ]
+      },
+      "post": {
+        "description": "Rôle : ministere. L'identifiant et le mot de passe provisoire sont renvoyés une seule fois.",
+        "operationId": "creer_etablissement_etablissements_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EtablissementCreation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtablissementCree"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "conflit : identifiant déjà utilisé"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "corps_trop_gros : plus de 256 ko"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Créer un établissement et son compte de connexion",
+        "tags": [
+          "comptes"
+        ]
+      }
+    },
     "/experiences": {
       "get": {
         "description": "Catalogue des expériences. Tous les rôles connectés. Le corrigé n'est jamais renvoyé.",
@@ -1389,6 +2243,93 @@
         "summary": "Lire le profil courant",
         "tags": [
           "profil"
+        ]
+      }
+    },
+    "/mot-de-passe/initial": {
+      "post": {
+        "description": "Tout utilisateur authentifié peut remplacer son mot de passe provisoire.",
+        "operationId": "changer_mot_de_passe_initial_mot_de_passe_initial_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangementMotDePasse"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangementMotDePasseReponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Changer le mot de passe provisoire",
+        "tags": [
+          "comptes"
         ]
       }
     },
@@ -1935,6 +2876,312 @@
         "summary": "Détail d'une tentative",
         "tags": [
           "tentatives"
+        ]
+      }
+    },
+    "/utilisateurs": {
+      "get": {
+        "description": "Rôle : etablissement. Le rattachement vient du profil courant.",
+        "operationId": "lister_utilisateurs_utilisateurs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseUtilisateurs"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les enseignants et élèves de l'établissement courant",
+        "tags": [
+          "comptes"
+        ]
+      },
+      "post": {
+        "description": "Rôle : etablissement. L'établissement est fixé par le profil appelant; le mot de passe provisoire est renvoyé une seule fois.",
+        "operationId": "creer_utilisateur_utilisateurs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UtilisateurCreation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtilisateurCree"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "conflit : identifiant déjà utilisé"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "corps_trop_gros : plus de 256 ko"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Créer un enseignant ou un élève",
+        "tags": [
+          "comptes"
+        ]
+      }
+    },
+    "/utilisateurs/{utilisateur_id}/reinitialiser-mot-de-passe": {
+      "post": {
+        "description": "Rôle : etablissement. Le compte cible doit appartenir à l'établissement courant.",
+        "operationId": "reinitialiser_mot_de_passe_utilisateurs__utilisateur_id__reinitialiser_mot_de_passe_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "utilisateur_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Utilisateur Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MotDePasseReinitialise"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Réinitialiser le mot de passe provisoire d'un compte",
+        "tags": [
+          "comptes"
         ]
       }
     }

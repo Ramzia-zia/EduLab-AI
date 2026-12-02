@@ -6,8 +6,8 @@ import '../theme/theme.dart';
 
 String messageErreur(Object erreur) => switch (erreur) {
       ErreurApi(:final message) => message,
-      ErreurReseau() =>
-        'Pas de connexion. Réessaie quand tu as du réseau.',
+      ErreurReseau(:final message) =>
+        message ?? 'Pas de connexion. Réessaie quand tu as du réseau.',
       _ => 'Une erreur est survenue. Réessaie.',
     };
 

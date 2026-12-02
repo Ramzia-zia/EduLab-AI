@@ -17,14 +17,15 @@ class EcranConnexion extends ConsumerStatefulWidget {
 
 class _EtatConnexion extends ConsumerState<EcranConnexion> {
   final _cle = GlobalKey<FormState>();
-  final _email = TextEditingController();
+  final _identifiant = TextEditingController();
   final _motDePasse = TextEditingController();
+  bool _masque = true;
   bool _chargement = false;
   String? _erreur;
 
   @override
   void dispose() {
-    _email.dispose();
+    _identifiant.dispose();
     _motDePasse.dispose();
     super.dispose();
   }
@@ -37,7 +38,7 @@ class _EtatConnexion extends ConsumerState<EcranConnexion> {
     });
     try {
       final session = await ref.read(authentificationProvider).connecter(
-            _email.text.trim(),
+            _identifiant.text.trim(),
             _motDePasse.text,
           );
       if (mounted) ref.read(sessionProvider.notifier).connecter(session);
@@ -74,21 +75,31 @@ class _EtatConnexion extends ConsumerState<EcranConnexion> {
                     style: TextStyle(color: Couleurs.texteDiscret)),
                 const SizedBox(height: Espace.m),
                 TextFormField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  decoration:
-                      const InputDecoration(labelText: 'Adresse e-mail'),
-                  validator: (v) => (v == null || !v.contains('@'))
-                      ? 'Saisis une adresse e-mail valide.'
+                  controller: _identifiant,
+                  autofillHints: const [AutofillHints.username],
+                  decoration: const InputDecoration(
+                      labelText: 'Identifiant, e-mail ou numéro de téléphone'),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Saisis ton identifiant, ton e-mail ou ton numéro de téléphone.'
                       : null,
                 ),
                 const SizedBox(height: Espace.s),
                 TextFormField(
                   controller: _motDePasse,
-                  obscureText: true,
+                  obscureText: _masque,
                   autofillHints: const [AutofillHints.password],
-                  decoration: const InputDecoration(labelText: 'Mot de passe'),
+                  decoration: InputDecoration(
+                    labelText: 'Mot de passe',
+                    suffixIcon: IconButton(
+                      tooltip: _masque
+                          ? 'Afficher le mot de passe'
+                          : 'Masquer le mot de passe',
+                      onPressed: () => setState(() => _masque = !_masque),
+                      icon: Icon(_masque
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined),
+                    ),
+                  ),
                   validator: (v) => (v == null || v.isEmpty)
                       ? 'Saisis ton mot de passe.'
                       : null,

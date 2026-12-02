@@ -1,7 +1,8 @@
 from fastapi.routing import APIRoute
+from fastapi.testclient import TestClient
 
 from app.config import TAILLE_MAX_CORPS_OCTETS
-from app.main import app
+from app.main import app, creer_app
 from tests.conftest import entetes, verifier_erreur
 
 
@@ -27,10 +28,24 @@ def test_profil_courant(client):
         "id": "10000000-0000-4000-8000-000000000001",
         "nom": "eleve",
         "role": "eleve",
+        "identifiant": "EDU-0001",
+        "doit_changer_mot_de_passe": False,
         "etablissement_id": "00000000-0000-4000-8000-0000000000e1",
         "etablissement_nom": "Lycée de test",
         "etablissement_actif": True,
     }
+
+
+def test_backend_et_route_profil_fonctionnent_sans_cle_service(client, monkeypatch):
+    monkeypatch.delenv("SUPABASE_CLE_SERVICE", raising=False)
+    r = client.get("/moi", headers=entetes("eleve"))
+    assert r.status_code == 200
+
+
+def test_application_demarre_sans_cle_service(monkeypatch):
+    monkeypatch.delenv("SUPABASE_CLE_SERVICE", raising=False)
+    with TestClient(creer_app()) as client_sans_service:
+        assert client_sans_service.get("/nexiste-pas").status_code == 404
 
 
 def test_route_inconnue_meme_format(client):

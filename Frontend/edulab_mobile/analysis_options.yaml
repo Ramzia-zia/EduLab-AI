@@ -6,9 +6,12 @@ analyzer:
     - build/**
     - android/**
     - web/**
+    - EduLab-AI/**
 
 linter:
   rules:
     prefer_const_constructors: true
     prefer_const_declarations: true
     avoid_print: true
+
+

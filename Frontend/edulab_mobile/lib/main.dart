@@ -20,11 +20,12 @@ Future<void> main() async {
   );
 
   final depotLocal = await stockage.creerDepotLocal();
-  final session = SessionSupabase(Supabase.instance.client.auth);
+  late final SessionSupabase session;
   final api = ClientApiProvisoire(
     urlBase: Config.urlApi,
     jeton: () => session.jeton,
   );
+  session = SessionSupabase(Supabase.instance.client.auth, api);
 
   runApp(
     ProviderScope(

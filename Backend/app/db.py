@@ -47,6 +47,14 @@ def _verifier(reponse: httpx.Response) -> None:
         raise ErreurApi(
             422, "donnees_invalides", "Une référence envoyée n'existe pas.", {"raison": "reference_inconnue"}
         )
+    if code_pg == "23505":
+        raise ErreurApi(409, "conflit", "Cette adresse ou ce numéro est déjà associé à un compte.")
+    if code_pg == "23514":
+        raise ErreurApi(
+            422,
+            "donnees_invalides",
+            "Le numéro doit être au format +228 suivi de 8 chiffres et ne peut pas être associé à un élève.",
+        )
     raise ErreurApi(
         502, "base_indisponible", "La base de données a répondu avec une erreur.", {"statut_base": reponse.status_code}
     )
@@ -74,6 +82,26 @@ class SupabaseClient:
         _verifier(reponse)
         return reponse.json()
 
+    async def authentifier_par_email(
+        self, email: str, mot_de_passe: str
+    ) -> str | None:
+        """Vérifie les identifiants via Auth et ne conserve que le jeton de renouvellement."""
+        reponse = await self._envoyer(
+            "POST",
+            "/auth/v1/token",
+            self._cle_anon,
+            params={"grant_type": "password"},
+            json={"email": email, "password": mot_de_passe},
+        )
+        if reponse.status_code in (400, 401, 422, 429):
+            return None
+        _verifier(reponse)
+        session = reponse.json()
+        jeton = session.get("refresh_token") if isinstance(session, dict) else None
+        if not isinstance(jeton, str) or not jeton:
+            raise ErreurApi(502, "base_indisponible", "Réponse de connexion invalide.")
+        return jeton
+
     async def select(self, jeton: str, table: str, params: dict[str, str]) -> list[dict[str, Any]]:
         reponse = await self._envoyer("GET", f"/rest/v1/{table}", jeton, params=params)
         _verifier(reponse)
@@ -97,6 +125,193 @@ class SupabaseClient:
         reponse = await self._envoyer("POST", f"/rest/v1/{table}", jeton, json=lignes, params=params, entetes=entetes)
         _verifier(reponse)
         return reponse.json()
+
+class SupabaseServiceClient:
+    """Opérations privilégiées Supabase; cette clé ne quitte jamais le backend."""
+
+    def __init__(self, http: httpx.AsyncClient, url: str, cle_service: str) -> None:
+        self._http = http
+        self._url = url.rstrip("/")
+        self._cle_service = cle_service
+
+    async def _envoyer(self, methode: str, chemin: str, **options: Any) -> httpx.Response:
+        entetes = {
+            "apikey": self._cle_service,
+            "Authorization": f"Bearer {self._cle_service}",
+        }
+        entetes.update(options.pop("headers", {}))
+        try:
+            return await self._http.request(
+                methode, f"{self._url}{chemin}", headers=entetes, **options
+            )
+        except httpx.HTTPError as exc:
+            raise ErreurApi(503, "base_indisponible", "Supabase ne répond pas.") from exc
+
+    async def resoudre_identifiant_auth(self, identifiant: str) -> str | None:
+        reponse = await self._envoyer(
+            "POST",
+            "/rest/v1/rpc/resoudre_identifiant",
+            json={"p_identifiant": identifiant},
+        )
+        _verifier(reponse)
+        email = reponse.json()
+        return email if isinstance(email, str) and email else None
+
+    async def creer_utilisateur_auth(
+        self,
+        email: str,
+        mot_de_passe: str,
+        nom_complet: str,
+        telephone: str | None = None,
+    ) -> dict[str, Any]:
+        reponse = await self._envoyer(
+            "POST",
+            "/auth/v1/admin/users",
+            json={
+                "email": email,
+                "password": mot_de_passe,
+                "email_confirm": True,
+                **(
+                    {"phone": telephone, "phone_confirm": True}
+                    if telephone is not None
+                    else {}
+                ),
+                "user_metadata": {
+                    "nom_complet": nom_complet,
+                },
+                "app_metadata": {"doit_changer_mot_de_passe": True},
+            },
+        )
+        if reponse.status_code in (400, 409, 422):
+            try:
+                erreur = reponse.json()
+            except ValueError:
+                erreur = {}
+            code = str(erreur.get("code", "")) if isinstance(erreur, dict) else ""
+            message = str(erreur.get("msg", "")) if isinstance(erreur, dict) else ""
+            if code in ("email_exists", "user_already_exists") or "already been registered" in message.lower():
+                raise ErreurApi(409, "conflit", "Cette adresse e-mail est déjà utilisée.")
+            if code in ("phone_exists", "phone_already_exists"):
+                raise ErreurApi(
+                    409,
+                    "conflit",
+                    "Ce numéro de téléphone est déjà associé à un compte.",
+                )
+            if reponse.status_code == 422:
+                raise ErreurApi(422, "donnees_invalides", "L'adresse e-mail n'est pas valide.")
+        _verifier(reponse)
+        utilisateur = reponse.json()
+        if not isinstance(utilisateur, dict) or not utilisateur.get("id"):
+            raise ErreurApi(502, "base_indisponible", "Supabase n'a pas renvoyé le compte créé.")
+        return utilisateur
+
+    async def lire_utilisateur_auth(self, utilisateur_id: str) -> dict[str, Any]:
+        reponse = await self._envoyer(
+            "GET", f"/auth/v1/admin/users/{utilisateur_id}"
+        )
+        if reponse.status_code == 404:
+            raise ErreurApi(502, "base_indisponible", "Le compte Auth associé est introuvable.")
+        _verifier(reponse)
+        utilisateur = reponse.json()
+        if not isinstance(utilisateur, dict):
+            raise ErreurApi(502, "base_indisponible", "Réponse de compte Auth invalide.")
+        return utilisateur
+
+    async def reinitialiser_mot_de_passe_auth(
+        self, utilisateur_id: str, mot_de_passe: str
+    ) -> None:
+        reponse = await self._envoyer(
+            "PUT",
+            f"/auth/v1/admin/users/{utilisateur_id}",
+            json={
+                "password": mot_de_passe,
+                "app_metadata": {"doit_changer_mot_de_passe": True},
+            },
+        )
+        _verifier(reponse)
+
+    async def changer_mot_de_passe_initial(
+        self, utilisateur_id: str, mot_de_passe: str
+    ) -> None:
+        reponse = await self._envoyer(
+            "PUT",
+            f"/auth/v1/admin/users/{utilisateur_id}",
+            json={
+                "password": mot_de_passe,
+                "app_metadata": {"doit_changer_mot_de_passe": False},
+            },
+        )
+        _verifier(reponse)
+
+    async def supprimer_utilisateur_auth(self, utilisateur_id: str) -> None:
+        reponse = await self._envoyer(
+            "DELETE", f"/auth/v1/admin/users/{utilisateur_id}"
+        )
+        _verifier(reponse)
+
+    async def select(
+        self, table: str, params: dict[str, str]
+    ) -> list[dict[str, Any]]:
+        reponse = await self._envoyer(
+            "GET", f"/rest/v1/{table}", params=params
+        )
+        _verifier(reponse)
+        donnees = reponse.json()
+        if not isinstance(donnees, list):
+            raise ErreurApi(502, "base_indisponible", "Réponse de liste invalide.")
+        return donnees
+
+    async def select_tout(
+        self, table: str, params: dict[str, str]
+    ) -> list[dict[str, Any]]:
+        if "order" not in params:
+            raise ValueError("select_tout exige un paramètre 'order'")
+        lignes: list[dict[str, Any]] = []
+        decalage = 0
+        while True:
+            page = await self.select(
+                table,
+                {**params, "limit": str(TAILLE_PAGE), "offset": str(decalage)},
+            )
+            lignes.extend(page)
+            if len(page) < TAILLE_PAGE:
+                return lignes
+            decalage += TAILLE_PAGE
+
+    async def insert(
+        self, table: str, ligne: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        reponse = await self._envoyer(
+            "POST",
+            f"/rest/v1/{table}",
+            json=[ligne],
+            headers={"Prefer": "return=representation"},
+        )
+        _verifier(reponse)
+        donnees = reponse.json()
+        if not isinstance(donnees, list):
+            raise ErreurApi(502, "base_indisponible", "Réponse d'insertion invalide.")
+        return donnees
+
+    async def supprimer_ligne(self, table: str, identifiant: str) -> None:
+        reponse = await self._envoyer(
+            "DELETE",
+            f"/rest/v1/{table}",
+            params={"id": f"eq.{identifiant}"},
+        )
+        _verifier(reponse)
+
+    async def mettre_a_jour_profil(
+        self, utilisateur_id: str, valeurs: dict[str, Any]
+    ) -> None:
+        reponse = await self._envoyer(
+            "PATCH",
+            "/rest/v1/profil",
+            params={"id": f"eq.{utilisateur_id}"},
+            json=valeurs,
+            headers={"Prefer": "return=minimal"},
+        )
+        _verifier(reponse)
 
 
 async def select_tout(

@@ -1,5 +1,5 @@
 // Écran : lib/features/connexion/ecran_connexion.dart
-// Route appelée : Supabase Auth (signInWithPassword), puis GET /moi (contrat chap. 3).
+// L'identifiant est résolu dans Supabase, puis vérifié par Supabase Auth.
 // États : chargement (bouton en attente), vide (sans objet), erreur (message sous le formulaire).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,7 +18,7 @@ class EcranConnexion extends ConsumerStatefulWidget {
 
 class _EtatEcranConnexion extends ConsumerState<EcranConnexion> {
   final _cle = GlobalKey<FormState>();
-  final _email = TextEditingController();
+  final _identifiant = TextEditingController();
   final _motDePasse = TextEditingController();
   bool _masque = true;
   bool _enCours = false;
@@ -26,7 +26,7 @@ class _EtatEcranConnexion extends ConsumerState<EcranConnexion> {
 
   @override
   void dispose() {
-    _email.dispose();
+    _identifiant.dispose();
     _motDePasse.dispose();
     super.dispose();
   }
@@ -40,7 +40,7 @@ class _EtatEcranConnexion extends ConsumerState<EcranConnexion> {
     try {
       await ref
           .read(sessionProvider.notifier)
-          .connecter(_email.text.trim(), _motDePasse.text);
+          .connecter(_identifiant.text.trim(), _motDePasse.text);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -101,14 +101,13 @@ class _EtatEcranConnexion extends ConsumerState<EcranConnexion> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           TextFormField(
-                            controller: _email,
-                            keyboardType: TextInputType.emailAddress,
+                            controller: _identifiant,
                             autofillHints: const [AutofillHints.username],
                             textInputAction: TextInputAction.next,
                             decoration:
-                                const InputDecoration(labelText: 'Adresse e-mail'),
-                            validator: (v) => (v == null || !v.contains('@'))
-                                ? 'Écris ton adresse e-mail.'
+                                const InputDecoration(labelText: 'Identifiant'),
+                            validator: (v) => (v == null || v.trim().isEmpty)
+                                ? 'Saisis ton identifiant.'
                                 : null,
                           ),
                           const SizedBox(height: Espace.x2),

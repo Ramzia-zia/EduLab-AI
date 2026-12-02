@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../donnees/modeles_provisoires.dart';
 import '../theme/theme.dart';
 
-enum _Ancrage { gauche, centre, droite }
+enum _Ancrage { centre, droite }
 
 void _ecrire(Canvas canvas, String texte, Offset point,
     {_Ancrage ancrage = _Ancrage.centre,

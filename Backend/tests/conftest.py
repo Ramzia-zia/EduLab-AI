@@ -9,7 +9,15 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from app.dependances import get_db, get_fournisseur_ia, get_limiteur
+from app.dependances import (
+    get_db,
+    get_fournisseur_ia,
+    get_limiteur,
+    get_limiteur_connexion_global,
+    get_limiteur_connexion_identifiant,
+    get_limiteur_connexion_ip,
+    get_service_db,
+)
 from app.erreurs import ErreurApi
 from app.main import creer_app
 from app.services.limiteur import LimiteurDebit
@@ -39,12 +47,20 @@ class FausseBase:
         self.tables: dict[str, list[dict[str, Any]]] = {}
         self.jetons: dict[str, dict[str, Any]] = {}
         self.appels: list[tuple[str, str, Any]] = []
+        self.authentifications: list[tuple[str, str]] = []
+        self.sessions_auth: dict[tuple[str, str], str] = {}
 
     def ajouter(self, table: str, *lignes: dict[str, Any]) -> None:
         self.tables.setdefault(table, []).extend(dict(ligne) for ligne in lignes)
 
     async def utilisateur(self, jeton: str):
         return self.jetons.get(jeton)
+
+    async def authentifier_par_email(
+        self, email: str, mot_de_passe: str
+    ) -> str | None:
+        self.authentifications.append((email, mot_de_passe))
+        return self.sessions_auth.get((email, mot_de_passe))
 
     @staticmethod
     def _correspond(ligne: dict[str, Any], params: dict[str, str]) -> bool:
@@ -90,6 +106,88 @@ class FausseBase:
         return {table for (action, table, _) in self.appels if action == "select"}
 
 
+class FausseSupabaseService:
+    def __init__(self) -> None:
+        self.utilisateurs: dict[str, dict[str, Any]] = {}
+        self.tables: dict[str, list[dict[str, Any]]] = {}
+
+    async def creer_utilisateur_auth(
+        self,
+        email: str,
+        mot_de_passe: str,
+        nom_complet: str,
+        telephone: str | None = None,
+    ):
+        if any(c["email"] == email for c in self.utilisateurs.values()):
+            raise ErreurApi(409, "conflit", "Cette adresse e-mail est déjà utilisée.")
+        if telephone is not None and any(
+            c.get("phone") == telephone for c in self.utilisateurs.values()
+        ):
+            raise ErreurApi(
+                409,
+                "conflit",
+                "Ce numéro de téléphone est déjà associé à un compte.",
+            )
+        utilisateur = {
+            "id": nouvel_uuid(),
+            "email": email,
+            "phone": telephone,
+            "user_metadata": {
+                "nom_complet": nom_complet,
+            },
+            "app_metadata": {"doit_changer_mot_de_passe": True},
+        }
+        self.utilisateurs[utilisateur["id"]] = utilisateur
+        return utilisateur
+
+    async def resoudre_identifiant_auth(self, identifiant: str) -> str | None:
+        for profil in self.tables.get("profil", []):
+            if profil.get("identifiant", "").casefold() == identifiant.casefold():
+                utilisateur = self.utilisateurs.get(profil["id"], {})
+                return utilisateur.get("email")
+        return None
+
+    async def lire_utilisateur_auth(self, utilisateur_id: str):
+        if utilisateur_id not in self.utilisateurs:
+            raise ErreurApi(502, "base_indisponible", "Compte Auth introuvable.")
+        return self.utilisateurs[utilisateur_id]
+
+    async def reinitialiser_mot_de_passe_auth(self, utilisateur_id: str, mot_de_passe: str):
+        self.utilisateurs[utilisateur_id]["mot_de_passe"] = mot_de_passe
+        self.utilisateurs[utilisateur_id]["app_metadata"][
+            "doit_changer_mot_de_passe"
+        ] = True
+
+    async def changer_mot_de_passe_initial(self, utilisateur_id: str, mot_de_passe: str):
+        self.utilisateurs[utilisateur_id]["mot_de_passe"] = mot_de_passe
+        self.utilisateurs[utilisateur_id]["app_metadata"][
+            "doit_changer_mot_de_passe"
+        ] = False
+
+    async def supprimer_utilisateur_auth(self, utilisateur_id: str):
+        self.utilisateurs.pop(utilisateur_id, None)
+
+    async def insert(self, table: str, ligne: dict[str, Any]):
+        self.tables.setdefault(table, []).append(dict(ligne))
+        return [dict(ligne)]
+
+    async def select(self, table: str, params: dict[str, str]):
+        return list(self.tables.get(table, []))
+
+    async def select_tout(self, table: str, params: dict[str, str]):
+        return list(self.tables.get(table, []))
+
+    async def supprimer_ligne(self, table: str, identifiant: str):
+        self.tables[table] = [
+            ligne for ligne in self.tables.get(table, []) if ligne.get("id") != identifiant
+        ]
+
+    async def mettre_a_jour_profil(self, utilisateur_id: str, valeurs: dict[str, Any]):
+        for ligne in self.tables.get("profil", []):
+            if ligne.get("id") == utilisateur_id:
+                ligne.update(valeurs)
+
+
 class FausseIA:
     def __init__(self) -> None:
         self.reponse = "Regarde la couleur de la solution. Que se passe-t-il quand tu ajoutes une goutte ?"
@@ -115,6 +213,8 @@ def base() -> FausseBase:
                 "role": role,
                 "etablissement_id": None if role == "ministere" else ETAB,
                 "nom_complet": role,
+                "identifiant": f"EDU-{uid[-4:]}",
+                "doit_changer_mot_de_passe": False,
             },
         )
     b.ajouter("etablissement", {"id": ETAB, "nom": "Lycée de test", "actif": True})
@@ -146,6 +246,34 @@ def client(base: FausseBase, ia: FausseIA) -> TestClient:
     app.dependency_overrides[get_fournisseur_ia] = lambda: ia
     limiteur = LimiteurDebit(maximum=10, fenetre_s=60.0)
     app.dependency_overrides[get_limiteur] = lambda: limiteur
+    return TestClient(app)
+
+
+@pytest.fixture
+def service_db() -> FausseSupabaseService:
+    return FausseSupabaseService()
+
+
+@pytest.fixture
+def client_comptes(base: FausseBase, ia: FausseIA, service_db: FausseSupabaseService):
+    app = creer_app()
+    app.dependency_overrides[get_db] = lambda: base
+    app.dependency_overrides[get_service_db] = lambda: service_db
+    app.dependency_overrides[get_fournisseur_ia] = lambda: ia
+    limiteur = LimiteurDebit(10, 60.0)
+    limiteur_connexion_global = LimiteurDebit(1000, 60.0)
+    limiteur_connexion_ip = LimiteurDebit(30, 60.0)
+    limiteur_connexion_identifiant = LimiteurDebit(5, 60.0)
+    app.dependency_overrides[get_limiteur] = lambda: limiteur
+    app.dependency_overrides[get_limiteur_connexion_global] = (
+        lambda: limiteur_connexion_global
+    )
+    app.dependency_overrides[get_limiteur_connexion_ip] = (
+        lambda: limiteur_connexion_ip
+    )
+    app.dependency_overrides[
+        get_limiteur_connexion_identifiant
+    ] = lambda: limiteur_connexion_identifiant
     return TestClient(app)
 
 

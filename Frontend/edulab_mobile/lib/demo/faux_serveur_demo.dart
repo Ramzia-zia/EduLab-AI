@@ -13,6 +13,9 @@ class SessionDemo implements DepotSession {
   String? get jeton => _jeton;
 
   @override
+  bool get doitChangerMotDePasse => false;
+
+  @override
   Future<void> connecter(String email, String motDePasse) async {
     await Future<void>.delayed(const Duration(milliseconds: 600));
     _jeton = 'demo';
@@ -24,7 +27,15 @@ class SessionDemo implements DepotSession {
 
 class ApiDemo implements ApiEdulab {
   @override
+  Future<String> connecterParIdentifiant(
+          String identifiant, String motDePasse) async =>
+      'demo';
+
+  @override
   Future<Profil> moi() async => profilDemo;
+
+  @override
+  Future<void> changerMotDePasseInitial(String nouveauMotDePasse) async {}
 
   @override
   Future<List<ExperienceResume>> experiences(

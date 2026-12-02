@@ -36,6 +36,16 @@ def test_demarrer_normal(client, base):
     assert base.tables["tentative"][0]["debut_le"] == "2026-11-08T08:30:00+00:00"  # converti en UTC
 
 
+def test_tentatives_fonctionnent_sans_cle_service(client, monkeypatch):
+    monkeypatch.delenv("SUPABASE_CLE_SERVICE", raising=False)
+    reponse = client.post(
+        "/tentatives",
+        json=corps_tentative(),
+        headers=entetes("eleve"),
+    )
+    assert reponse.status_code == 201, reponse.text
+
+
 def test_synchroniser_fin_tentative_terminee(client, base):
     corps = corps_tentative(
         fin_le="2026-11-08T09:35:00Z",

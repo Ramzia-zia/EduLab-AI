@@ -108,6 +108,11 @@ class FauxServeur implements ApiEdulab {
   int? coupureApresLots;
 
   @override
+  Future<String> connecterParIdentifiant(
+          String identifiant, String motDePasse) async =>
+      'faux-refresh-token';
+
+  @override
   Future<List<ResultatSync>> sync(SyncLot lot) async {
     if (horsLigne ||
         (coupureApresLots != null && lots.length >= coupureApresLots!)) {
@@ -128,6 +133,9 @@ class FauxServeur implements ApiEdulab {
           ResultatSync(id: id, statut: 'accepte'),
     ];
   }
+
+  @override
+  Future<void> changerMotDePasseInitial(String nouveauMotDePasse) async {}
 
   @override
   Future<AssistantReponse> assistant(AssistantDemande demande) async =>

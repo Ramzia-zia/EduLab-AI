@@ -76,6 +76,17 @@ def refuse(url, qui, sql) -> bool:
     return r.returncode != 0 and ("row-level security" in r.stderr or "permission denied" in r.stderr)
 
 
+def test_resolution_identifiant_est_reservee_au_backend(url):
+    resultat = _psql(
+        url,
+        "select has_function_privilege('anon', 'public.resoudre_identifiant(text)', 'EXECUTE')"
+        " || '|' || has_function_privilege('authenticated', 'public.resoudre_identifiant(text)', 'EXECUTE')"
+        " || '|' || has_function_privilege('service_role', 'public.resoudre_identifiant(text)', 'EXECUTE');",
+    )
+    assert resultat.returncode == 0, resultat.stderr
+    assert resultat.stdout.strip() == "false|false|true"
+
+
 def ids(table, colonne="id"):
     return f"select string_agg(left({colonne}::text, 2), ',' order by {colonne}) from public.{table}"
 
@@ -153,6 +164,51 @@ def test_vue_stats_ministere(url, qui, attendu):
 def test_le_ministere_ne_lit_aucune_table_d_eleves(url):
     for table in ("tentative", "evenement_tentative", "inscription", "classe"):
         assert lire(url, "m", f"select count(*) from public.{table}") == "0", table
+
+
+@pytest.mark.parametrize(
+    "qui, attendu",
+    [("e1", "0"), ("p1", "0"), ("chefA", "3"), ("chefB", "1"), ("m", "5")],
+)
+def test_telephones_visibles_seulement_par_etablissement_et_ministere(
+    url, qui, attendu
+):
+    assert lire(url, qui, "select count(*) from public.profil_telephone") == attendu
+
+
+def test_la_base_refuse_un_telephone_pour_un_eleve(url):
+    r = _psql(
+        url,
+        "insert into public.profil_telephone (profil_id, telephone) "
+        "values ('00000000-0000-4000-8000-000000000001', '+22890000099')",
+    )
+    assert r.returncode != 0
+
+
+def test_la_base_refuse_un_numero_deja_utilise(url):
+    nouvel_enseignant = "00000000-0000-4000-8000-000000000009"
+    r = _psql(
+        url,
+        "insert into public.profil "
+        "(id, role, etablissement_id, nom_complet, identifiant) "
+        f"values ('{nouvel_enseignant}', 'enseignant', "
+        "'aaaaaaaa-0000-4000-8000-000000000001', 'nouvel enseignant', "
+        "'EDU-00000000000040008000000000000009'); "
+        "insert into public.profil_telephone (profil_id, telephone) "
+        f"values ('{nouvel_enseignant}', '+22890000001')",
+    )
+    assert r.returncode != 0
+
+
+def test_identifiant_resout_uniquement_l_adresse_auth(url):
+    resultat = _psql(
+        url,
+        "begin; set local role service_role; "
+        "select public.resoudre_identifiant('EDU-00000000000040008000000000000008'); "
+        "rollback;",
+    )
+    assert resultat.returncode == 0, resultat.stderr
+    assert resultat.stdout.strip() == "test8@example.tg"
 
 
 # ------------------------------------------------------------------ écriture

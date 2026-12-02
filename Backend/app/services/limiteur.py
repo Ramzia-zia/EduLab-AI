@@ -19,9 +19,12 @@ class LimiteurDebit:
     def verifier(self, cle: str) -> int | None:
         """Enregistre un appel. Renvoie None si autorisé, sinon le nombre de secondes à attendre."""
         maintenant = self._horloge()
+        for cle_existante, appels in tuple(self._appels.items()):
+            while appels and maintenant - appels[0] >= self._fenetre:
+                appels.popleft()
+            if not appels:
+                del self._appels[cle_existante]
         file = self._appels.setdefault(cle, deque())
-        while file and maintenant - file[0] >= self._fenetre:
-            file.popleft()
         if len(file) >= self._maximum:
             return max(1, math.ceil(self._fenetre - (maintenant - file[0])))
         file.append(maintenant)

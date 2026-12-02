@@ -1,7 +1,11 @@
 -- Données de test (exécutées en superutilisateur, donc sans RLS).
 -- Établissement A : élève e1 (classe C1), élève e2 (sans classe), profs p1 (C1) et p2 (C2), chef A.
 -- Établissement B : élève e3, chef B.  Ministère : m.
-insert into auth.users (id) select ('00000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid from generate_series(1, 20) n;
+insert into auth.users (id, email)
+select
+  ('00000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid,
+  'test' || n || '@example.tg'
+from generate_series(1, 20) n;
 
 insert into public.etablissement (id, nom) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'Lycée A'),
@@ -16,6 +20,13 @@ insert into public.profil (id, role, etablissement_id, nom_complet) values
   ('00000000-0000-4000-8000-000000000006', 'etablissement', 'aaaaaaaa-0000-4000-8000-000000000001', 'chefA'),
   ('00000000-0000-4000-8000-000000000007', 'etablissement', 'bbbbbbbb-0000-4000-8000-000000000001', 'chefB'),
   ('00000000-0000-4000-8000-000000000008', 'ministere',     null,                                   'm');
+
+insert into public.profil_telephone (profil_id, telephone) values
+  ('00000000-0000-4000-8000-000000000004', '+22890000001'),
+  ('00000000-0000-4000-8000-000000000005', '+22890000002'),
+  ('00000000-0000-4000-8000-000000000006', '+22890000003'),
+  ('00000000-0000-4000-8000-000000000007', '+22890000004'),
+  ('00000000-0000-4000-8000-000000000008', '+22890000005');
 
 insert into public.classe (id, etablissement_id, enseignant_id, nom, niveau) values
   ('c1c1c1c1-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004', 'C1', 'seconde'),

@@ -8,7 +8,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import TAILLE_MAX_CORPS_OCTETS
 from app.erreurs import installer_gestionnaires
 from app.limite_corps import LimiteTailleCorps
-from app.routers import assistant, classes, experiences, profil, stats, tentatives
+from app.routers import (
+    assistant,
+    classes,
+    comptes,
+    connexion,
+    experiences,
+    profil,
+    stats,
+    tentatives,
+)
 
 
 @asynccontextmanager
@@ -39,7 +48,16 @@ def creer_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type", "Accept"],
     )
     installer_gestionnaires(app)
-    for module in (profil, experiences, tentatives, assistant, classes, stats):
+    for module in (
+        profil,
+        experiences,
+        tentatives,
+        assistant,
+        classes,
+        stats,
+        comptes,
+        connexion,
+    ):
         app.include_router(module.router)
     return app
 

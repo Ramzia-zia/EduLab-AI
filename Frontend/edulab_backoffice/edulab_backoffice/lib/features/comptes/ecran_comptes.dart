@@ -1,9 +1,9 @@
-// Gestion des comptes enseignants / eleves.
-// L'ETABLISSEMENT cree les comptes (peut_creer = true). L'administrateur consulte seulement.
-// Routes : [AJOUT] GET /etablissements/{id}/comptes, POST, PATCH /comptes/{id},
-// DELETE /comptes/{id}. Import CSV : POST /etablissements/{id}/import (contrat v0.1).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'telecharger_csv_stub.dart'
+    if (dart.library.js_interop) 'telecharger_csv_web.dart'
+    as telechargement_csv;
 
 import '../../core/donnees/depot.dart';
 import '../../core/donnees/modeles_provisoires.dart';
@@ -11,6 +11,7 @@ import '../../core/theme/theme.dart';
 import '../../core/widgets/cartes.dart';
 import '../../core/widgets/etat.dart';
 import 'dialogue_compte.dart';
+import 'dialogue_identifiants.dart';
 import 'dialogue_import_csv.dart';
 import 'table_comptes.dart';
 
@@ -31,54 +32,116 @@ class EcranComptes extends ConsumerStatefulWidget {
 
 class _EtatEcranComptes extends ConsumerState<EcranComptes> {
   String _recherche = '';
+  bool _enCours = false;
+  String? _erreurAction;
 
   Future<void> _creer() async {
     final compte =
         await afficherDialogueCompte(context, role_initial: widget.role_compte);
     if (compte == null || !mounted) return;
-    ref.read(comptesProvider.notifier).creer(compte);
-    _message('Compte créé pour ${compte.nom}.');
+    await _executer(() async {
+      final resultat = await ref.read(comptesProvider.notifier).creer(compte);
+      ref.invalidate(comptesProvider);
+      if (mounted) {
+        await afficherIdentifiants(context, [resultat.identifiants]);
+      }
+    });
   }
 
-  Future<void> _modifier(Compte compte) async {
-    final modifie = await afficherDialogueCompte(context,
-        role_initial: compte.role, existant: compte);
-    if (modifie == null || !mounted) return;
-    ref.read(comptesProvider.notifier).modifier(modifie);
-    _message('Compte modifié.');
-  }
-
-  Future<void> _supprimer(Compte compte) async {
+  Future<void> _reinitialiser(Compte compte) async {
     final confirme = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer ce compte ?'),
-        content: Text('Le compte de ${compte.nom} sera supprimé.'),
+        title: const Text('Réinitialiser le mot de passe ?'),
+        content: Text(
+            'Un nouveau mot de passe provisoire sera généré pour ${compte.nom}.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
               child: const Text('Annuler')),
           ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Couleurs.rouge),
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Supprimer')),
+              child: const Text('Réinitialiser')),
         ],
       ),
     );
     if (confirme != true || !mounted) return;
-    ref.read(comptesProvider.notifier).supprimer(compte.id);
-    _message('Compte supprimé.');
+    await _executer(() async {
+      final identifiants = await ref
+          .read(comptesProvider.notifier)
+          .reinitialiserMotDePasse(compte.id);
+      if (mounted) await afficherIdentifiants(context, [identifiants]);
+    });
   }
 
   Future<void> _importer() async {
-    final comptes = await afficherImportCsv(context);
+    final comptes = await afficherImportCsv(
+      context,
+      role_compte: widget.role_compte,
+    );
     if (comptes == null || !mounted) return;
-    ref.read(comptesProvider.notifier).creerPlusieurs(comptes);
-    _message('${comptes.length} compte(s) importé(s).');
+    await _executer(() async {
+      final resultats = <IdentifiantsCompte>[];
+      final echecs = <String>[];
+      for (var index = 0; index < comptes.length; index++) {
+        try {
+          final resultat =
+              await ref.read(comptesProvider.notifier).creer(comptes[index]);
+          resultats.add(resultat.identifiants);
+        } on Object catch (erreur) {
+          echecs.add('Ligne ${index + 2} : $erreur');
+        }
+      }
+      if (resultats.isNotEmpty) ref.invalidate(comptesProvider);
+      if (mounted) {
+        await afficherIdentifiants(context, resultats, echecs: echecs);
+      }
+    });
   }
 
-  void _message(String texte) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(texte)));
+  Future<void> _executer(Future<void> Function() action) async {
+    setState(() {
+      _enCours = true;
+      _erreurAction = null;
+    });
+    try {
+      await action();
+    } on Object catch (erreur) {
+      if (mounted) setState(() => _erreurAction = '$erreur');
+    } finally {
+      if (mounted) setState(() => _enCours = false);
+    }
+  }
+
+  void _telecharger(List<Compte> comptes) {
+    String cellule(String valeur) => '"${valeur.replaceAll('"', '""')}"';
+    final enseignants = widget.role_compte == 'enseignant';
+    final lignes = [
+      enseignants
+          ? 'nom_complet,identifiant,email,telephone,role'
+          : 'nom_complet,identifiant,email,role',
+      for (final compte in comptes)
+        (enseignants
+                ? [
+                    cellule(compte.nom),
+                    cellule(compte.identifiant),
+                    cellule(compte.email),
+                    cellule(compte.telephone ?? ''),
+                    cellule(compte.role),
+                  ]
+                : [
+                    cellule(compte.nom),
+                    cellule(compte.identifiant),
+                    cellule(compte.email),
+                    cellule(compte.role),
+                  ])
+            .join(','),
+    ].join('\r\n');
+    telechargement_csv.telechargerCsv(
+      '\uFEFF$lignes',
+      'comptes_edulab.csv',
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +156,9 @@ class _EtatEcranComptes extends ConsumerState<EcranComptes> {
             .where((c) =>
                 _recherche.isEmpty ||
                 c.nom.toLowerCase().contains(_recherche) ||
-                c.email.toLowerCase().contains(_recherche))
+                c.email.toLowerCase().contains(_recherche) ||
+                c.identifiant.toLowerCase().contains(_recherche) ||
+                (c.telephone?.contains(_recherche) ?? false))
             .toList();
         return PageDefilante(enfants: [
           EnTetePage(
@@ -105,29 +170,48 @@ class _EtatEcranComptes extends ConsumerState<EcranComptes> {
           Panneau(
             titre:
                 '${filtres.length} ${enseignants ? 'enseignant(s)' : 'élève(s)'}',
-            droite: widget.peut_creer
-                ? Wrap(
-                    spacing: Espace.xs,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: _importer,
-                        style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(
-                                Taille.zoneTactile, Taille.zoneTactile)),
-                        icon: const Icon(Icons.upload_file, size: 18),
-                        label: const Text('Importer un CSV'),
-                      ),
-                      ElevatedButton.icon(
-                        onPressed: _creer,
-                        icon: const Icon(Icons.add, size: 18),
-                        label: const Text('Créer un compte'),
-                      ),
-                    ],
-                  )
-                : null,
+            droite: Wrap(
+              spacing: Espace.xs,
+              runSpacing: Espace.xs,
+              children: [
+                if (filtres.isNotEmpty)
+                  OutlinedButton.icon(
+                    onPressed: () => _telecharger(filtres),
+                    icon: const Icon(Icons.download_outlined, size: 18),
+                    label: const Text('Télécharger la fiche'),
+                  ),
+                if (widget.peut_creer) ...[
+                  OutlinedButton.icon(
+                    onPressed: _enCours ? null : _importer,
+                    icon: const Icon(Icons.upload_file, size: 18),
+                    label: const Text('Importer un CSV'),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: _enCours ? null : _creer,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Créer un compte'),
+                  ),
+                ],
+              ],
+            ),
             enfant: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (_enCours) ...[
+                  const LinearProgressIndicator(),
+                  const SizedBox(height: Espace.xs),
+                  const Text(
+                      'Le serveur se réveille, patiente quelques secondes.'),
+                ],
+                if (_erreurAction != null) ...[
+                  MessageEtat(
+                    icone: Icons.error_outline,
+                    couleur: Couleurs.rouge,
+                    message: _erreurAction!,
+                    libelle_action: 'Réessayer',
+                    sur_action: () => ref.invalidate(comptesProvider),
+                  ),
+                ],
                 TextField(
                   decoration: const InputDecoration(
                     hintText: 'Rechercher par nom ou e-mail',
@@ -149,8 +233,8 @@ class _EtatEcranComptes extends ConsumerState<EcranComptes> {
                 else
                   TableComptes(
                     comptes: filtres,
-                    sur_modifier: widget.peut_creer ? _modifier : null,
-                    sur_supprimer: widget.peut_creer ? _supprimer : null,
+                    sur_reinitialiser:
+                        widget.peut_creer ? _reinitialiser : null,
                   ),
               ],
             ),

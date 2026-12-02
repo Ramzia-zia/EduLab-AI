@@ -9,7 +9,10 @@ import 'modeles.dart';
 
 /// Seule porte d'entrée du serveur pour les écrans.
 abstract interface class ApiEdulab {
+  Future<String> connecterParIdentifiant(
+      String identifiant, String motDePasse);
   Future<Profil> moi(); // GET /moi
+  Future<void> changerMotDePasseInitial(String nouveauMotDePasse);
   Future<List<ExperienceResume>> experiences({String? matiere, String? niveau});
   Future<ExperiencePack> pack(String id); // GET /experiences/{id}
   Future<List<ResultatSync>> sync(
@@ -24,7 +27,7 @@ class ClientApiProvisoire implements ApiEdulab {
     required this.urlBase,
     required this.jeton,
     http.Client? client,
-    this.delai = const Duration(seconds: 15),
+    this.delai = const Duration(seconds: 45),
   }) : _client = client ?? http.Client();
 
   final String urlBase;
@@ -37,6 +40,7 @@ class ClientApiProvisoire implements ApiEdulab {
     String chemin, {
     Map<String, String>? requete,
     Object? corps,
+    bool avecJeton = true,
   }) async {
     final uri = Uri.parse('${urlBase.replaceFirst(RegExp(r'/+$'), '')}$chemin')
         .replace(
@@ -46,7 +50,7 @@ class ClientApiProvisoire implements ApiEdulab {
       'Accept': 'application/json',
       'Content-Type': 'application/json',
     };
-    final t = jeton();
+    final t = avecJeton ? jeton() : null;
     if (t != null) entetes['Authorization'] = 'Bearer $t';
 
     final http.Response reponse;
@@ -58,7 +62,10 @@ class ClientApiProvisoire implements ApiEdulab {
     } on http.ClientException {
       throw const ErreurReseau();
     } on TimeoutException {
-      throw const ErreurReseau();
+      throw const ErreurReseau(
+        message:
+            'Le serveur se réveille, patiente quelques secondes puis réessaie.',
+      );
     }
 
     final texte = utf8.decode(reponse.bodyBytes);
@@ -79,8 +86,41 @@ class ClientApiProvisoire implements ApiEdulab {
       json is List ? json : (json as Map<String, dynamic>)['elements'] as List;
 
   @override
+  Future<String> connecterParIdentifiant(
+      String identifiant, String motDePasse) async {
+    final resultat = await _appeler(
+      'POST',
+      '/connexion/identifiant',
+      corps: {
+        'identifiant': identifiant,
+        'mot_de_passe': motDePasse,
+      },
+      avecJeton: false,
+    );
+    if (resultat is Map<String, dynamic> &&
+        resultat['jeton_renouvellement'] is String &&
+        (resultat['jeton_renouvellement'] as String).isNotEmpty) {
+      return resultat['jeton_renouvellement'] as String;
+    }
+    throw const ErreurApi(
+      code: 'erreur_serveur',
+      message: 'Réponse de connexion invalide.',
+      statutHttp: 502,
+    );
+  }
+
+  @override
   Future<Profil> moi() async =>
       Profil.fromJson(await _appeler('GET', '/moi') as Map<String, dynamic>);
+
+  @override
+  Future<void> changerMotDePasseInitial(String nouveauMotDePasse) async {
+    await _appeler(
+      'POST',
+      '/mot-de-passe/initial',
+      corps: {'nouveau_mot_de_passe': nouveauMotDePasse},
+    );
+  }
 
   @override
   Future<List<ExperienceResume>> experiences(

@@ -26,9 +26,9 @@ class SessionNotifier extends AsyncNotifier<Profil?> {
   }
 
   /// Lance une erreur lisible (ErreurApi ou ErreurReseau) si la connexion échoue.
-  Future<void> connecter(String email, String motDePasse) async {
+  Future<void> connecter(String identifiant, String motDePasse) async {
     final session = ref.read(depotSessionProvider);
-    await session.connecter(email, motDePasse);
+    await session.connecter(identifiant, motDePasse);
     final Profil profil;
     try {
       profil = await ref.read(apiProvider).moi();
@@ -49,8 +49,17 @@ class SessionNotifier extends AsyncNotifier<Profil?> {
     state = AsyncData(profil);
   }
 
+  bool get doitChangerMotDePasse =>
+      ref.read(depotSessionProvider).doitChangerMotDePasse;
+
   Future<void> deconnecter() async {
     await ref.read(depotSessionProvider).deconnecter();
     state = const AsyncData(null);
+  }
+
+  Future<void> changerMotDePasseInitial(String nouveauMotDePasse) async {
+    await ref.read(apiProvider).changerMotDePasseInitial(nouveauMotDePasse);
+    state = const AsyncData(null);
+    await ref.read(depotSessionProvider).deconnecter();
   }
 }

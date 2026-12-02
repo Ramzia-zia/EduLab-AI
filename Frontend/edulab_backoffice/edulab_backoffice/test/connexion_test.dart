@@ -22,6 +22,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Connexion'), findsWidgets);
+    expect(
+      find.text('Identifiant, e-mail ou numéro de téléphone'),
+      findsOneWidget,
+    );
+    expect(find.text('Créer un compte'), findsNothing);
 
     await tester.enterText(find.byType(TextFormField).first, 'a@b.tg');
     await tester.enterText(find.byType(TextFormField).at(1), 'secret');
@@ -35,9 +40,13 @@ void main() {
 
 class _FausseAuthentification extends AuthentificationEdulab {
   @override
-  Future<Session> connecter(String email, String motDePasse) async => Session(
+  Future<Session> connecter(
+    String identifiant,
+    String motDePasse,
+  ) async =>
+      Session(
         nom: 'Lycée Moderne',
-        email: email,
+        email: identifiant,
         role: Role.etablissement,
         jeton: 'test',
       );

@@ -26,7 +26,7 @@ async def lire_profil_courant(
         "profil",
         {
             "id": f"eq.{utilisateur.id}",
-            "select": "id,nom_complet,role,etablissement_id",
+            "select": "id,nom_complet,role,etablissement_id,identifiant,doit_changer_mot_de_passe",
             "limit": "1",
         },
     )
@@ -49,6 +49,8 @@ async def lire_profil_courant(
         "id": utilisateur.id,
         "nom": lignes[0]["nom_complet"],
         "role": utilisateur.role,
+        "identifiant": lignes[0]["identifiant"],
+        "doit_changer_mot_de_passe": lignes[0]["doit_changer_mot_de_passe"],
         "etablissement_id": utilisateur.etablissement_id,
         "etablissement_nom": etablissement.get("nom") if etablissement else None,
         "etablissement_actif": etablissement.get("actif") if etablissement else None,

@@ -26,6 +26,11 @@ def _lire(nom: str) -> str:
     return valeur
 
 
+def lire_cle_service() -> str:
+    """Lit la clé secrète uniquement lorsqu'une route privilégiée en a besoin."""
+    return _lire("SUPABASE_CLE_SERVICE")
+
+
 @lru_cache
 def lire_reglages() -> Reglages:
     modele_gemini = os.environ.get("GEMINI_MODEL", MODELE_GEMINI_PAR_DEFAUT).strip()

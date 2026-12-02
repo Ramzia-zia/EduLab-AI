@@ -7,6 +7,34 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
+  test('authentifie un identifiant sans exposer ou résoudre un e-mail',
+      () async {
+    final client = ClientApiProvisoire(
+      urlBase: 'https://api.example.test',
+      jeton: () => 'ancien-jeton',
+      client: MockClient((request) async {
+        expect(request.url.path, '/connexion/identifiant');
+        expect(request.headers.containsKey('Authorization'), isFalse);
+        expect(
+          jsonDecode(request.body),
+          {
+            'identifiant': 'EDU-0001',
+            'mot_de_passe': 'mot-de-passe',
+          },
+        );
+        return http.Response(
+          jsonEncode({'jeton_renouvellement': 'refresh-token'}),
+          200,
+        );
+      }),
+    );
+
+    expect(
+      await client.connecterParIdentifiant('EDU-0001', 'mot-de-passe'),
+      'refresh-token',
+    );
+  });
+
   test('uses the FastAPI paths and accepts the live experience shape',
       () async {
     final client = ClientApiProvisoire(

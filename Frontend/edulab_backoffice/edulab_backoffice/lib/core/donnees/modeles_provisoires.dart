@@ -12,9 +12,9 @@ class Activite {
   final IconData icone;
 }
 
-/// [AJOUT] GET /admin/tableau_de_bord
-class TableauAdmin {
-  const TableauAdmin({
+/// Tableau historique non raccordé à une route active.
+class TableauMinistereHistorique {
+  const TableauMinistereHistorique({
     required this.nb_etablissements,
     required this.nb_enseignants,
     required this.nb_eleves,
@@ -112,15 +112,62 @@ class EtablissementLigne {
     required this.nom,
     required this.commune,
     required this.region,
-    required this.nb_eleves,
+    this.nb_eleves,
     required this.actif,
   });
   final String id;
   final String nom;
   final String commune;
   final String region;
-  final int nb_eleves;
+  final int? nb_eleves;
   final bool actif;
+}
+
+class EtablissementCreation {
+  const EtablissementCreation({
+    required this.nom,
+    required this.commune,
+    required this.region,
+    required this.nom_complet,
+    required this.email,
+    this.telephone,
+  });
+  final String nom;
+  final String? commune;
+  final String? region;
+  final String nom_complet;
+  final String email;
+  final String? telephone;
+}
+
+class EtablissementCree {
+  const EtablissementCree({
+    required this.etablissement,
+    required this.identifiants,
+  });
+  final EtablissementLigne etablissement;
+  final IdentifiantsCompte identifiants;
+}
+
+class IdentifiantsCompte {
+  const IdentifiantsCompte({
+    required this.nom,
+    required this.email,
+    required this.identifiant,
+    this.telephone,
+    required this.mot_de_passe_provisoire,
+  });
+  final String nom;
+  final String email;
+  final String identifiant;
+  final String? telephone;
+  final String mot_de_passe_provisoire;
+}
+
+class CompteCree {
+  const CompteCree({required this.compte, required this.identifiants});
+  final Compte compte;
+  final IdentifiantsCompte identifiants;
 }
 
 /// [AJOUT] Compte enseignant ou eleve cree par l'etablissement.
@@ -130,22 +177,35 @@ class Compte {
     required this.id,
     required this.nom,
     required this.email,
+    this.identifiant = '',
     required this.role,
     this.classe,
+    this.telephone,
   });
   final String id;
   final String nom;
   final String email;
+  final String identifiant;
   final String role;
   final String? classe;
+  final String? telephone;
 
-  Compte copie({String? nom, String? email, String? role, String? classe}) =>
+  Compte copie({
+    String? nom,
+    String? email,
+    String? identifiant,
+    String? role,
+    String? classe,
+    String? telephone,
+  }) =>
       Compte(
         id: id,
         nom: nom ?? this.nom,
         email: email ?? this.email,
+        identifiant: identifiant ?? this.identifiant,
         role: role ?? this.role,
         classe: classe ?? this.classe,
+        telephone: telephone ?? this.telephone,
       );
 }
 

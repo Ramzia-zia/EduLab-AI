@@ -53,8 +53,18 @@ def installer_gestionnaires(app: FastAPI) -> None:
             {"champ": ".".join(str(p) for p in e["loc"]), "message": e["msg"], "type": e["type"]}
             for e in exc.errors()
         ]
+        message = "Les données envoyées sont invalides."
+        erreur_telephone = next(
+            (erreur for erreur in erreurs if erreur["champ"].endswith(".telephone")),
+            None,
+        )
+        if erreur_telephone is not None:
+            if "élève" in erreur_telephone["message"]:
+                message = "Un compte élève ne peut pas avoir de numéro de téléphone."
+            else:
+                message = "Le numéro doit être au format +228 suivi de 8 chiffres."
         return JSONResponse(
-            corps_erreur("donnees_invalides", "Les données envoyées sont invalides.", {"erreurs": erreurs}),
+            corps_erreur("donnees_invalides", message, {"erreurs": erreurs}),
             status_code=422,
         )
 

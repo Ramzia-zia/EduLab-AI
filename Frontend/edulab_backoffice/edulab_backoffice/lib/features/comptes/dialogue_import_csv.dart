@@ -1,20 +1,26 @@
-// Import CSV. Route : POST /etablissements/{id}/import (contrat v0.1)
+// Chaque ligne valide est créée individuellement avec POST /utilisateurs.
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/donnees/modeles_provisoires.dart';
 import '../../core/theme/theme.dart';
 import 'import_csv.dart';
 
-Future<List<Compte>?> afficherImportCsv(BuildContext context) {
+Future<List<Compte>?> afficherImportCsv(
+  BuildContext context, {
+  required String role_compte,
+}) {
   return showDialog<List<Compte>>(
-      context: context, builder: (_) => const _DialogueImport());
+      context: context,
+      builder: (_) => _DialogueImport(role_compte: role_compte));
 }
 
 class _DialogueImport extends StatefulWidget {
-  const _DialogueImport();
+  const _DialogueImport({required this.role_compte});
+  final String role_compte;
 
   @override
   State<_DialogueImport> createState() => _EtatImport();
@@ -39,10 +45,15 @@ class _EtatImport extends State<_DialogueImport> {
       setState(() {
         _erreur = null;
         _nomFichier = fichier.name;
-        _analyse = analyserCsv(utf8.decode(octets, allowMalformed: true));
+        _analyse = analyserCsv(
+          utf8.decode(octets),
+          role_compte: widget.role_compte,
+        );
       });
-    } catch (_) {
-      setState(() => _erreur = 'Impossible de lire ce fichier.');
+    } on FormatException {
+      setState(() => _erreur = 'Le fichier doit être encodé en UTF-8.');
+    } on PlatformException {
+      setState(() => _erreur = 'Impossible de lire ce fichier CSV.');
     }
   }
 
@@ -58,8 +69,8 @@ class _EtatImport extends State<_DialogueImport> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                  'Colonnes obligatoires, avec cet en-tête, en UTF-8 : nom, role, classe, email.\nLe rôle vaut eleve ou enseignant.'),
+              Text(
+                  'Colonnes obligatoires, en-tête UTF-8 : nom, role, classe. La colonne email est facultative${widget.role_compte == 'enseignant' ? ', comme telephone' : ''}. ${widget.role_compte == 'enseignant' ? 'Le numéro, si présent, doit être au format +228 suivi de 8 chiffres.' : 'Aucune colonne telephone n’est acceptée pour les élèves.'} La colonne classe est conservée dans le fichier, mais son rattachement n’est pas encore pris en charge.'),
               const SizedBox(height: Espace.s),
               OutlinedButton.icon(
                 onPressed: _choisir,
@@ -73,9 +84,9 @@ class _EtatImport extends State<_DialogueImport> {
               if (a != null) ...[
                 const SizedBox(height: Espace.s),
                 if (a.entete_invalide)
-                  const Text(
-                      'L\'en-tête est incorrect. Il doit être : nom,role,classe,email.',
-                      style: TextStyle(color: Couleurs.rouge))
+                  Text(
+                      'L\'en-tête est incorrect. Il doit commencer par nom,role,classe et peut contenir email${widget.role_compte == 'enseignant' ? ' et telephone' : ''}.',
+                      style: const TextStyle(color: Couleurs.rouge))
                 else ...[
                   Text('${a.valides.length} compte(s) prêt(s) à être créé(s).',
                       style: const TextStyle(fontWeight: FontWeight.w700)),

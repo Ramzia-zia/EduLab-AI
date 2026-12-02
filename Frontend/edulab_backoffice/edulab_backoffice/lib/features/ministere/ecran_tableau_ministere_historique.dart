@@ -1,4 +1,4 @@
-// Route : [AJOUT] GET /admin/tableau_de_bord (absente du contrat v0.1)
+// Écran historique conservé sans route active.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -48,8 +48,8 @@ class PastilleDate extends StatelessWidget {
   }
 }
 
-class EcranTableauAdmin extends ConsumerWidget {
-  const EcranTableauAdmin({super.key});
+class EcranTableauMinistereHistorique extends ConsumerWidget {
+  const EcranTableauMinistereHistorique({super.key});
 
   static const _couleursRegions = [
     Couleurs.vertGraphique,
@@ -61,12 +61,13 @@ class EcranTableauAdmin extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return EtatAsync<TableauAdmin>(
-      valeur: ref.watch(tableauAdminProvider),
-      sur_reessayer: () => ref.invalidate(tableauAdminProvider),
+    return EtatAsync<TableauMinistereHistorique>(
+      valeur: ref.watch(tableauMinistereHistoriqueProvider),
+      sur_reessayer: () =>
+          ref.invalidate(tableauMinistereHistoriqueProvider),
       construire: (d) => PageDefilante(enfants: [
         const EnTetePage(
-          titre: 'Bonjour Admin',
+          titre: 'Bonjour Ministre',
           avec_salut: true,
           sous_titre: 'Voici un aperçu global de la plateforme EduLab AI.',
           droite: PastilleDate(),
@@ -108,18 +109,18 @@ class EcranTableauAdmin extends ConsumerWidget {
           gauche: Panneau(
             titre: 'Activités récentes',
             libelle_lien: 'Voir tout',
-            sur_lien: () => context.go('/admin/statistiques'),
+            sur_lien: () => context.go('/ministere/rapports'),
             enfant: ListeActivites(lignes: [
               for (final a in d.activites)
                 (icone: a.icone, texte: a.texte, quand: a.il_y_a),
             ]),
           ),
-          droite: Panneau(
+          droite: const Panneau(
             enfant: Row(
               children: [
-                const LogoEduLab(couleur_texte: Couleurs.texte, taille: 40),
-                const SizedBox(width: Espace.s),
-                const Expanded(
+                LogoEduLab(couleur_texte: Couleurs.texte, taille: 40),
+                SizedBox(width: Espace.s),
+                Expanded(
                   child: Text('pour une éducation plus pratique au Togo',
                       style: TextStyle(fontSize: Taille.texte)),
                 ),

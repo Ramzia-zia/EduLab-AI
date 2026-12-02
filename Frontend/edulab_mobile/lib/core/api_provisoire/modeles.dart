@@ -326,8 +326,10 @@ class ErreurApi implements Exception {
 
 /// Pas de réseau (ou serveur injoignable) : on bascule en mode hors-ligne.
 class ErreurReseau implements Exception {
-  const ErreurReseau();
+  const ErreurReseau({this.message});
+
+  final String? message;
 
   @override
-  String toString() => 'ErreurReseau';
+  String toString() => message ?? 'ErreurReseau';
 }

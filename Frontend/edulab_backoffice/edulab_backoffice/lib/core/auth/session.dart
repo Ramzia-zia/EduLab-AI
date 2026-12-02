@@ -5,17 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Roles. Le contrat v0.1 definit eleve, enseignant, etablissement, ministere.
-/// Le role `admin` (maquette) est un AJOUT : voir le document des ajouts.
-enum Role { admin, enseignant, etablissement, ministere }
+/// Rôles du contrat v0.4.
+enum Role { enseignant, etablissement, ministere }
 
 extension InfoRole on Role {
   String get prefixe => name;
 
   String get libelle {
     switch (this) {
-      case Role.admin:
-        return 'Administrateur';
       case Role.enseignant:
         return 'Enseignant';
       case Role.etablissement:
@@ -43,6 +40,7 @@ class Session {
     required this.jeton,
     this.etablissementNom,
     this.etablissementActif,
+    this.doitChangerMotDePasse = false,
   });
   final String nom;
   final String email;
@@ -50,6 +48,17 @@ class Session {
   final String jeton;
   final String? etablissementNom;
   final bool? etablissementActif;
+  final bool doitChangerMotDePasse;
+
+  Session apresChangementMotDePasse() => Session(
+        nom: nom,
+        email: email,
+        role: role,
+        jeton: jeton,
+        etablissementNom: etablissementNom,
+        etablissementActif: etablissementActif,
+        doitChangerMotDePasse: false,
+      );
 
   String get initiales {
     final mots = nom.split(' ').where((m) => m.isNotEmpty).toList();
@@ -68,6 +77,11 @@ class SessionNotifier extends Notifier<Session?> {
   Session? build() => null;
 
   void connecter(Session session) => state = session;
+  void terminerChangementMotDePasse() {
+    final session = state;
+    if (session != null) state = session.apresChangementMotDePasse();
+  }
+
   Future<void> deconnecter() async {
     await Supabase.instance.client.auth.signOut();
     state = null;
@@ -81,26 +95,50 @@ final authentificationProvider =
     Provider<AuthentificationEdulab>((ref) => AuthentificationEdulab());
 
 class AuthentificationEdulab {
-  AuthentificationEdulab({http.Client? client})
-      : _client = client ?? http.Client();
+  AuthentificationEdulab({
+    http.Client? client,
+    ConnexionSupabase? connexion,
+    ConnexionParIdentifiant? connexionParIdentifiant,
+  })  : _client = client ?? http.Client(),
+        _connexion = connexion ?? _connexionReelle {
+    _connexionParIdentifiant =
+        connexionParIdentifiant ?? _connexionParIdentifiantReelle;
+  }
 
   final http.Client _client;
+  final ConnexionSupabase _connexion;
+  late final ConnexionParIdentifiant _connexionParIdentifiant;
 
-  Future<Session> connecter(String email, String motDePasse) async {
-    final AuthResponse connexion;
+  Future<Session> connecter(String identifiant, String motDePasse) async {
+    final saisie = identifiant.trim();
+    final AuthResponse reponseConnexion;
     try {
-      connexion = await Supabase.instance.client.auth.signInWithPassword(
-        email: email,
-        password: motDePasse,
-      );
+      if (saisie.startsWith('+')) {
+        if (!_telephoneE164.hasMatch(saisie)) {
+          throw const AuthentificationException(
+            'Le numéro doit être au format +228 suivi de 8 chiffres.',
+          );
+        }
+        reponseConnexion =
+            await _connexion(phone: saisie, password: motDePasse);
+      } else {
+        if (saisie.contains('@')) {
+          reponseConnexion =
+              await _connexion(email: saisie, password: motDePasse);
+        } else {
+          reponseConnexion =
+              await _connexionParIdentifiant(saisie, motDePasse);
+        }
+      }
     } on AuthRetryableFetchException {
       throw const AuthentificationException('Supabase ne répond pas.');
     } on AuthException {
       throw const AuthentificationException(
-          'E-mail ou mot de passe incorrect.');
+        'Identifiant, e-mail, téléphone ou mot de passe incorrect.',
+      );
     }
 
-    final jeton = connexion.session?.accessToken;
+    final jeton = reponseConnexion.session?.accessToken;
     if (jeton == null) {
       throw const AuthentificationException('Aucune session Supabase reçue.');
     }
@@ -114,7 +152,7 @@ class AuthentificationEdulab {
       final uri = Uri.parse('${_urlApi.replaceFirst(RegExp(r'/+$'), '')}/moi');
       final response = await _client.get(uri, headers: {
         'Authorization': 'Bearer $jeton'
-      }).timeout(const Duration(seconds: 15));
+      }).timeout(const Duration(seconds: 45));
       final body = jsonDecode(response.body);
       if (response.statusCode < 200 || response.statusCode >= 300) {
         final message = body is Map<String, dynamic>
@@ -126,18 +164,22 @@ class AuthentificationEdulab {
         throw const AuthentificationException('Réponse de profil invalide.');
       }
       final role = Role.values.where((r) => r.name == body['role']);
-      if (role.isEmpty || role.single == Role.admin) {
+      if (role.isEmpty) {
         throw const AuthentificationException(
           'Ce rôle ne dispose pas encore d’un accès au back-office.',
         );
       }
+      final doitChangerMotDePasse =
+          reponseConnexion.user?.appMetadata['doit_changer_mot_de_passe'] == true ||
+              body['doit_changer_mot_de_passe'] == true;
       return Session(
         nom: body['nom'] as String,
-        email: email,
+        email: reponseConnexion.user?.email ?? saisie,
         role: role.single,
         jeton: jeton,
         etablissementNom: body['etablissement_nom'] as String?,
         etablissementActif: body['etablissement_actif'] as bool?,
+        doitChangerMotDePasse: doitChangerMotDePasse,
       );
     } on AuthentificationException {
       await Supabase.instance.client.auth.signOut();
@@ -149,7 +191,7 @@ class AuthentificationEdulab {
     } on TimeoutException {
       await Supabase.instance.client.auth.signOut();
       throw const AuthentificationException(
-          'Le serveur EduLab met trop de temps à répondre.');
+            'Le serveur se réveille, patiente quelques secondes puis réessaie.');
     } on FormatException {
       await Supabase.instance.client.auth.signOut();
       throw const AuthentificationException(
@@ -159,8 +201,128 @@ class AuthentificationEdulab {
 
   Future<void> deconnecter() => Supabase.instance.client.auth.signOut();
 
+  Future<void> changerMotDePasseInitial(String nouveauMotDePasse) async {
+    if (_urlApi.trim().isEmpty) {
+      throw const AuthentificationException('URL_API n’est pas configurée.');
+    }
+    final jeton = Supabase.instance.client.auth.currentSession?.accessToken;
+    if (jeton == null) {
+      throw const AuthentificationException('La session a expiré. Reconnectez-vous.');
+    }
+    try {
+      final response = await _client
+          .post(
+            Uri.parse(
+                '${_urlApi.replaceFirst(RegExp(r'/+$'), '')}/mot-de-passe/initial'),
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $jeton',
+            },
+            body: jsonEncode({'nouveau_mot_de_passe': nouveauMotDePasse}),
+          )
+          .timeout(const Duration(seconds: 45));
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        final body = jsonDecode(response.body);
+        final message = body is Map<String, dynamic>
+            ? body['message'] as String? ??
+                'Impossible de changer le mot de passe.'
+            : 'Impossible de changer le mot de passe.';
+        throw AuthentificationException(message);
+      }
+    } on AuthentificationException {
+      rethrow;
+    } on http.ClientException {
+      throw const AuthentificationException(
+          'Impossible de joindre le serveur EduLab.');
+    } on TimeoutException {
+      throw const AuthentificationException(
+          'Le serveur se réveille, patiente quelques secondes puis réessaie.');
+    } on FormatException {
+      throw const AuthentificationException(
+          'Le serveur EduLab a renvoyé une réponse invalide.');
+    }
+  }
+
   static const _urlApi = String.fromEnvironment('URL_API');
+
+  static final _telephoneE164 = RegExp(r'^\+228[0-9]{8}$');
+
+  static Future<AuthResponse> _connexionReelle({
+    String? email,
+    String? phone,
+    required String password,
+  }) =>
+      Supabase.instance.client.auth.signInWithPassword(
+        email: email,
+        phone: phone,
+        password: password,
+      );
+
+  Future<AuthResponse> _connexionParIdentifiantReelle(
+    String identifiant,
+    String motDePasse,
+  ) async {
+    if (_urlApi.trim().isEmpty) {
+      throw const AuthentificationException('URL_API n’est pas configurée.');
+    }
+    try {
+      final response = await _client
+          .post(
+            Uri.parse(
+                '${_urlApi.replaceFirst(RegExp(r'/+$'), '')}/connexion/identifiant'),
+            headers: const {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({
+              'identifiant': identifiant,
+              'mot_de_passe': motDePasse,
+            }),
+          )
+          .timeout(const Duration(seconds: 45));
+      final body = jsonDecode(response.body);
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        final message = body is Map<String, dynamic>
+            ? body['message'] as String? ??
+                'Identifiant ou mot de passe incorrect.'
+            : 'Identifiant ou mot de passe incorrect.';
+        throw AuthentificationException(message);
+      }
+      final jetonRenouvellement = body is Map<String, dynamic>
+          ? body['jeton_renouvellement'] as String?
+          : null;
+      if (jetonRenouvellement == null || jetonRenouvellement.isEmpty) {
+        throw const AuthentificationException(
+            'Réponse de connexion invalide.');
+      }
+      return await Supabase.instance.client.auth.setSession(jetonRenouvellement);
+    } on AuthentificationException {
+      rethrow;
+    } on AuthRetryableFetchException {
+      throw const AuthentificationException('Supabase ne répond pas.');
+    } on http.ClientException {
+      throw const AuthentificationException(
+          'Impossible de joindre le serveur EduLab.');
+    } on TimeoutException {
+      throw const AuthentificationException(
+          'Le serveur se réveille, patiente quelques secondes puis réessaie.');
+    } on FormatException {
+      throw const AuthentificationException(
+          'Le serveur EduLab a renvoyé une réponse invalide.');
+    }
+  }
 }
+
+typedef ConnexionSupabase = Future<AuthResponse> Function({
+  String? email,
+  String? phone,
+  required String password,
+});
+typedef ConnexionParIdentifiant = Future<AuthResponse> Function(
+  String identifiant,
+  String motDePasse,
+);
 
 class AuthentificationException implements Exception {
   const AuthentificationException(this.message);

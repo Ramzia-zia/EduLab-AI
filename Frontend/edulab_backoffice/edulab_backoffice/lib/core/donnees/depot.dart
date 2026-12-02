@@ -11,7 +11,7 @@ import '../auth/session.dart';
 import 'modeles_provisoires.dart';
 
 abstract class DepotDonnees {
-  Future<TableauAdmin> tableauAdmin();
+  Future<TableauMinistereHistorique> tableauMinistereHistorique();
   Future<TableauEnseignant> tableauEnseignant();
   Future<TableauMinistere> tableauMinistere();
   Future<TableauEtablissement> tableauEtablissement();
@@ -20,6 +20,9 @@ abstract class DepotDonnees {
   Future<List<StatEtablissement>> statsEtablissements();
   Future<List<EtablissementLigne>> etablissements();
   Future<List<Compte>> comptes();
+  Future<EtablissementCree> creerEtablissement(EtablissementCreation demande);
+  Future<CompteCree> creerCompte(Compte compte);
+  Future<IdentifiantsCompte> reinitialiserMotDePasse(String id);
 }
 
 class DepotDemo implements DepotDonnees {
@@ -27,7 +30,8 @@ class DepotDemo implements DepotDonnees {
       Future<T>.delayed(const Duration(milliseconds: 300), () => valeur);
 
   @override
-  Future<TableauAdmin> tableauAdmin() => _attendre(const TableauAdmin(
+  Future<TableauMinistereHistorique> tableauMinistereHistorique() =>
+      _attendre(const TableauMinistereHistorique(
         nb_etablissements: 24,
         nb_enseignants: 1250,
         nb_eleves: 48730,
@@ -179,60 +183,24 @@ class DepotDemo implements DepotDonnees {
       ]);
 
   @override
-  Future<List<EtablissementLigne>> etablissements() => _attendre(const [
-        EtablissementLigne(
-            id: 'e1',
-            nom: 'Lycée Moderne de Lomé',
-            commune: 'Lomé',
-            region: 'Maritime',
-            nb_eleves: 620,
-            actif: true),
-        EtablissementLigne(
-            id: 'e2',
-            nom: 'Lycée de Kara',
-            commune: 'Kara',
-            region: 'Kara',
-            nb_eleves: 540,
-            actif: true),
-        EtablissementLigne(
-            id: 'e3',
-            nom: 'Lycée d\'Atakpamé',
-            commune: 'Atakpamé',
-            region: 'Plateaux',
-            nb_eleves: 410,
-            actif: false),
-      ]);
+  Future<List<EtablissementLigne>> etablissements() =>
+      Future.error(StateError('Connecte-toi pour consulter les établissements.'));
 
   @override
-  Future<List<Compte>> comptes() => _attendre(const [
-        Compte(
-            id: 'p1',
-            nom: 'Mensah Komlan',
-            email: 'mensah@csi.tg',
-            role: 'enseignant'),
-        Compte(
-            id: 'p2',
-            nom: 'Amédor Sylvie',
-            email: 'amedor@csi.tg',
-            role: 'enseignant'),
-        Compte(
-            id: 'p3',
-            nom: 'Tchalla David',
-            email: 'tchalla@csi.tg',
-            role: 'enseignant'),
-        Compte(
-            id: 'p4',
-            nom: 'Koffi Dossou',
-            email: 'koffi.dossou@csi.tg',
-            role: 'eleve',
-            classe: 'Tle D'),
-        Compte(
-            id: 'p5',
-            nom: 'Akouavi Mensah',
-            email: 'akouavi.mensah@csi.tg',
-            role: 'eleve',
-            classe: '1ère C'),
-      ]);
+  Future<List<Compte>> comptes() =>
+      Future.error(StateError('Connecte-toi pour consulter les comptes.'));
+
+  @override
+  Future<EtablissementCree> creerEtablissement(EtablissementCreation demande) =>
+      Future.error(StateError('Connecte-toi pour créer un établissement.'));
+
+  @override
+  Future<CompteCree> creerCompte(Compte compte) =>
+      Future.error(StateError('Connecte-toi pour créer un compte.'));
+
+  @override
+  Future<IdentifiantsCompte> reinitialiserMotDePasse(String id) =>
+      Future.error(StateError('Connecte-toi pour réinitialiser ce mot de passe.'));
 }
 
 final depotProvider = Provider<DepotDonnees>((ref) {
@@ -248,24 +216,41 @@ class DepotConnecte extends DepotDemo {
   final http.Client _client;
   static const _urlApi = String.fromEnvironment('URL_API');
 
-  Future<dynamic> _get(String chemin) async {
+  Future<dynamic> _requete(
+    String methode,
+    String chemin, {
+    Map<String, dynamic>? corps,
+  }) async {
     if (_urlApi.trim().isEmpty) {
       throw StateError('URL_API n’est pas configurée.');
     }
     final uri = Uri.parse('${_urlApi.replaceFirst(RegExp(r'/+$'), '')}$chemin');
     final http.Response response;
     try {
-      response = await _client.get(uri, headers: {
+      final requete = http.Request(methode, uri)
+        ..headers.addAll({
         'Accept': 'application/json',
         'Authorization': 'Bearer ${_session.jeton}',
-      }).timeout(const Duration(seconds: 15));
+        if (corps != null) 'Content-Type': 'application/json',
+      });
+      if (corps != null) requete.body = jsonEncode(corps);
+      final reponseFlux = await _client
+          .send(requete)
+          .timeout(const Duration(seconds: 45));
+      response = await http.Response.fromStream(reponseFlux)
+          .timeout(const Duration(seconds: 45));
     } on http.ClientException {
       throw StateError('Impossible de joindre le serveur EduLab.');
     } on TimeoutException {
-      throw StateError('Le serveur EduLab met trop de temps à répondre.');
+      throw StateError(
+          'Le serveur se réveille, patiente quelques secondes puis réessaie.');
     }
-    final Object? body =
-        response.body.isEmpty ? null : jsonDecode(response.body);
+    final Object? body;
+    try {
+      body = response.body.isEmpty ? null : jsonDecode(response.body);
+    } on FormatException {
+      throw StateError('Le serveur EduLab a renvoyé une réponse invalide.');
+    }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       final message = body is Map<String, dynamic>
           ? body['message'] as String? ?? 'Erreur du serveur EduLab.'
@@ -274,6 +259,11 @@ class DepotConnecte extends DepotDemo {
     }
     return body;
   }
+
+  Future<dynamic> _get(String chemin) => _requete('GET', chemin);
+
+  Future<dynamic> _post(String chemin, Map<String, dynamic> corps) =>
+      _requete('POST', chemin, corps: corps);
 
   List<Map<String, dynamic>> _lignes(Object? body) {
     if (body is! List) throw StateError('Réponse de liste invalide.');
@@ -431,20 +421,117 @@ class DepotConnecte extends DepotDemo {
   }
 
   @override
-  Future<TableauAdmin> tableauAdmin() => Future.error(
-      StateError('Aucune route admin n’est disponible dans l’API.'));
+  Future<TableauMinistereHistorique> tableauMinistereHistorique() =>
+      Future.error(StateError(
+          'Le tableau de bord historique du ministère n’a pas de route API.'));
 
   @override
-  Future<List<EtablissementLigne>> etablissements() => Future.error(
-      StateError('Aucune route d’établissements n’est disponible dans l’API.'));
+  Future<List<EtablissementLigne>> etablissements() async {
+    final reponse = _objet(await _get('/etablissements?page=1&taille=100'));
+    return [
+      for (final row in _lignes(reponse['elements']))
+        EtablissementLigne(
+          id: row['id'] as String,
+          nom: row['nom'] as String,
+          commune: row['commune'] as String? ?? '',
+          region: row['region'] as String? ?? '',
+          actif: row['actif'] as bool,
+        ),
+    ];
+  }
 
   @override
-  Future<List<Compte>> comptes() => Future.error(
-      StateError('Aucune route de comptes n’est disponible dans l’API.'));
+  Future<EtablissementCree> creerEtablissement(
+      EtablissementCreation demande) async {
+    final row = _objet(await _post('/etablissements', {
+      'nom': demande.nom,
+      'commune': demande.commune,
+      'region': demande.region,
+      'nom_complet': demande.nom_complet,
+      'email': demande.email,
+      'telephone': demande.telephone,
+    }));
+    final etablissement = EtablissementLigne(
+      id: row['id'] as String,
+      nom: row['nom'] as String,
+      commune: row['commune'] as String? ?? '',
+      region: row['region'] as String? ?? '',
+      actif: row['actif'] as bool,
+    );
+    return EtablissementCree(
+      etablissement: etablissement,
+      identifiants: IdentifiantsCompte(
+        nom: demande.nom_complet,
+        email: row['email'] as String,
+        identifiant: row['identifiant'] as String,
+        telephone: row['telephone'] as String?,
+        mot_de_passe_provisoire:
+            row['mot_de_passe_provisoire'] as String,
+      ),
+    );
+  }
+
+  @override
+  Future<List<Compte>> comptes() async {
+    final reponse = _objet(await _get('/utilisateurs?page=1&taille=100'));
+    return [
+      for (final row in _lignes(reponse['elements']))
+        Compte(
+          id: row['id'] as String,
+          nom: row['nom_complet'] as String,
+          email: row['email'] as String? ?? '',
+          identifiant: row['identifiant'] as String,
+          role: row['role'] as String,
+          telephone: row['telephone'] as String?,
+        ),
+    ];
+  }
+
+  @override
+  Future<CompteCree> creerCompte(Compte compte) async {
+    final row = _objet(await _post('/utilisateurs', {
+      'nom_complet': compte.nom,
+      if (compte.email.trim().isNotEmpty) 'email': compte.email.trim(),
+      'role': compte.role,
+      'telephone': compte.telephone,
+    }));
+    final cree = Compte(
+      id: row['id'] as String,
+      nom: row['nom_complet'] as String,
+      email: row['email'] as String? ?? '',
+      identifiant: row['identifiant'] as String,
+      role: row['role'] as String,
+      telephone: row['telephone'] as String?,
+    );
+    return CompteCree(
+      compte: cree,
+      identifiants: IdentifiantsCompte(
+        nom: cree.nom,
+        email: cree.email,
+        identifiant: cree.identifiant,
+        telephone: cree.telephone,
+        mot_de_passe_provisoire: row['mot_de_passe_provisoire'] as String,
+      ),
+    );
+  }
+
+  @override
+  Future<IdentifiantsCompte> reinitialiserMotDePasse(String id) async {
+    final row = _objet(await _post(
+      '/utilisateurs/$id/reinitialiser-mot-de-passe',
+      {},
+    ));
+    return IdentifiantsCompte(
+      nom: row['nom_complet'] as String,
+      email: row['email'] as String? ?? '',
+      identifiant: row['identifiant'] as String,
+      mot_de_passe_provisoire: row['mot_de_passe_provisoire'] as String,
+    );
+  }
 }
 
-final tableauAdminProvider =
-    FutureProvider((ref) => ref.watch(depotProvider).tableauAdmin());
+final tableauMinistereHistoriqueProvider = FutureProvider(
+    (ref) => ref.watch(depotProvider).tableauMinistereHistorique());
 final tableauEnseignantProvider =
     FutureProvider((ref) => ref.watch(depotProvider).tableauEnseignant());
 final tableauMinistereProvider =
@@ -465,20 +552,11 @@ class ComptesNotifier extends AsyncNotifier<List<Compte>> {
   @override
   Future<List<Compte>> build() => ref.read(depotProvider).comptes();
 
-  List<Compte> get _liste => state.valueOrNull ?? const [];
+  Future<CompteCree> creer(Compte compte) =>
+      ref.read(depotProvider).creerCompte(compte);
 
-  void creer(Compte compte) => state = AsyncData([compte, ..._liste]);
-
-  void creerPlusieurs(List<Compte> comptes) =>
-      state = AsyncData([...comptes, ..._liste]);
-
-  void modifier(Compte compte) => state = AsyncData([
-        for (final c in _liste)
-          if (c.id == compte.id) compte else c
-      ]);
-
-  void supprimer(String id) =>
-      state = AsyncData(_liste.where((c) => c.id != id).toList());
+  Future<IdentifiantsCompte> reinitialiserMotDePasse(String id) =>
+      ref.read(depotProvider).reinitialiserMotDePasse(id);
 }
 
 final comptesProvider =

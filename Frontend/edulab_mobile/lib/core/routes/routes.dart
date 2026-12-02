@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/accueil/ecran_accueil.dart';
 import '../../features/connexion/ecran_connexion.dart';
+import '../../features/connexion/ecran_changement_mot_de_passe.dart';
 import '../../features/connexion/etat_session.dart';
 import '../../features/experiences/ecran_experiences.dart';
 import '../../features/laboratoire/ecran_laboratoire.dart';
@@ -42,6 +43,14 @@ final routeurProvider = Provider<GoRouter>((ref) {
       }
       final connecte = session.valueOrNull != null;
       if (!connecte) return lieu == Routes.connexion ? null : Routes.connexion;
+      final doitChangerMotDePasse =
+          ref.read(sessionProvider.notifier).doitChangerMotDePasse;
+      if (doitChangerMotDePasse && lieu != '/mot-de-passe-obligatoire') {
+        return '/mot-de-passe-obligatoire';
+      }
+      if (!doitChangerMotDePasse && lieu == '/mot-de-passe-obligatoire') {
+        return Routes.accueil;
+      }
       if (lieu == Routes.connexion || lieu == Routes.demarrage) {
         return Routes.accueil;
       }
@@ -55,6 +64,10 @@ final routeurProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.connexion,
         builder: (_, __) => const EcranConnexion(),
+      ),
+      GoRoute(
+        path: '/mot-de-passe-obligatoire',
+        builder: (_, __) => const EcranChangementMotDePasse(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, __, shell) => Coquille(shell: shell),

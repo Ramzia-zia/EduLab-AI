@@ -4,7 +4,7 @@ import json
 import httpx
 import pytest
 
-from app.db import SupabaseClient
+from app.db import SupabaseClient, SupabaseServiceClient
 from app.erreurs import ErreurApi
 from app.services.assistant_ia import FournisseurGemini
 
@@ -49,6 +49,69 @@ async def test_insert_ignore_les_doublons():
 @pytest.mark.anyio
 async def test_jeton_refuse_donne_none():
     assert await client_supabase(lambda r: httpx.Response(401, json={})).utilisateur("mauvais") is None
+
+
+@pytest.mark.anyio
+async def test_authentifier_par_email_ne_renvoie_que_le_jeton_de_renouvellement():
+    vu = {}
+
+    def gestionnaire(requete: httpx.Request) -> httpx.Response:
+        vu["url"] = str(requete.url)
+        vu["corps"] = json.loads(requete.read())
+        return httpx.Response(
+            200,
+            json={
+                "access_token": "access-secret",
+                "refresh_token": "refresh-secret",
+                "user": {"email": "personne@example.tg"},
+            },
+        )
+
+    jeton = await client_supabase(gestionnaire).authentifier_par_email(
+        "personne@example.tg", "mot-de-passe"
+    )
+    assert jeton == "refresh-secret"
+    assert vu["url"] == f"{URL}/auth/v1/token?grant_type=password"
+    assert vu["corps"] == {
+        "email": "personne@example.tg",
+        "password": "mot-de-passe",
+    }
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("statut", [400, 429])
+async def test_authentifier_par_email_refuse_sans_detail_les_identifiants_invalides(
+    statut,
+):
+    client = client_supabase(
+        lambda r: httpx.Response(
+            statut, json={"msg": "Invalid login credentials"}
+        )
+    )
+    assert await client.authentifier_par_email(
+        "personne@example.tg", "incorrect"
+    ) is None
+
+
+@pytest.mark.anyio
+async def test_rpc_de_resolution_utilise_la_cle_service():
+    vu = {}
+
+    def gestionnaire(requete: httpx.Request) -> httpx.Response:
+        vu["authorization"] = requete.headers["authorization"]
+        vu["apikey"] = requete.headers["apikey"]
+        vu["corps"] = json.loads(requete.read())
+        return httpx.Response(200, json="personne@example.tg")
+
+    http = httpx.AsyncClient(transport=httpx.MockTransport(gestionnaire))
+    client = SupabaseServiceClient(http, URL, "cle_service_secrete")
+    email = await client.resoudre_identifiant_auth("EDU-001")
+    assert email == "personne@example.tg"
+    assert vu == {
+        "authorization": "Bearer cle_service_secrete",
+        "apikey": "cle_service_secrete",
+        "corps": {"p_identifiant": "EDU-001"},
+    }
 
 
 @pytest.mark.anyio

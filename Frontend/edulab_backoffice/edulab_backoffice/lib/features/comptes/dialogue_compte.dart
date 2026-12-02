@@ -1,5 +1,3 @@
-// Creation et modification d'un compte enseignant ou eleve.
-// Routes : [AJOUT] POST /etablissements/{id}/comptes et PATCH /comptes/{id}
 import 'package:flutter/material.dart';
 
 import '../../core/donnees/modeles_provisoires.dart';
@@ -26,8 +24,8 @@ class _EtatDialogue extends State<_DialogueCompte> {
   final _cle = GlobalKey<FormState>();
   late final TextEditingController _nom;
   late final TextEditingController _email;
-  late final TextEditingController _classe;
-  late String _role;
+  late final TextEditingController _telephone;
+  late final String _role;
 
   @override
   void initState() {
@@ -35,7 +33,7 @@ class _EtatDialogue extends State<_DialogueCompte> {
     final c = widget.existant;
     _nom = TextEditingController(text: c?.nom ?? '');
     _email = TextEditingController(text: c?.email ?? '');
-    _classe = TextEditingController(text: c?.classe ?? '');
+    _telephone = TextEditingController(text: c?.telephone ?? '');
     _role = c?.role ?? widget.role_initial;
   }
 
@@ -43,20 +41,20 @@ class _EtatDialogue extends State<_DialogueCompte> {
   void dispose() {
     _nom.dispose();
     _email.dispose();
-    _classe.dispose();
+    _telephone.dispose();
     super.dispose();
   }
 
   void _valider() {
     if (!(_cle.currentState?.validate() ?? false)) return;
-    final classe = _classe.text.trim();
     Navigator.of(context).pop(Compte(
-      id: widget.existant?.id ??
-          'compte_${DateTime.now().microsecondsSinceEpoch}',
+      id: widget.existant?.id ?? '',
       nom: _nom.text.trim(),
       email: _email.text.trim().toLowerCase(),
       role: _role,
-      classe: classe.isEmpty ? null : classe,
+      telephone: _telephone.text.trim().isEmpty
+          ? null
+          : _telephone.text.trim(),
     ));
   }
 
@@ -85,27 +83,43 @@ class _EtatDialogue extends State<_DialogueCompte> {
                 TextFormField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Adresse e-mail'),
-                  validator: (v) => (v == null || !v.contains('@'))
-                      ? 'Saisis une adresse e-mail valide.'
-                      : null,
-                ),
-                const SizedBox(height: Espace.s),
-                DropdownButtonFormField<String>(
-                  value: _role,
-                  decoration: const InputDecoration(labelText: 'Rôle'),
-                  items: const [
-                    DropdownMenuItem(value: 'enseignant', child: Text('Enseignant')),
-                    DropdownMenuItem(value: 'eleve', child: Text('Élève')),
-                  ],
-                  onChanged: (v) => setState(() => _role = v ?? _role),
-                ),
-                const SizedBox(height: Espace.s),
-                TextFormField(
-                  controller: _classe,
+                  autofillHints: const [AutofillHints.email],
                   decoration: const InputDecoration(
-                      labelText: 'Classe (facultatif)',
-                      hintText: 'Par exemple Tle D'),
+                      labelText: 'Adresse e-mail (facultative)'),
+                  validator: (v) {
+                    final email = v?.trim() ?? '';
+                    if (email.isEmpty) return null;
+                    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                            .hasMatch(email)
+                        ? null
+                        : 'Saisis une adresse e-mail valide, par exemple nom@domaine.tg.';
+                  },
+                ),
+                const SizedBox(height: Espace.s),
+                if (_role == 'enseignant') ...[
+                  TextFormField(
+                    controller: _telephone,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                      labelText: 'Téléphone (facultatif)',
+                      hintText: '+228XXXXXXXX',
+                    ),
+                    validator: (valeur) {
+                      if (valeur == null || valeur.trim().isEmpty) return null;
+                      return RegExp(r'^\+228[0-9]{8}$')
+                              .hasMatch(valeur.trim())
+                          ? null
+                          : 'Saisis un numéro au format +228 suivi de 8 chiffres.';
+                    },
+                  ),
+                  const SizedBox(height: Espace.s),
+                ],
+                InputDecorator(
+                  decoration: const InputDecoration(labelText: 'Rôle'),
+                  child: Text(
+                    _role == 'enseignant' ? 'Enseignant' : 'Élève',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
                 ),
               ],
             ),

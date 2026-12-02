@@ -29,11 +29,12 @@ class EtatAsync<T> extends StatelessWidget {
           child: const CircularProgressIndicator(color: Couleurs.menu),
         ),
       ),
-      error: (_, __) => MessageEtat(
+      error: (erreur, _) => MessageEtat(
         icone: Icons.error_outline,
         couleur: Couleurs.rouge,
-        message:
-            'Impossible de charger les données. Vérifie ta connexion puis réessaie.',
+        message: erreur is StateError
+            ? erreur.message
+            : 'Impossible de charger les données. Vérifiez la connexion puis réessayez.',
         libelle_action: 'Réessayer',
         sur_action: sur_reessayer,
       ),

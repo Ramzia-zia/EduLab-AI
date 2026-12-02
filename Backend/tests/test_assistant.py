@@ -24,6 +24,11 @@ def test_question_normale(client, ia, base):
     assert [m["role"] for m in messages] == ["user", "assistant", "user"]
 
 
+def test_assistant_fonctionne_sans_cle_service(client, monkeypatch):
+    monkeypatch.delenv("SUPABASE_CLE_SERVICE", raising=False)
+    assert poser(client).status_code == 200
+
+
 def test_le_corrige_n_est_jamais_lu_ni_envoye(client, ia, base):
     poser(client)
     assert "corrige_experience" not in base.tables_lues()
