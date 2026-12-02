@@ -44,8 +44,7 @@ class _EtatCoquille extends ConsumerState<Coquille> {
       drawer: large ? null : Drawer(width: Largeur.menu, child: menu),
       body: Row(
         children: [
-          if (large && _menuVisible)
-            SizedBox(width: Largeur.menu, child: menu),
+          if (large && _menuVisible) SizedBox(width: Largeur.menu, child: menu),
           Expanded(
             child: Column(
               children: [
@@ -89,8 +88,8 @@ class MenuLateral extends StatelessWidget {
           children: [
             const Padding(
               padding: EdgeInsets.all(Espace.s),
-              child: Align(
-                  alignment: Alignment.centerLeft, child: LogoEduLab()),
+              child:
+                  Align(alignment: Alignment.centerLeft, child: LogoEduLab()),
             ),
             Expanded(
               child: ListView(
@@ -151,8 +150,7 @@ class _LigneMenu extends StatelessWidget {
             borderRadius: BorderRadius.circular(Rayon.carte),
             onTap: sur_appui,
             child: ConstrainedBox(
-              constraints:
-                  const BoxConstraints(minHeight: Taille.zoneTactile),
+              constraints: const BoxConstraints(minHeight: Taille.zoneTactile),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                     horizontal: Espace.s, vertical: Espace.xs),
@@ -205,35 +203,6 @@ class BarreHaut extends StatelessWidget {
             icon: const Icon(Icons.menu),
           ),
           const Spacer(),
-          IconButton(
-            tooltip: 'Notifications',
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                  content: Text(
-                      'Notifications : route à ajouter au contrat (voir le document des ajouts).')),
-            ),
-            icon: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                const Icon(Icons.notifications_none),
-                Positioned(
-                  right: -6,
-                  top: -6,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    decoration: const BoxDecoration(
-                        color: Couleurs.rouge, shape: BoxShape.circle),
-                    child: const Text('2',
-                        style: TextStyle(
-                            color: Couleurs.blanc,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: Espace.xs),
           PopupMenuButton<String>(
             tooltip: 'Compte',
             onSelected: (_) => sur_deconnexion(),

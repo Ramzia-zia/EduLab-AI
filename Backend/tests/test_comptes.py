@@ -2,6 +2,18 @@ from app.constants import DOMAINE_EMAIL_TECHNIQUE, adresse_email_technique
 from tests.conftest import ETAB, UTILISATEURS, entetes, verifier_erreur
 
 
+def test_ministere_liste_les_etablissements_sans_cle_service(client, base):
+    reponse = client.get(
+        "/etablissements?page=1&taille=10",
+        headers=entetes("ministere"),
+    )
+
+    assert reponse.status_code == 200, reponse.text
+    assert reponse.json()["total"] == 1
+    assert reponse.json()["elements"][0]["id"] == ETAB
+    assert "etablissement" in base.tables_lues()
+
+
 def test_eleve_et_enseignant_peuvent_etre_crees_sans_email_reel(
     client_comptes, service_db
 ):

@@ -342,17 +342,19 @@ Réponses : backend ... / front-end ... / simulations ...
 ## 10. Pages du tableau de bord Ministère (v0.2, A valider)
 
 Le rôle `ministere` ne lit que des indicateurs agrégés pour le suivi des résultats
-(chapitre 2, règles RLS). Les pages de suivi s'appuient sur `GET /stats/etablissements`
-et `StatEtablissement`. La gestion des comptes d'établissement est l'exception
-documentée au chapitre 11; elle n'expose aucune donnée d'élève.
+(chapitre 2, règles RLS). Les statistiques de la plateforme viennent de
+`GET /stats/ministere` et de la vue `public.vue_stats_ministere`; les listes
+d'établissements viennent de `GET /etablissements`. Ces routes ne renvoient
+aucune donnée nominative d'élève.
 
 | Entrée du menu | Statut | Contenu | Données utilisées |
 |---|---|---|---|
-| Tableau de bord | Valide | 4 tuiles : nombre d'établissements, élèves actifs (somme de `nb_eleves_actifs`), taux de réussite moyen pondéré par `nb_eleves_actifs`, progression moyenne. Un graphique en barres du `taux_reussite` par établissement | `GET /stats/etablissements` |
-| Suivi des établissements | Valide | Tableau : nom, commune, élèves actifs, taux de réussite, progression. Recherche par nom, filtre par commune, tri par colonne. Pas de détail par élève | `GET /stats/etablissements` |
+| Tableau de bord | Valide | Nombre d'établissements avec activité et score moyen par matière | `GET /stats/ministere` |
+| Suivi des établissements | Valide | Indicateurs agrégés par établissement et matière; les établissements sans tentative apparaissent avec « Aucune activité enregistrée » | `GET /etablissements`, `GET /stats/ministere` |
 | Établissements | Valide (v0.4) | Liste et création d'un établissement avec son responsable; aucune donnée d'élève | `GET /etablissements`, `POST /etablissements` |
-| Rapports & Analyses | Valide | Regroupement par commune (calculé dans l'application) : élèves actifs, taux de réussite moyen. Bouton « Exporter en CSV » du tableau affiché | `GET /stats/etablissements` |
-| Paramètres | Valide | Nom et rôle de la personne connectée (`GET /moi`), bouton « Se déconnecter ». Rien d'autre | `GET /moi` |
+| Rapports & Analyses | Valide | Indicateurs agrégés par établissement et matière, export CSV sans données nominatives | `GET /stats/ministere` |
+| Paramètres | Valide | Nom et rôle du compte; modification du mot de passe | `GET /moi`, `POST /mot-de-passe/initial` |
+| Notifications | Non disponible | Aucun bouton ni compteur n'est affiché tant qu'une route de notifications n'est pas définie | |
 | Suivi des enseignants | Retiré du menu Ministère | Le ministère ne voit pas les lignes des enseignants (RLS). Cette page existe seulement pour les rôles `etablissement` et `enseignant` | |
 | Suivi des élèves | Retiré du menu Ministère | Le ministère ne voit jamais les données individuelles des élèves (RLS). Même remarque | |
 | Politiques éducatives | Reporté (après la finale) | Voir ci-dessous. Tant que cette demande n'est pas validée, **l'entrée est retirée du menu** : on n'affiche pas de page vide | |

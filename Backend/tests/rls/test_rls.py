@@ -143,6 +143,14 @@ def test_anon_ne_lit_rien(url):
         assert refuse(url, None, f"select * from public.{table}"), table
 
 
+@pytest.mark.parametrize(
+    "qui, attendu",
+    [("m", "2"), ("chefA", "1"), ("chefB", "1"), ("p1", "0"), ("e1", "0")],
+)
+def test_etablissements_lisibles_par_ministere_et_membres(url, qui, attendu):
+    assert lire(url, qui, "select count(*) from public.etablissement") == attendu
+
+
 # ------------------------------------------------------------------ vues agrégées
 @pytest.mark.parametrize(
     "qui, attendu",

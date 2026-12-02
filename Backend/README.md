@@ -30,8 +30,12 @@ Appliquer également
 [`20261202140000_vue_stats_ministere.sql`](../supabase/migrations/20261202140000_vue_stats_ministere.sql)
 pour (re)créer explicitement la vue agrégée utilisée par le tableau de bord du
 ministère. L'ordre est important : exécuter d'abord le schéma initial, puis les
-migrations horodatées suivantes. Cette migration ne lit que les tentatives
-agrégées par établissement et matière; elle n'expose aucun nom d'élève.
+migrations horodatées suivantes. Puis appliquer
+[`20261202150000_ministere_lit_etablissements.sql`](../supabase/migrations/20261202150000_ministere_lit_etablissements.sql)
+pour autoriser le ministère à lire la liste des établissements via son jeton
+utilisateur; les créations de comptes restent réservées au backend avec la clé
+service. La vue ne lit que les tentatives agrégées par établissement et matière
+et n'expose aucun nom d'élève.
 Créer le premier utilisateur du ministère dans Supabase Authentication, puis
 exécuter [`seed_ministere.sql`](../supabase/seed_ministere.sql) dans le SQL Editor en
 remplaçant les valeurs d'exemple. Les comptes d'établissement, d'enseignant et

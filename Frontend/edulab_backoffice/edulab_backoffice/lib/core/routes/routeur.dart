@@ -11,6 +11,8 @@ import '../../features/enseignant/ecran_tableau_enseignant.dart';
 import '../../features/etablissement/ecran_tableau_etablissement.dart';
 import '../../features/ministere/ecran_suivi_etablissements.dart';
 import '../../features/ministere/ecran_etablissements.dart';
+import '../../features/ministere/ecran_parametres.dart';
+import '../../features/ministere/ecran_rapports.dart';
 import '../../features/ministere/ecran_tableau_ministere.dart';
 import '../auth/session.dart';
 import '../widgets/coquille.dart';
@@ -111,8 +113,8 @@ final routeurProvider = Provider<GoRouter>((ref) {
                   'Aucune route de politiques dans le contrat v0.1.')),
           _page('/ministere/suivi-etablissements',
               (_) => const EcranSuiviEtablissements()),
-          _page('/ministere/etablissements',
-              (_) => const EcranEtablissements()),
+          _page(
+              '/ministere/etablissements', (_) => const EcranEtablissements()),
           _page(
               '/ministere/enseignants',
               (_) => _aVenir('Suivi des enseignants',
@@ -121,14 +123,9 @@ final routeurProvider = Provider<GoRouter>((ref) {
               '/ministere/eleves',
               (_) => _aVenir('Suivi des élèves',
                   'Indicateurs agrégés uniquement, jamais de noms d\'élèves. Route à ajouter.')),
+          _page('/ministere/rapports', (_) => const EcranRapportsMinistere()),
           _page(
-              '/ministere/rapports',
-              (_) => _aVenir('Rapports & Analyses',
-                  'Route de rapports à ajouter au contrat.')),
-          _page(
-              '/ministere/parametres',
-              (_) => _aVenir('Paramètres',
-                  'Aucune route de paramètres dans le contrat v0.1.')),
+              '/ministere/parametres', (_) => const EcranParametresMinistere()),
 
           // Etablissement : c'est lui qui cree les comptes des enseignants et des eleves
           _page('/etablissement/mon_etablissement',

@@ -46,6 +46,31 @@ class _LigneStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < Largeur.compact;
+    if (stat.matiere == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: Espace.xs),
+        child: compact
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(stat.nom,
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(stat.commune.isEmpty
+                      ? 'Commune non renseignée'
+                      : stat.commune),
+                  const Text('Aucune activité enregistrée'),
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(flex: 2, child: Text(stat.nom)),
+                  const Expanded(flex: 1, child: Text('—')),
+                  const Expanded(
+                      flex: 3, child: Text('Aucune activité enregistrée')),
+                ],
+              ),
+      );
+    }
     if (stat.matiere != null) {
       final actif = stat.nb_eleves_actifs == null
           ? '—'

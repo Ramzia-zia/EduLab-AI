@@ -183,8 +183,8 @@ class DepotDemo implements DepotDonnees {
       ]);
 
   @override
-  Future<List<EtablissementLigne>> etablissements() =>
-      Future.error(StateError('Connecte-toi pour consulter les établissements.'));
+  Future<List<EtablissementLigne>> etablissements() => Future.error(
+      StateError('Connecte-toi pour consulter les établissements.'));
 
   @override
   Future<List<Compte>> comptes() =>
@@ -199,8 +199,8 @@ class DepotDemo implements DepotDonnees {
       Future.error(StateError('Connecte-toi pour créer un compte.'));
 
   @override
-  Future<IdentifiantsCompte> reinitialiserMotDePasse(String id) =>
-      Future.error(StateError('Connecte-toi pour réinitialiser ce mot de passe.'));
+  Future<IdentifiantsCompte> reinitialiserMotDePasse(String id) => Future.error(
+      StateError('Connecte-toi pour réinitialiser ce mot de passe.'));
 }
 
 final depotProvider = Provider<DepotDonnees>((ref) {
@@ -229,14 +229,13 @@ class DepotConnecte extends DepotDemo {
     try {
       final requete = http.Request(methode, uri)
         ..headers.addAll({
-        'Accept': 'application/json',
-        'Authorization': 'Bearer ${_session.jeton}',
-        if (corps != null) 'Content-Type': 'application/json',
-      });
+          'Accept': 'application/json',
+          'Authorization': 'Bearer ${_session.jeton}',
+          if (corps != null) 'Content-Type': 'application/json',
+        });
       if (corps != null) requete.body = jsonEncode(corps);
-      final reponseFlux = await _client
-          .send(requete)
-          .timeout(const Duration(seconds: 45));
+      final reponseFlux =
+          await _client.send(requete).timeout(const Duration(seconds: 45));
       response = await http.Response.fromStream(reponseFlux)
           .timeout(const Duration(seconds: 45));
     } on http.ClientException {
@@ -356,16 +355,21 @@ class DepotConnecte extends DepotDemo {
 
   @override
   Future<List<StatEtablissement>> statsEtablissements() async {
-    final route = _session.role == Role.ministere
-        ? '/stats/ministere'
-        : '/stats/etablissement';
-    return [
+    final pourMinistere = _session.role == Role.ministere;
+    final etablissements =
+        pourMinistere ? await this.etablissements() : <EtablissementLigne>[];
+    final etablissementsParId = {
+      for (final etablissement in etablissements)
+        etablissement.id: etablissement,
+    };
+    final route = pourMinistere ? '/stats/ministere' : '/stats/etablissement';
+    final stats = [
       for (final row in _lignes(await _get(route)))
         StatEtablissement(
           nom: row['nom_etablissement'] as String? ??
               _session.etablissementNom ??
               'Mon établissement',
-          commune: '—',
+          commune: etablissementsParId[row['etablissement_id']]?.commune ?? '—',
           nb_eleves_actifs: row['nombre_eleves_actifs'] as int?,
           taux_reussite: 0,
           progression_moyenne: 0,
@@ -375,6 +379,30 @@ class DepotConnecte extends DepotDemo {
           score_moyen: (row['score_moyen'] as num?)?.toDouble(),
         ),
     ];
+    if (!pourMinistere) return stats;
+
+    final avecActivite = {
+      for (final stat in stats)
+        if (stat.etablissement_id != null) stat.etablissement_id!,
+    };
+    stats.addAll([
+      for (final etablissement in etablissements)
+        if (!avecActivite.contains(etablissement.id))
+          StatEtablissement(
+            nom: etablissement.nom,
+            commune: etablissement.commune,
+            nb_eleves_actifs: null,
+            taux_reussite: 0,
+            progression_moyenne: 0,
+            etablissement_id: etablissement.id,
+          ),
+    ]);
+    stats.sort((a, b) {
+      final nom = a.nom.compareTo(b.nom);
+      if (nom != 0) return nom;
+      return (a.matiere ?? '').compareTo(b.matiere ?? '');
+    });
+    return stats;
   }
 
   @override
@@ -427,17 +455,26 @@ class DepotConnecte extends DepotDemo {
 
   @override
   Future<List<EtablissementLigne>> etablissements() async {
-    final reponse = _objet(await _get('/etablissements?page=1&taille=100'));
-    return [
-      for (final row in _lignes(reponse['elements']))
-        EtablissementLigne(
-          id: row['id'] as String,
-          nom: row['nom'] as String,
-          commune: row['commune'] as String? ?? '',
-          region: row['region'] as String? ?? '',
-          actif: row['actif'] as bool,
-        ),
-    ];
+    final resultat = <EtablissementLigne>[];
+    var page = 1;
+    var total = 0;
+    do {
+      final reponse =
+          _objet(await _get('/etablissements?page=$page&taille=100'));
+      total = reponse['total'] as int;
+      resultat.addAll([
+        for (final row in _lignes(reponse['elements']))
+          EtablissementLigne(
+            id: row['id'] as String,
+            nom: row['nom'] as String,
+            commune: row['commune'] as String? ?? '',
+            region: row['region'] as String? ?? '',
+            actif: row['actif'] as bool,
+          ),
+      ]);
+      page++;
+    } while (resultat.length < total);
+    return resultat;
   }
 
   @override
@@ -465,8 +502,7 @@ class DepotConnecte extends DepotDemo {
         email: row['email'] as String,
         identifiant: row['identifiant'] as String,
         telephone: row['telephone'] as String?,
-        mot_de_passe_provisoire:
-            row['mot_de_passe_provisoire'] as String,
+        mot_de_passe_provisoire: row['mot_de_passe_provisoire'] as String,
       ),
     );
   }

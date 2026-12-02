@@ -36,9 +36,50 @@ void main() {
     expect(find.text('Mon établissement'), findsWidgets);
     expect(find.text('Gestion des comptes'), findsOneWidget);
   });
+
+  testWidgets('les pages ministère rapports et paramètres sont raccordées',
+      (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authentificationProvider
+              .overrideWithValue(_FausseAuthentification(Role.ministere)),
+          depotProvider.overrideWithValue(DepotDemo()),
+        ],
+        child: const EduLabApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byType(TextFormField).first, 'ministere@example.tg');
+    await tester.enterText(find.byType(TextFormField).at(1), 'secret');
+    await tester.tap(find.text('Se connecter'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    await tester.tap(find.text('Rapports & Analyses'));
+    await tester.pumpAndSettle();
+    expect(find.text('Détail des indicateurs'), findsOneWidget);
+    expect(find.text('Exporter CSV'), findsOneWidget);
+    expect(find.textContaining('Route de rapports à ajouter'), findsNothing);
+
+    await tester.tap(find.text('Paramètres').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Informations du compte et sécurité.'), findsOneWidget);
+    expect(find.text('Confirmer le mot de passe'), findsOneWidget);
+    expect(find.textContaining('Aucune route de paramètres'), findsNothing);
+    expect(find.byTooltip('Notifications'), findsNothing);
+  });
 }
 
 class _FausseAuthentification extends AuthentificationEdulab {
+  _FausseAuthentification([this.role = Role.etablissement]);
+
+  final Role role;
+
   @override
   Future<Session> connecter(
     String identifiant,
@@ -47,7 +88,7 @@ class _FausseAuthentification extends AuthentificationEdulab {
       Session(
         nom: 'Lycée Moderne',
         email: identifiant,
-        role: Role.etablissement,
+        role: role,
         jeton: 'test',
       );
 }

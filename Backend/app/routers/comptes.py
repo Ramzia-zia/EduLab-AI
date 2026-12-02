@@ -91,9 +91,11 @@ async def lister_etablissements(
     page: int = Query(default=1, ge=1),
     taille: int = Query(default=50, ge=1, le=100),
     utilisateur: Utilisateur = Depends(exige("ministere")),
-    service_db: SupabaseServiceClient = Depends(get_service_db),
+    db: BaseDeDonnees = Depends(get_db),
 ):
-    lignes = await service_db.select_tout(
+    lignes = await select_tout(
+        db,
+        utilisateur.jeton,
         "etablissement",
         {
             "select": "id,nom,commune,region,actif",
