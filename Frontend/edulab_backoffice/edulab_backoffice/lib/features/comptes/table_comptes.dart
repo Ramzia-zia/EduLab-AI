@@ -9,9 +9,13 @@ class TableComptes extends StatelessWidget {
     super.key,
     required this.comptes,
     this.sur_reinitialiser,
+    this.sur_supprimer,
+    this.sur_changer_etat,
   });
   final List<Compte> comptes;
   final ValueChanged<Compte>? sur_reinitialiser;
+  final ValueChanged<Compte>? sur_supprimer;
+  final void Function(Compte, bool)? sur_changer_etat;
 
   static String libelleRole(String role) =>
       role == 'enseignant' ? 'Enseignant' : 'Élève';
@@ -19,7 +23,9 @@ class TableComptes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < Largeur.compact;
-    final actions = sur_reinitialiser != null;
+    final actions = sur_reinitialiser != null ||
+        sur_supprimer != null ||
+        sur_changer_etat != null;
     final avecTelephone = comptes.any((c) => c.role == 'enseignant');
     const entete = TextStyle(
         fontSize: Taille.texte,
@@ -32,16 +38,18 @@ class TableComptes extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: Espace.xs),
             child: Row(
               children: [
-                const Expanded(flex: 3, child: Text('Nom complet', style: entete)),
-                const Expanded(flex: 2, child: Text('Identifiant', style: entete)),
+                const Expanded(
+                    flex: 3, child: Text('Nom complet', style: entete)),
+                const Expanded(
+                    flex: 2, child: Text('Identifiant', style: entete)),
                 const Expanded(flex: 3, child: Text('E-mail', style: entete)),
                 if (avecTelephone)
-                  const Expanded(flex: 2, child: Text('Téléphone', style: entete)),
+                  const Expanded(
+                      flex: 2, child: Text('Téléphone', style: entete)),
                 const Expanded(flex: 2, child: Text('Rôle', style: entete)),
                 if (actions)
                   const SizedBox(
-                      width: Taille.zoneTactile,
-                      child: Text('Actions', style: entete)),
+                      width: 144, child: Text('Actions', style: entete)),
               ],
             ),
           ),
@@ -50,7 +58,7 @@ class TableComptes extends StatelessWidget {
           ConstrainedBox(
             constraints:
                 const BoxConstraints(minHeight: Taille.zoneTactile + Espace.xs),
-            child:             compact
+            child: compact
                 ? _ligneCompacte(c, avecTelephone)
                 : _ligneLarge(c, actions, avecTelephone),
           ),
@@ -69,6 +77,21 @@ class TableComptes extends StatelessWidget {
               onPressed: () => sur_reinitialiser!(c),
               icon: const Icon(Icons.lock_reset_outlined, size: 20),
             ),
+          if (sur_changer_etat != null)
+            IconButton(
+              tooltip: c.actif ? 'Désactiver ${c.nom}' : 'Réactiver ${c.nom}',
+              onPressed: () => sur_changer_etat!(c, !c.actif),
+              icon: Icon(
+                c.actif ? Icons.block_outlined : Icons.check_circle_outline,
+                size: 20,
+              ),
+            ),
+          if (sur_supprimer != null)
+            IconButton(
+              tooltip: 'Supprimer ${c.nom}',
+              onPressed: () => sur_supprimer!(c),
+              icon: const Icon(Icons.delete_outline, size: 20),
+            ),
         ],
       );
 
@@ -77,15 +100,13 @@ class TableComptes extends StatelessWidget {
           Expanded(flex: 3, child: Text(c.nom)),
           Expanded(flex: 2, child: Text(c.identifiant)),
           Expanded(flex: 3, child: Text(c.email.isEmpty ? '—' : c.email)),
-          if (avecTelephone)
-            Expanded(flex: 2, child: Text(c.telephone ?? '—')),
+          if (avecTelephone) Expanded(flex: 2, child: Text(c.telephone ?? '—')),
           Expanded(
               flex: 2,
               child: Text(c.classe == null
-                  ? libelleRole(c.role)
-                  : '${libelleRole(c.role)} · ${c.classe}')),
-          if (actions)
-            SizedBox(width: Taille.zoneTactile, child: _boutons(c)),
+                  ? '${libelleRole(c.role)} · ${c.actif ? 'Actif' : 'Inactif'}'
+                  : '${libelleRole(c.role)} · ${c.classe} · ${c.actif ? 'Actif' : 'Inactif'}')),
+          if (actions) SizedBox(width: 144, child: _boutons(c)),
         ],
       );
 
@@ -95,7 +116,8 @@ class TableComptes extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(c.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(c.nom,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
                 Text('Identifiant : ${c.identifiant}',
                     style: const TextStyle(color: Couleurs.texteDiscret)),
                 Text(c.email.isEmpty ? '—' : c.email,
@@ -103,7 +125,8 @@ class TableComptes extends StatelessWidget {
                 if (avecTelephone)
                   Text('Téléphone : ${c.telephone ?? '—'}',
                       style: const TextStyle(color: Couleurs.texteDiscret)),
-                Text(libelleRole(c.role)),
+                Text(
+                    '${libelleRole(c.role)} · ${c.actif ? 'Actif' : 'Inactif'}'),
               ],
             ),
           ),

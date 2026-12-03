@@ -95,27 +95,36 @@ class _EtatEcranEtablissements extends ConsumerState<EcranEtablissements> {
   }
 }
 
-class _Ligne extends StatelessWidget {
+class _Ligne extends ConsumerWidget {
   const _Ligne({required this.e});
   final EtablissementLigne e;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final compact = MediaQuery.sizeOf(context).width < Largeur.compact;
     final etat = Text(e.actif ? 'Actif' : 'Inactif',
         style: TextStyle(
             fontWeight: FontWeight.w700,
             color: e.actif ? Couleurs.vertGraphique : Couleurs.texteDiscret));
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: Taille.zoneTactile + Espace.xs),
+      constraints:
+          const BoxConstraints(minHeight: Taille.zoneTactile + Espace.xs),
       child: compact
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(e.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(e.nom,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
                 Text(
                     '${e.commune} · ${e.region} · ${e.nb_eleves?.toString() ?? '—'} élèves'),
                 etat,
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => _changerEtat(context, ref),
+                    child: Text(e.actif ? 'Désactiver' : 'Réactiver'),
+                  ),
+                ),
               ],
             )
           : Row(
@@ -129,9 +138,81 @@ class _Ligne extends StatelessWidget {
                 Expanded(
                     flex: 2,
                     child: Text('${e.nb_eleves?.toString() ?? '—'} élèves')),
-                SizedBox(width: Espace.xl + Espace.m, child: etat),
+                SizedBox(
+                    width: 180,
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: Espace.xs,
+                      children: [
+                        etat,
+                        TextButton(
+                          onPressed: () => _changerEtat(context, ref),
+                          child: Text(e.actif ? 'Désactiver' : 'Réactiver'),
+                        ),
+                      ],
+                    )),
               ],
             ),
     );
+  }
+
+  Future<void> _changerEtat(BuildContext context, WidgetRef ref) async {
+    final motif = TextEditingController();
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(e.actif ? 'Désactiver ${e.nom} ?' : 'Réactiver ${e.nom} ?'),
+        content: e.actif
+            ? TextField(
+                controller: motif,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Motif de désactivation',
+                  hintText: 'Expliquez brièvement la désactivation.',
+                ),
+              )
+            : const Text(
+                'Tous les comptes actifs de cet établissement retrouveront leur accès.',
+              ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(e.actif ? 'Désactiver' : 'Réactiver'),
+          ),
+        ],
+      ),
+    );
+    if (confirme != true) return;
+    if (!context.mounted) return;
+    try {
+      await ref.read(depotProvider).changerEtatEtablissement(
+            e.id,
+            !e.actif,
+            motif: e.actif ? motif.text.trim() : null,
+          );
+      ref.invalidate(etablissementsProvider);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.actif
+                ? 'Établissement désactivé.'
+                : 'Établissement réactivé.'),
+          ),
+        );
+      }
+    } on Object catch (erreur) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('$erreur')),
+        );
+      }
+    } finally {
+      motif.dispose();
+    }
   }
 }

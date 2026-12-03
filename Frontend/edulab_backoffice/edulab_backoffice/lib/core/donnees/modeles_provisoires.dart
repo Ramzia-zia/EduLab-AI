@@ -81,12 +81,73 @@ class TableauMinistere {
     required this.nb_eleves,
     required this.taux_utilisation,
     required this.performance_regions,
+    this.etablissements_actifs,
+    this.etablissements_desactives,
+    this.simulations_realisees,
+    this.score_moyen_national,
+    this.eleves_actifs_30_jours,
+    this.activite = const [],
+    this.par_matiere = const [],
+    this.classement_etablissements = const [],
+    this.etablissements_sans_activite = const [],
+    this.simulations_populaires = const [],
   });
   final int nb_etablissements;
   final int? nb_enseignants;
   final int? nb_eleves;
   final double? taux_utilisation;
   final List<PartRegion> performance_regions;
+  final int? etablissements_actifs;
+  final int? etablissements_desactives;
+  final int? simulations_realisees;
+  final double? score_moyen_national;
+  final int? eleves_actifs_30_jours;
+  final List<ActivitePeriode> activite;
+  final List<StatMatiere> par_matiere;
+  final List<ClassementEtablissement> classement_etablissements;
+  final List<ClassementEtablissement> etablissements_sans_activite;
+  final List<SimulationPopulaire> simulations_populaires;
+}
+
+class ActivitePeriode {
+  const ActivitePeriode({required this.periode, required this.nombre});
+  final String periode;
+  final int nombre;
+}
+
+class StatMatiere {
+  const StatMatiere({
+    required this.matiere,
+    required this.nombre_tentatives,
+    this.score_moyen,
+  });
+  final String matiere;
+  final int nombre_tentatives;
+  final double? score_moyen;
+}
+
+class ClassementEtablissement {
+  const ClassementEtablissement({
+    required this.id,
+    required this.nom,
+    required this.nombre_tentatives,
+  });
+  final String id;
+  final String nom;
+  final int nombre_tentatives;
+}
+
+class SimulationPopulaire {
+  const SimulationPopulaire({
+    required this.id,
+    required this.titre,
+    required this.nombre_tentatives,
+    this.score_moyen,
+  });
+  final String id;
+  final String titre;
+  final int nombre_tentatives;
+  final double? score_moyen;
 }
 
 /// [AJOUT] GET /etablissements/{id}
@@ -97,12 +158,78 @@ class TableauEtablissement {
     required this.nb_enseignants,
     required this.nb_eleves,
     required this.activites,
+    this.nombre_classes,
+    this.simulations_realisees,
+    this.score_moyen,
+    this.activite_par_classe = const [],
+    this.eleves_actifs = const [],
+    this.eleves_moins_actifs = const [],
   });
   final String nom;
   final bool actif;
   final int? nb_enseignants;
   final int? nb_eleves;
   final List<Activite> activites;
+  final int? nombre_classes;
+  final int? simulations_realisees;
+  final double? score_moyen;
+  final List<ActiviteClasse> activite_par_classe;
+  final List<EleveActivite> eleves_actifs;
+  final List<EleveActivite> eleves_moins_actifs;
+}
+
+class ActiviteClasse {
+  const ActiviteClasse({
+    required this.id,
+    required this.nom,
+    required this.nombre_tentatives,
+  });
+  final String id;
+  final String nom;
+  final int nombre_tentatives;
+}
+
+class EleveActivite {
+  const EleveActivite({
+    required this.id,
+    required this.nom,
+    required this.identifiant,
+    required this.nombre_tentatives,
+  });
+  final String id;
+  final String nom;
+  final String identifiant;
+  final int nombre_tentatives;
+}
+
+class EleveRechercheMinistere {
+  const EleveRechercheMinistere({
+    required this.id,
+    required this.nom,
+    required this.identifiant,
+    required this.actif,
+    required this.etablissementId,
+    required this.etablissementNom,
+  });
+  final String id;
+  final String nom;
+  final String identifiant;
+  final bool actif;
+  final String etablissementId;
+  final String etablissementNom;
+}
+
+class LigneJournalAcces {
+  const LigneJournalAcces({
+    required this.id,
+    required this.nomMinistere,
+    required this.nomEleve,
+    required this.consulteLe,
+  });
+  final int id;
+  final String nomMinistere;
+  final String nomEleve;
+  final String consulteLe;
 }
 
 /// [AJOUT] GET /etablissements (liste). region n'existe pas dans le contrat.
@@ -181,6 +308,7 @@ class Compte {
     required this.role,
     this.classe,
     this.telephone,
+    this.actif = true,
   });
   final String id;
   final String nom;
@@ -189,6 +317,7 @@ class Compte {
   final String role;
   final String? classe;
   final String? telephone;
+  final bool actif;
 
   Compte copie({
     String? nom,
@@ -197,6 +326,7 @@ class Compte {
     String? role,
     String? classe,
     String? telephone,
+    bool? actif,
   }) =>
       Compte(
         id: id,
@@ -206,6 +336,7 @@ class Compte {
         role: role ?? this.role,
         classe: classe ?? this.classe,
         telephone: telephone ?? this.telephone,
+        actif: actif ?? this.actif,
       );
 }
 

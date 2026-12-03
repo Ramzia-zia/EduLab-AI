@@ -48,14 +48,14 @@ class _EtatDialogueEtablissement extends State<_DialogueEtablissement> {
       region: facultatif(_region.text),
       nom_complet: _responsable.text.trim(),
       email: _email.text.trim().toLowerCase(),
-      telephone: _telephone.text.trim().isEmpty
-          ? null
-          : _telephone.text.trim(),
+      telephone: _telephone.text.trim().isEmpty ? null : _telephone.text.trim(),
     ));
   }
 
   String? _requis(String? valeur, String champ) =>
-      valeur == null || valeur.trim().isEmpty ? 'Le champ $champ est obligatoire.' : null;
+      valeur == null || valeur.trim().isEmpty
+          ? 'Le champ $champ est obligatoire.'
+          : null;
 
   @override
   Widget build(BuildContext context) {
@@ -72,16 +72,16 @@ class _EtatDialogueEtablissement extends State<_DialogueEtablissement> {
                 TextFormField(
                   controller: _nom,
                   textCapitalization: TextCapitalization.words,
-                  decoration:
-                      const InputDecoration(labelText: 'Nom de l’établissement'),
+                  decoration: const InputDecoration(
+                      labelText: 'Nom de l’établissement'),
                   validator: (v) => _requis(v, 'nom'),
                 ),
                 const SizedBox(height: Espace.s),
                 TextFormField(
                   controller: _commune,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                      labelText: 'Commune (facultatif)'),
+                  decoration:
+                      const InputDecoration(labelText: 'Commune (facultatif)'),
                 ),
                 const SizedBox(height: Espace.s),
                 TextFormField(
@@ -105,8 +105,7 @@ class _EtatDialogueEtablissement extends State<_DialogueEtablissement> {
                   autofillHints: const [AutofillHints.email],
                   decoration:
                       const InputDecoration(labelText: 'Adresse e-mail'),
-                  validator: (v) =>
-                      v == null ||
+                  validator: (v) => v == null ||
                           !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                               .hasMatch(v.trim())
                       ? 'Saisissez une adresse e-mail valide, par exemple nom@domaine.tg.'

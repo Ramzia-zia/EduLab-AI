@@ -16,8 +16,8 @@ class EcranRapportsMinistere extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return EtatAsync<List<StatEtablissement>>(
-      valeur: ref.watch(statsEtablissementsProvider),
-      sur_reessayer: () => ref.invalidate(statsEtablissementsProvider),
+      valeur: ref.watch(rapportsMinistereProvider),
+      sur_reessayer: () => ref.invalidate(rapportsMinistereProvider),
       construire: (stats) {
         final actifs = stats.where((stat) => stat.matiere != null).toList();
         final etablissements = {

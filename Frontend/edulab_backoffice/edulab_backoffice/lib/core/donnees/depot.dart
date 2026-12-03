@@ -23,6 +23,16 @@ abstract class DepotDonnees {
   Future<EtablissementCree> creerEtablissement(EtablissementCreation demande);
   Future<CompteCree> creerCompte(Compte compte);
   Future<IdentifiantsCompte> reinitialiserMotDePasse(String id);
+  Future<void> changerEtatEtablissement(String id, bool actif, {String? motif});
+  Future<void> changerEtatCompte(String id, bool actif);
+  Future<void> supprimerCompte(String id);
+  Future<Map<String, dynamic>> monEtablissement();
+  Future<List<EleveRechercheMinistere>> rechercherEleves(String recherche);
+  Future<Map<String, dynamic>> resultatsEleve(String id);
+  Future<List<LigneJournalAcces>> journalAcces();
+  Future<List<StatEtablissement>> rapportsMinistere();
+  Future<Map<String, dynamic>> rapportsEtablissement();
+  Future<List<SimulationPopulaire>> simulationsMinistere();
 }
 
 class DepotDemo implements DepotDonnees {
@@ -201,6 +211,37 @@ class DepotDemo implements DepotDonnees {
   @override
   Future<IdentifiantsCompte> reinitialiserMotDePasse(String id) => Future.error(
       StateError('Connecte-toi pour réinitialiser ce mot de passe.'));
+  @override
+  Future<void> changerEtatEtablissement(String id, bool actif,
+          {String? motif}) =>
+      Future.error(StateError('Connecte-toi pour modifier cet établissement.'));
+  @override
+  Future<void> changerEtatCompte(String id, bool actif) =>
+      Future.error(StateError('Connecte-toi pour modifier ce compte.'));
+  @override
+  Future<void> supprimerCompte(String id) =>
+      Future.error(StateError('Connecte-toi pour supprimer ce compte.'));
+  @override
+  Future<Map<String, dynamic>> monEtablissement() => Future.error(
+      StateError('Connecte-toi pour consulter votre établissement.'));
+  @override
+  Future<List<EleveRechercheMinistere>> rechercherEleves(String recherche) =>
+      Future.error(StateError('Connecte-toi pour rechercher un élève.'));
+  @override
+  Future<Map<String, dynamic>> resultatsEleve(String id) =>
+      Future.error(StateError('Connecte-toi pour consulter cet élève.'));
+  @override
+  Future<List<LigneJournalAcces>> journalAcces() =>
+      Future.error(StateError('Connecte-toi pour consulter le journal.'));
+  @override
+  Future<List<StatEtablissement>> rapportsMinistere() async =>
+      const <StatEtablissement>[];
+  @override
+  Future<Map<String, dynamic>> rapportsEtablissement() =>
+      Future.error(StateError('Connecte-toi pour consulter les rapports.'));
+  @override
+  Future<List<SimulationPopulaire>> simulationsMinistere() =>
+      Future.error(StateError('Connecte-toi pour consulter les simulations.'));
 }
 
 final depotProvider = Provider<DepotDonnees>((ref) {
@@ -263,6 +304,11 @@ class DepotConnecte extends DepotDemo {
 
   Future<dynamic> _post(String chemin, Map<String, dynamic> corps) =>
       _requete('POST', chemin, corps: corps);
+
+  Future<dynamic> _patch(String chemin, Map<String, dynamic> corps) =>
+      _requete('PATCH', chemin, corps: corps);
+
+  Future<dynamic> _delete(String chemin) => _requete('DELETE', chemin);
 
   List<Map<String, dynamic>> _lignes(Object? body) {
     if (body is! List) throw StateError('Réponse de liste invalide.');
@@ -407,30 +453,69 @@ class DepotConnecte extends DepotDemo {
 
   @override
   Future<TableauMinistere> tableauMinistere() async {
-    final lignes = await statsEtablissements();
-    final etablissements = {
-      for (final ligne in lignes)
-        if (ligne.etablissement_id != null) ligne.etablissement_id!,
-    };
-    final parMatiere = <String, List<double>>{};
-    for (final ligne in lignes) {
-      if (ligne.score_moyen != null && ligne.matiere != null) {
-        parMatiere
-            .putIfAbsent(ligne.matiere!, () => [])
-            .add(ligne.score_moyen!);
-      }
+    if (_session.role != Role.ministere) {
+      throw StateError('Cette route est réservée au ministère.');
     }
+    final row = _objet(await _get('/ministere/tableau-de-bord'));
+    final parMatiere = <StatMatiere>[
+      for (final item in (row['par_matiere'] as List? ?? const []))
+        StatMatiere(
+          matiere: (item as Map)['matiere'] as String,
+          nombre_tentatives: item['nombre_tentatives'] as int,
+          score_moyen: (item['score_moyen'] as num?)?.toDouble(),
+        ),
+    ];
     return TableauMinistere(
-      nb_etablissements: etablissements.length,
-      nb_enseignants: null,
-      nb_eleves: null,
+      nb_etablissements: (row['etablissements_actifs'] as int? ?? 0) +
+          (row['etablissements_desactives'] as int? ?? 0),
+      nb_enseignants: row['enseignants'] as int?,
+      nb_eleves: row['eleves'] as int?,
       taux_utilisation: null,
       performance_regions: [
-        for (final entry in parMatiere.entries)
+        for (final item in parMatiere)
           PartRegion(
-            nom: entry.key,
-            pourcentage:
-                entry.value.reduce((a, b) => a + b) / entry.value.length,
+            nom: item.matiere,
+            pourcentage: item.score_moyen ?? 0,
+          ),
+      ],
+      etablissements_actifs: row['etablissements_actifs'] as int?,
+      etablissements_desactives: row['etablissements_desactives'] as int?,
+      simulations_realisees: row['simulations_realisees'] as int?,
+      score_moyen_national: (row['score_moyen_national'] as num?)?.toDouble(),
+      eleves_actifs_30_jours: row['eleves_actifs_30_jours'] as int?,
+      activite: [
+        for (final item in (row['activite'] as List? ?? const []))
+          ActivitePeriode(
+            periode: (item as Map)['periode'] as String,
+            nombre: item['nombre_tentatives'] as int,
+          ),
+      ],
+      par_matiere: parMatiere,
+      classement_etablissements: [
+        for (final item
+            in (row['classement_etablissements'] as List? ?? const []))
+          ClassementEtablissement(
+            id: (item as Map)['etablissement_id'] as String,
+            nom: item['nom'] as String,
+            nombre_tentatives: item['nombre_tentatives'] as int,
+          ),
+      ],
+      etablissements_sans_activite: [
+        for (final item
+            in (row['etablissements_sans_activite'] as List? ?? const []))
+          ClassementEtablissement(
+            id: (item as Map)['etablissement_id'] as String,
+            nom: item['nom'] as String,
+            nombre_tentatives: item['nombre_tentatives'] as int,
+          ),
+      ],
+      simulations_populaires: [
+        for (final item in (row['simulations_populaires'] as List? ?? const []))
+          SimulationPopulaire(
+            id: (item as Map)['experience_id'] as String,
+            titre: item['titre'] as String,
+            nombre_tentatives: item['nombre_tentatives'] as int,
+            score_moyen: (item['score_moyen'] as num?)?.toDouble(),
           ),
       ],
     );
@@ -438,13 +523,46 @@ class DepotConnecte extends DepotDemo {
 
   @override
   Future<TableauEtablissement> tableauEtablissement() async {
-    await statsEtablissements();
+    if (_session.role != Role.etablissement) {
+      throw StateError('Cette route est réservée à un établissement.');
+    }
+    final row = _objet(await _get('/etablissement/tableau-de-bord'));
+    final stats = row['statistiques'] as Map<String, dynamic>;
     return TableauEtablissement(
       nom: _session.etablissementNom ?? 'Mon établissement',
       actif: _session.etablissementActif ?? true,
-      nb_enseignants: null,
-      nb_eleves: null,
+      nb_enseignants: stats['nombre_enseignants'] as int?,
+      nb_eleves: stats['nombre_eleves'] as int?,
       activites: const [],
+      nombre_classes: stats['nombre_classes'] as int?,
+      simulations_realisees: stats['simulations_realisees'] as int?,
+      score_moyen: (stats['score_moyen'] as num?)?.toDouble(),
+      activite_par_classe: [
+        for (final item in (row['activite_par_classe'] as List? ?? const []))
+          ActiviteClasse(
+            id: (item as Map)['classe_id'] as String,
+            nom: item['nom'] as String,
+            nombre_tentatives: item['nombre_tentatives'] as int,
+          ),
+      ],
+      eleves_actifs: [
+        for (final item in (row['eleves_actifs'] as List? ?? const []))
+          EleveActivite(
+            id: (item as Map)['id'] as String,
+            nom: item['nom_complet'] as String,
+            identifiant: item['identifiant'] as String,
+            nombre_tentatives: item['nombre_tentatives'] as int,
+          ),
+      ],
+      eleves_moins_actifs: [
+        for (final item in (row['eleves_moins_actifs'] as List? ?? const []))
+          EleveActivite(
+            id: (item as Map)['id'] as String,
+            nom: item['nom_complet'] as String,
+            identifiant: item['identifiant'] as String,
+            nombre_tentatives: item['nombre_tentatives'] as int,
+          ),
+      ],
     );
   }
 
@@ -519,6 +637,7 @@ class DepotConnecte extends DepotDemo {
           identifiant: row['identifiant'] as String,
           role: row['role'] as String,
           telephone: row['telephone'] as String?,
+          actif: row['actif'] as bool? ?? true,
         ),
     ];
   }
@@ -564,6 +683,136 @@ class DepotConnecte extends DepotDemo {
       mot_de_passe_provisoire: row['mot_de_passe_provisoire'] as String,
     );
   }
+
+  @override
+  Future<Map<String, dynamic>> monEtablissement() async {
+    if (_session.role != Role.etablissement) {
+      throw StateError('Cette route est réservée à un établissement.');
+    }
+    return _objet(await _get('/mon-etablissement'));
+  }
+
+  @override
+  Future<List<EleveRechercheMinistere>> rechercherEleves(
+    String recherche,
+  ) async {
+    if (_session.role != Role.ministere) {
+      throw StateError('Cette route est réservée au ministère.');
+    }
+    final encoded = Uri.encodeQueryComponent(recherche.trim());
+    final row = _objet(await _get(
+      '/ministere/eleves?recherche=$encoded&page=1&taille=50',
+    ));
+    return [
+      for (final item in _lignes(row['elements']))
+        EleveRechercheMinistere(
+          id: item['id'] as String,
+          nom: item['nom_complet'] as String,
+          identifiant: item['identifiant'] as String,
+          actif: item['actif'] as bool? ?? true,
+          etablissementId: item['etablissement_id'] as String,
+          etablissementNom: item['nom_etablissement'] as String? ?? '',
+        ),
+    ];
+  }
+
+  @override
+  Future<Map<String, dynamic>> resultatsEleve(String id) async {
+    if (_session.role != Role.ministere) {
+      throw StateError('Cette route est réservée au ministère.');
+    }
+    return _objet(await _get(
+      '/ministere/eleves/$id/resultats?page=1&taille=100',
+    ));
+  }
+
+  @override
+  Future<List<LigneJournalAcces>> journalAcces() async {
+    if (_session.role != Role.ministere) {
+      throw StateError('Cette route est réservée au ministère.');
+    }
+    final row = _objet(await _get(
+      '/ministere/journal-acces?page=1&taille=100',
+    ));
+    return [
+      for (final item in _lignes(row['elements']))
+        LigneJournalAcces(
+          id: item['id'] as int,
+          nomMinistere: item['nom_ministere'] as String,
+          nomEleve: item['nom_eleve'] as String,
+          consulteLe: item['consulte_le'] as String,
+        ),
+    ];
+  }
+
+  @override
+  Future<List<StatEtablissement>> rapportsMinistere() async {
+    if (_session.role != Role.ministere) {
+      throw StateError('Cette route est réservée au ministère.');
+    }
+    return [
+      for (final item in _lignes(await _get('/ministere/rapports')))
+        StatEtablissement(
+          nom: item['nom_etablissement'] as String,
+          commune: '',
+          nb_eleves_actifs: null,
+          taux_reussite: 0,
+          progression_moyenne: 0,
+          etablissement_id: item['etablissement_id'] as String?,
+          matiere: item['matiere'] as String?,
+          nombre_tentatives: item['nombre_tentatives'] as int?,
+          score_moyen: (item['score_moyen'] as num?)?.toDouble(),
+        ),
+    ];
+  }
+
+  @override
+  Future<Map<String, dynamic>> rapportsEtablissement() async {
+    if (_session.role != Role.etablissement) {
+      throw StateError('Cette route est réservée à un établissement.');
+    }
+    return _objet(await _get(
+      '/etablissement/rapports?page=1&taille=100',
+    ));
+  }
+
+  @override
+  Future<List<SimulationPopulaire>> simulationsMinistere() async {
+    if (_session.role != Role.ministere) {
+      throw StateError('Cette route est réservée au ministère.');
+    }
+    return [
+      for (final item in _lignes(await _get('/ministere/simulations')))
+        SimulationPopulaire(
+          id: item['experience_id'] as String,
+          titre: item['titre'] as String,
+          nombre_tentatives: item['nombre_tentatives'] as int,
+          score_moyen: (item['score_moyen'] as num?)?.toDouble(),
+        ),
+    ];
+  }
+
+  @override
+  Future<void> changerEtatEtablissement(
+    String id,
+    bool actif, {
+    String? motif,
+  }) async {
+    await _patch('/etablissements/$id/etat', {
+      'actif': actif,
+      if (!actif && motif != null) 'motif': motif,
+    });
+  }
+
+  @override
+  Future<void> changerEtatCompte(String id, bool actif) async {
+    await _patch('/utilisateurs/$id/etat', {'actif': actif});
+  }
+
+  @override
+  Future<void> supprimerCompte(String id) async {
+    await _delete('/utilisateurs/$id');
+  }
 }
 
 final tableauMinistereHistoriqueProvider = FutureProvider(
@@ -580,8 +829,22 @@ final resultatsClasseProvider = FutureProvider.family(
     (ref, String id) => ref.watch(depotProvider).resultatsClasse(id));
 final statsEtablissementsProvider =
     FutureProvider((ref) => ref.watch(depotProvider).statsEtablissements());
+final rapportsMinistereProvider =
+    FutureProvider((ref) => ref.watch(depotProvider).rapportsMinistere());
+final rapportsEtablissementProvider =
+    FutureProvider((ref) => ref.watch(depotProvider).rapportsEtablissement());
+final simulationsMinistereProvider =
+    FutureProvider((ref) => ref.watch(depotProvider).simulationsMinistere());
 final etablissementsProvider =
     FutureProvider((ref) => ref.watch(depotProvider).etablissements());
+final monEtablissementProvider =
+    FutureProvider((ref) => ref.watch(depotProvider).monEtablissement());
+final rechercheElevesMinistereProvider =
+    FutureProvider.family<List<EleveRechercheMinistere>, String>(
+  (ref, recherche) => ref.watch(depotProvider).rechercherEleves(recherche),
+);
+final journalAccesMinistereProvider =
+    FutureProvider((ref) => ref.watch(depotProvider).journalAcces());
 
 /// Liste des comptes de l'etablissement, avec creation, modification et suppression.
 class ComptesNotifier extends AsyncNotifier<List<Compte>> {
@@ -593,6 +856,12 @@ class ComptesNotifier extends AsyncNotifier<List<Compte>> {
 
   Future<IdentifiantsCompte> reinitialiserMotDePasse(String id) =>
       ref.read(depotProvider).reinitialiserMotDePasse(id);
+
+  Future<void> changerEtat(String id, bool actif) =>
+      ref.read(depotProvider).changerEtatCompte(id, actif);
+
+  Future<void> supprimer(String id) =>
+      ref.read(depotProvider).supprimerCompte(id);
 }
 
 final comptesProvider =

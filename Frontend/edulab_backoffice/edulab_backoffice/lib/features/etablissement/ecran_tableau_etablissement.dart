@@ -30,62 +30,70 @@ class EcranTableauEtablissement extends ConsumerWidget {
           flex_gauche: 3,
           flex_droite: 2,
           gauche: Panneau(
-            enfant: Row(
-              children: [
-                SvgPicture.asset('assets/images/batiment.svg',
-                    width: 96,
-                    height: 80,
-                    semanticsLabel: 'Illustration d\'un établissement'),
-                const SizedBox(width: Espace.m),
-                Expanded(
-                  child: Column(
+            enfant: LayoutBuilder(
+              builder: (context, contraintes) {
+                final information = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(d.nom, style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: Espace.xs),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: Espace.xs, vertical: 4),
+                      decoration: BoxDecoration(
+                          color: Couleurs.vertClair,
+                          borderRadius: BorderRadius.circular(Espace.s)),
+                      child: Text(
+                        d.actif
+                            ? 'Établissement actif'
+                            : 'Établissement inactif',
+                        style: const TextStyle(
+                            fontSize: Taille.texte,
+                            color: Couleurs.vertGraphique,
+                            fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    LienAction(
+                        libelle: 'Voir les détails',
+                        sur_appui: () =>
+                            context.go('/etablissement/parametres')),
+                  ],
+                );
+                if (contraintes.maxWidth < Largeur.compact) {
+                  return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(d.nom,
-                          style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: Espace.xs),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: Espace.xs, vertical: 4),
-                        decoration: BoxDecoration(
-                            color: Couleurs.vertClair,
-                            borderRadius: BorderRadius.circular(Espace.s)),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.circle,
-                                size: 10, color: Couleurs.vertGraphique),
-                            const SizedBox(width: 6),
-                            Text(
-                                d.actif
-                                    ? 'Établissement actif'
-                                    : 'Établissement inactif',
-                                style: const TextStyle(
-                                    fontSize: Taille.texte,
-                                    color: Couleurs.vertGraphique,
-                                    fontWeight: FontWeight.w600)),
-                          ],
-                        ),
-                      ),
-                      LienAction(
-                          libelle: 'Voir les détails',
-                          sur_appui: () =>
-                              context.go('/etablissement/parametres')),
+                      SvgPicture.asset('assets/images/batiment.svg',
+                          width: 96,
+                          height: 80,
+                          semanticsLabel: 'Illustration d\'un établissement'),
+                      const SizedBox(height: Espace.s),
+                      information,
                     ],
-                  ),
-                ),
-              ],
+                  );
+                }
+                return Row(
+                  children: [
+                    SvgPicture.asset('assets/images/batiment.svg',
+                        width: 96,
+                        height: 80,
+                        semanticsLabel: 'Illustration d\'un établissement'),
+                    const SizedBox(width: Espace.m),
+                    Expanded(child: information),
+                  ],
+                );
+              },
             ),
           ),
           droite: GrilleStats(max_colonnes: 2, enfants: [
             TuileStat(
                 icone: Icons.groups_outlined,
                 libelle: 'Enseignants',
-                valeur: d.nb_enseignants?.toString() ?? '—'),
+                valeur: d.nb_enseignants?.toString() ?? 'Non disponible'),
             TuileStat(
                 icone: Icons.school_outlined,
                 libelle: 'Élèves',
-                valeur: d.nb_eleves?.toString() ?? '—'),
+                valeur: d.nb_eleves?.toString() ?? 'Non disponible'),
           ]),
         ),
         Rangee2(
@@ -111,13 +119,22 @@ class EcranTableauEtablissement extends ConsumerWidget {
             ),
           ),
           droite: Panneau(
-            titre: 'Activité récente',
-            libelle_lien: 'Voir tout',
+            titre: 'Activité par classe',
+            libelle_lien: 'Voir les élèves',
             sur_lien: () => context.go('/etablissement/eleves'),
-            enfant: ListeActivites(lignes: [
-              for (final a in d.activites)
-                (icone: a.icone, texte: a.texte, quand: a.il_y_a),
-            ]),
+            enfant: d.activite_par_classe.isEmpty
+                ? const Text('Non disponible')
+                : Column(
+                    children: [
+                      for (final classe in d.activite_par_classe)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(classe.nom),
+                          trailing:
+                              Text('${classe.nombre_tentatives} tentatives'),
+                        ),
+                    ],
+                  ),
           ),
         ),
       ]),

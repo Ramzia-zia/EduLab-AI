@@ -17,14 +17,13 @@ List<ItemMenu> menuPour(Role role) {
             '/enseignant/tableau_de_bord'),
         ItemMenu('Mes classes', Icons.groups_outlined, '/enseignant/classes'),
         ItemMenu('Mes cours', Icons.menu_book_outlined, '/enseignant/cours'),
-        ItemMenu('Mes exercices', Icons.edit_note_outlined,
-            '/enseignant/exercices'),
+        ItemMenu(
+            'Mes exercices', Icons.edit_note_outlined, '/enseignant/exercices'),
         ItemMenu('Mes expériences', Icons.science_outlined,
             '/enseignant/experiences'),
         ItemMenu('Résultats des élèves', Icons.insights_outlined,
             '/enseignant/resultats'),
-        ItemMenu('Messages', Icons.chat_bubble_outline,
-            '/enseignant/messages'),
+        ItemMenu('Messages', Icons.chat_bubble_outline, '/enseignant/messages'),
         ItemMenu('Profil', Icons.person_outline, '/enseignant/profil'),
       ];
     case Role.ministere:
@@ -35,10 +34,15 @@ List<ItemMenu> menuPour(Role role) {
             '/ministere/etablissements'),
         ItemMenu('Suivi des établissements', Icons.apartment_outlined,
             '/ministere/suivi-etablissements'),
+        ItemMenu('Recherche d’élèves', Icons.person_search_outlined,
+            '/ministere/eleves'),
         ItemMenu('Rapports & Analyses', Icons.bar_chart_outlined,
             '/ministere/rapports'),
-        ItemMenu('Paramètres', Icons.settings_outlined,
-            '/ministere/parametres'),
+        ItemMenu(
+            'Simulations', Icons.science_outlined, '/ministere/simulations'),
+        ItemMenu('Journal d’accès', Icons.history, '/ministere/journal-acces'),
+        ItemMenu(
+            'Paramètres', Icons.settings_outlined, '/ministere/parametres'),
       ];
     case Role.etablissement:
       return const [
@@ -48,10 +52,12 @@ List<ItemMenu> menuPour(Role role) {
             '/etablissement/enseignants'),
         ItemMenu('Gestion des élèves', Icons.school_outlined,
             '/etablissement/eleves'),
+        ItemMenu(
+            'Rapports', Icons.bar_chart_outlined, '/etablissement/rapports'),
         ItemMenu('Contenus pédagogiques', Icons.fact_check_outlined,
             '/etablissement/contenus'),
-        ItemMenu('Paramètres', Icons.settings_outlined,
-            '/etablissement/parametres'),
+        ItemMenu(
+            'Paramètres', Icons.settings_outlined, '/etablissement/parametres'),
       ];
   }
 }

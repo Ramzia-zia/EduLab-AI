@@ -74,6 +74,90 @@ class _EtatEcranComptes extends ConsumerState<EcranComptes> {
     });
   }
 
+  Future<void> _changerEtat(Compte compte, bool actif) async {
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+            actif ? 'Réactiver ${compte.nom} ?' : 'Désactiver ${compte.nom} ?'),
+        content: Text(actif
+            ? 'Ce compte retrouvera son accès.'
+            : 'Ce compte ne pourra plus se connecter. Son historique sera conservé.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(actif ? 'Réactiver' : 'Désactiver'),
+          ),
+        ],
+      ),
+    );
+    if (confirme != true || !mounted) return;
+    await _executer(() async {
+      await ref.read(comptesProvider.notifier).changerEtat(compte.id, actif);
+      ref.invalidate(comptesProvider);
+    });
+  }
+
+  Future<void> _supprimer(Compte compte) async {
+    final confirme = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Supprimer ${compte.nom} ?'),
+        content: const Text(
+          'La suppression est refusée si le compte possède un historique ou des classes associées. Il sera alors recommandé de désactiver le compte.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    if (confirme != true || !mounted) return;
+    await _executer(() async {
+      try {
+        await ref.read(comptesProvider.notifier).supprimer(compte.id);
+        ref.invalidate(comptesProvider);
+      } on Object catch (erreur) {
+        if (!mounted) rethrow;
+        final proposition = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Suppression impossible'),
+            content: Text(
+              '$erreur\nLe compte possède peut-être un historique ou des classes associées.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Annuler'),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Désactiver à la place'),
+              ),
+            ],
+          ),
+        );
+        if (proposition == true) {
+          await ref
+              .read(comptesProvider.notifier)
+              .changerEtat(compte.id, false);
+          ref.invalidate(comptesProvider);
+        }
+      }
+    });
+  }
+
   Future<void> _importer() async {
     final comptes = await afficherImportCsv(
       context,
@@ -235,6 +319,8 @@ class _EtatEcranComptes extends ConsumerState<EcranComptes> {
                     comptes: filtres,
                     sur_reinitialiser:
                         widget.peut_creer ? _reinitialiser : null,
+                    sur_supprimer: widget.peut_creer ? _supprimer : null,
+                    sur_changer_etat: widget.peut_creer ? _changerEtat : null,
                   ),
               ],
             ),

@@ -13,8 +13,18 @@ import '../../core/widgets/logo.dart';
 
 const _jours = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const _mois = [
-  'Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août',
-  'Sept.', 'Oct.', 'Nov.', 'Déc.'
+  'Janv.',
+  'Févr.',
+  'Mars',
+  'Avr.',
+  'Mai',
+  'Juin',
+  'Juil.',
+  'Août',
+  'Sept.',
+  'Oct.',
+  'Nov.',
+  'Déc.'
 ];
 
 String dateDuJour() {
@@ -28,8 +38,8 @@ class PastilleDate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-          horizontal: Espace.s, vertical: Espace.xs),
+      padding:
+          const EdgeInsets.symmetric(horizontal: Espace.s, vertical: Espace.xs),
       decoration: BoxDecoration(
         border: Border.all(color: Couleurs.bordure),
         borderRadius: BorderRadius.circular(Rayon.carte),
@@ -63,8 +73,7 @@ class EcranTableauMinistereHistorique extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return EtatAsync<TableauMinistereHistorique>(
       valeur: ref.watch(tableauMinistereHistoriqueProvider),
-      sur_reessayer: () =>
-          ref.invalidate(tableauMinistereHistoriqueProvider),
+      sur_reessayer: () => ref.invalidate(tableauMinistereHistoriqueProvider),
       construire: (d) => PageDefilante(enfants: [
         const EnTetePage(
           titre: 'Bonjour Ministre',
@@ -179,11 +188,16 @@ class _RepartitionRegions extends StatelessWidget {
         child: GraphiqueAnneau(parts: parts, couleurs: couleurs),
       );
       if (c.maxWidth < 360) {
-        return Column(children: [anneau, const SizedBox(height: Espace.s), legende]);
+        return Column(
+            children: [anneau, const SizedBox(height: Espace.s), legende]);
       }
       return Row(
         crossAxisAlignment: CrossAxisAlignment.center,
-        children: [anneau, const SizedBox(width: Espace.s), Expanded(child: legende)],
+        children: [
+          anneau,
+          const SizedBox(width: Espace.s),
+          Expanded(child: legende)
+        ],
       );
     });
   }

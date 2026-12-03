@@ -9,9 +9,14 @@ import '../../features/enseignant/ecran_classes.dart';
 import '../../features/enseignant/ecran_resultats_classe.dart';
 import '../../features/enseignant/ecran_tableau_enseignant.dart';
 import '../../features/etablissement/ecran_tableau_etablissement.dart';
+import '../../features/etablissement/ecran_parametres.dart';
+import '../../features/etablissement/ecran_rapports.dart';
 import '../../features/ministere/ecran_suivi_etablissements.dart';
 import '../../features/ministere/ecran_etablissements.dart';
 import '../../features/ministere/ecran_parametres.dart';
+import '../../features/ministere/ecran_eleves.dart';
+import '../../features/ministere/ecran_journal_acces.dart';
+import '../../features/ministere/ecran_simulations.dart';
 import '../../features/ministere/ecran_rapports.dart';
 import '../../features/ministere/ecran_tableau_ministere.dart';
 import '../auth/session.dart';
@@ -119,10 +124,11 @@ final routeurProvider = Provider<GoRouter>((ref) {
               '/ministere/enseignants',
               (_) => _aVenir('Suivi des enseignants',
                   'Indicateurs agrégés par enseignant : route à ajouter, sans données nominatives.')),
-          _page(
-              '/ministere/eleves',
-              (_) => _aVenir('Suivi des élèves',
-                  'Indicateurs agrégés uniquement, jamais de noms d\'élèves. Route à ajouter.')),
+          _page('/ministere/eleves', (_) => const EcranElevesMinistere()),
+          _page('/ministere/journal-acces',
+              (_) => const EcranJournalAccesMinistere()),
+          _page('/ministere/simulations',
+              (_) => const EcranSimulationsMinistere()),
           _page('/ministere/rapports', (_) => const EcranRapportsMinistere()),
           _page(
               '/ministere/parametres', (_) => const EcranParametresMinistere()),
@@ -142,14 +148,14 @@ final routeurProvider = Provider<GoRouter>((ref) {
                   role_compte: 'eleve',
                   peut_creer: true,
                   titre: 'Gestion des élèves')),
+          _page('/etablissement/rapports',
+              (_) => const EcranRapportsEtablissement()),
           _page(
               '/etablissement/contenus',
               (_) => _aVenir('Contenus pédagogiques',
                   'Aucune route de contenus dans le contrat v0.1.')),
-          _page(
-              '/etablissement/parametres',
-              (_) => _aVenir('Paramètres',
-                  'Aucune route de paramètres dans le contrat v0.1.')),
+          _page('/etablissement/parametres',
+              (_) => const EcranParametresEtablissement()),
         ],
       ),
     ],

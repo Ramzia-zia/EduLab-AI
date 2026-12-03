@@ -20,46 +20,110 @@ class EcranTableauMinistere extends ConsumerWidget {
       sur_reessayer: () => ref.invalidate(tableauMinistereProvider),
       construire: (d) => PageDefilante(enfants: [
         const EnTetePage(
-          titre: 'Bonjour Ministre',
-          avec_salut: true,
-          sous_titre: 'Suivez l\'impact d\'EduLab AI sur l\'éducation au Togo.',
+          titre: 'Tableau de bord',
+          sous_titre: 'Indicateurs nationaux issus des routes du ministère.',
         ),
         GrilleStats(enfants: [
           TuileStat(
               icone: Icons.account_balance_outlined,
-              libelle: 'Établissements avec activité',
-              valeur: '${d.nb_etablissements}'),
+              libelle: 'Établissements actifs',
+              valeur: d.etablissements_actifs?.toString() ?? 'Non disponible'),
+          TuileStat(
+              icone: Icons.apartment_outlined,
+              libelle: 'Établissements désactivés',
+              valeur:
+                  d.etablissements_desactives?.toString() ?? 'Non disponible'),
           TuileStat(
               icone: Icons.groups_outlined,
               libelle: 'Enseignants',
               valeur: d.nb_enseignants == null
-                  ? '—'
+                  ? 'Non disponible'
                   : _milliers(d.nb_enseignants!)),
           TuileStat(
               icone: Icons.school_outlined,
               libelle: 'Élèves',
-              valeur: d.nb_eleves == null ? '—' : _milliers(d.nb_eleves!)),
+              valeur: d.nb_eleves == null
+                  ? 'Non disponible'
+                  : _milliers(d.nb_eleves!)),
           TuileStat(
               icone: Icons.bar_chart_outlined,
-              libelle: 'Taux d’utilisation',
-              valeur: d.taux_utilisation == null
-                  ? '—'
-                  : '${d.taux_utilisation!.round()}%'),
+              libelle: 'Simulations réalisées',
+              valeur: d.simulations_realisees?.toString() ?? 'Non disponible'),
         ]),
         Rangee2(
           gauche: Panneau(
             titre: 'Score moyen par matière',
-            enfant: GraphiqueBarres(parts: d.performance_regions),
+            enfant: d.par_matiere.isEmpty
+                ? const Text('Non disponible')
+                : GraphiqueBarres(
+                    parts: [
+                      for (final item in d.par_matiere)
+                        PartRegion(
+                          nom: item.matiere,
+                          pourcentage: item.score_moyen ?? 0,
+                        ),
+                    ],
+                  ),
           ),
           droite: Panneau(
             titre: 'Par matière',
             enfant: Column(
               children: [
-                _CartePerformance(regions: d.performance_regions),
+                _CartePerformance(regions: d.par_matiere),
                 const SizedBox(height: Espace.s),
               ],
             ),
           ),
+        ),
+        Rangee2(
+          gauche: Panneau(
+            titre: 'Classement des établissements',
+            enfant: d.classement_etablissements.isEmpty
+                ? const Text('Non disponible')
+                : Column(
+                    children: [
+                      for (final item in d.classement_etablissements)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(item.nom),
+                          trailing:
+                              Text('${item.nombre_tentatives} tentatives'),
+                        ),
+                    ],
+                  ),
+          ),
+          droite: Panneau(
+            titre: 'Établissements sans activité',
+            enfant: d.etablissements_sans_activite.isEmpty
+                ? const Text('Aucun établissement sans activité.')
+                : Column(
+                    children: [
+                      for (final item in d.etablissements_sans_activite)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(item.nom),
+                        ),
+                    ],
+                  ),
+          ),
+        ),
+        Panneau(
+          titre: 'Simulations populaires',
+          enfant: d.simulations_populaires.isEmpty
+              ? const Text('Non disponible')
+              : Column(
+                  children: [
+                    for (final item in d.simulations_populaires)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(item.titre),
+                        subtitle: Text('${item.nombre_tentatives} tentatives'),
+                        trailing: Text(item.score_moyen == null
+                            ? 'Non disponible'
+                            : '${item.score_moyen!.toStringAsFixed(1)}%'),
+                      ),
+                  ],
+                ),
         ),
       ]),
     );
@@ -78,7 +142,7 @@ class EcranTableauMinistere extends ConsumerWidget {
 
 class _CartePerformance extends StatelessWidget {
   const _CartePerformance({required this.regions});
-  final List<PartRegion> regions;
+  final List<StatMatiere> regions;
 
   @override
   Widget build(BuildContext context) {
@@ -88,8 +152,10 @@ class _CartePerformance extends StatelessWidget {
         for (final region in regions)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(region.nom),
-            trailing: Text('${region.pourcentage.toStringAsFixed(1)}%'),
+            title: Text(region.matiere),
+            trailing: Text(region.score_moyen == null
+                ? 'Non disponible'
+                : '${region.score_moyen!.toStringAsFixed(1)}%'),
           ),
       ],
     );
