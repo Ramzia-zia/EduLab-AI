@@ -369,6 +369,18 @@ def test_les_colonnes_demandees_existent_dans_les_migrations():
         requetes.extend(extraire_requetes(chemin))
     assert requetes, "aucune requête extraite"
     assert any(requete.table == "inscription" and requete.paginee for requete in requetes)
+    for table_attendue in (
+        "dossier_pedagogique",
+        "ressource_pedagogique",
+        "ressource_classe",
+        "fichier_ressource",
+        "experience_ouverte_classe",
+        "conversation",
+        "message",
+        "lecture_conversation",
+        "journal_consultation_message",
+    ):
+        assert any(requete.table == table_attendue for requete in requetes), table_attendue
     ecarts = ecarts_schema(schema, requetes)
     assert ecarts == []
     for requete in requetes:

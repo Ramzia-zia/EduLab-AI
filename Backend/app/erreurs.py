@@ -34,7 +34,7 @@ def corps_erreur(code: str, message: str, details: dict[str, Any] | None = None)
 _CODES_HTTP = {
     404: ("introuvable", "Ressource ou route introuvable."),
     405: ("methode_non_autorisee", "Méthode non autorisée pour cette route."),
-    413: ("corps_trop_gros", "Le corps de la requête dépasse 256 ko."),
+    413: ("corps_trop_gros", "Le corps de la requête dépasse la taille maximale autorisée."),
 }
 
 

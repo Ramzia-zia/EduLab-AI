@@ -74,3 +74,82 @@ def test_bilan_pagine_au_dela_de_1000_lignes(client, base):
     ]
     r = client.get(f"/classes/{CLASSE_ID}/bilan", headers=entetes("enseignant"))
     assert r.json()["nombre_tentatives"] == 2500
+
+
+def test_resultats_classe_enseignant_et_isolation(client_comptes, base, service_db):
+    autre_classe = nouvel_uuid()
+    autre_enseignant = nouvel_uuid()
+    eleve_id = UTILISATEURS["eleve"]
+    base.ajouter(
+        "classe",
+        {"id": CLASSE_ID, "etablissement_id": ETAB, "enseignant_id": UTILISATEURS["enseignant"], "nom": "Tle D", "niveau": "terminale"},
+        {"id": autre_classe, "etablissement_id": ETAB, "enseignant_id": autre_enseignant, "nom": "2nde B", "niveau": "seconde"},
+    )
+    base.ajouter("inscription", {"classe_id": CLASSE_ID, "eleve_id": eleve_id})
+    service_db.tables["profil"] = [
+        {"id": eleve_id, "etablissement_id": ETAB, "role": "eleve", "nom_complet": "Amina K.", "identifiant": "EDU-0001"}
+    ]
+    base.ajouter(
+        "tentative",
+        {
+            "id": nouvel_uuid(),
+            "eleve_id": eleve_id,
+            "classe_id": CLASSE_ID,
+            "experience_id": EXPERIENCE_ID,
+            "debut_le": "2026-12-01T08:00:00Z",
+            "fin_le": "2026-12-01T08:12:00Z",
+            "score": 84,
+            "resultat": {"erreurs": ["debit_trop_rapide", "lunettes_oubliees"]},
+        },
+        {
+            "id": nouvel_uuid(),
+            "eleve_id": eleve_id,
+            "classe_id": CLASSE_ID,
+            "experience_id": EXPERIENCE_ID,
+            "debut_le": "2026-12-02T09:00:00Z",
+            "fin_le": "2026-12-02T09:10:00Z",
+            "score": 76,
+            "resultat": {"erreurs": ["debit_trop_rapide"]},
+        },
+    )
+    r = client_comptes.get(f"/classes/{CLASSE_ID}/resultats", headers=entetes("enseignant"))
+    assert r.status_code == 200, r.text
+    donnees = r.json()
+    assert donnees["classe"] == {"id": CLASSE_ID, "nom": "Tle D", "niveau": "terminale"}
+    assert len(donnees["eleves"]) == 1
+    assert donnees["eleves"][0]["nom"] == "Amina K."
+    assert donnees["eleves"][0]["experiences_faites"] == 2
+    assert donnees["eleves"][0]["score_moyen"] == 80.0
+    assert donnees["erreurs_frequentes"][0] == {"code": "debit_trop_rapide", "nb": 2}
+
+    verifier_erreur(
+        client_comptes.get(f"/classes/{autre_classe}/resultats", headers=entetes("enseignant")),
+        403,
+        "acces_refuse",
+    )
+    for role in ("eleve", "ministere"):
+        verifier_erreur(
+            client_comptes.get(f"/classes/{CLASSE_ID}/resultats", headers=entetes(role)),
+            403,
+            "acces_refuse",
+        )
+
+
+def test_lister_eleves_classe(client_comptes, base, service_db):
+    eleve_id = UTILISATEURS["eleve"]
+    base.ajouter(
+        "classe",
+        {"id": CLASSE_ID, "etablissement_id": ETAB, "enseignant_id": UTILISATEURS["enseignant"], "nom": "Tle D", "niveau": "terminale"},
+    )
+    base.ajouter("inscription", {"classe_id": CLASSE_ID, "eleve_id": eleve_id})
+    service_db.tables["profil"] = [
+        {"id": eleve_id, "etablissement_id": ETAB, "role": "eleve", "nom_complet": "Amina K.", "identifiant": "EDU-0001"}
+    ]
+    r = client_comptes.get(f"/classes/{CLASSE_ID}/eleves", headers=entetes("enseignant"))
+    assert r.status_code == 200, r.text
+    assert r.json() == [{"id": eleve_id, "nom_complet": "Amina K.", "identifiant": "EDU-0001"}]
+    verifier_erreur(
+        client_comptes.get(f"/classes/{CLASSE_ID}/eleves", headers=entetes("eleve")),
+        403,
+        "acces_refuse",
+    )

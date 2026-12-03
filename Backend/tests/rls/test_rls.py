@@ -333,3 +333,70 @@ def test_aucune_modification_ni_suppression_possible(url):
 def test_personne_n_ecrit_le_corrige(url):
     for qui in ("e1", "p1", "chefA", "m"):
         assert refuse(url, qui, f"insert into public.corrige_experience values ('{EXP}', '{{}}')"), qui
+
+
+# ------------------------------------------------------------------ ressources et messages (v0.7)
+def test_ressources_et_experiences_ouvertes_rls(url):
+    etab_a = "aaaaaaaa-0000-4000-8000-000000000001"
+    r1 = "11111111-0000-4000-8000-000000000001"
+    assert executer(
+        url,
+        "p1",
+        f"insert into public.ressource_pedagogique (id, etablissement_id, enseignant_id, type, titre) "
+        f"values ('{r1}', '{etab_a}', '{U['p1']}', 'cours', 'Cours RLS')",
+    ).returncode == 0
+    assert refuse(
+        url,
+        "p2",
+        f"insert into public.experience_ouverte_classe (id, etablissement_id, experience_id, classe_id, enseignant_id) "
+        f"values ('22222222-0000-4000-8000-000000000001', '{etab_a}', '{EXP}', '{C1}', '{U['p2']}')",
+    )
+    assert refuse(
+        url,
+        "e1",
+        f"insert into public.ressource_pedagogique (id, etablissement_id, enseignant_id, type, titre) "
+        f"values ('33333333-0000-4000-8000-000000000001', '{etab_a}', '{U['p1']}', 'cours', 'Interdit')",
+    )
+
+
+def test_messages_et_journal_rls(url):
+    etab_a = "aaaaaaaa-0000-4000-8000-000000000001"
+    conv_classe = "44444444-0000-4000-8000-000000000001"
+    conv_eleve = "55555555-0000-4000-8000-000000000001"
+    _psql(
+        url,
+        f"insert into public.conversation (id, etablissement_id, enseignant_id, destinataire_type, classe_id, titre) "
+        f"values ('{conv_classe}', '{etab_a}', '{U['p1']}', 'classe', '{C1}', 'Annonce'); "
+        f"insert into public.conversation (id, etablissement_id, enseignant_id, destinataire_type, eleve_id, titre) "
+        f"values ('{conv_eleve}', '{etab_a}', '{U['p1']}', 'eleve', '{U['e1']}', 'Suivi'); "
+        f"insert into public.message (id, conversation_id, auteur_id, auteur_role, contenu) "
+        f"values ('66666666-0000-4000-8000-000000000001', '{conv_classe}', '{U['p1']}', 'enseignant', 'Bonjour C1');",
+    )
+    # e1 lit sa conversation et l'annonce de sa classe ; e2, e3, p2 et m ne lisent rien
+    assert lire(url, "e1", "select count(*) from public.message") == "1"
+    assert lire(url, "e2", "select count(*) from public.message") == "0"
+    assert lire(url, "e3", "select count(*) from public.message") == "0"
+    assert lire(url, "p2", "select count(*) from public.message") == "0"
+    assert lire(url, "m", "select count(*) from public.message") == "0"
+    assert lire(url, "chefA", "select count(*) from public.message") == "1"
+    assert lire(url, "chefB", "select count(*) from public.message") == "0"
+
+    # e1 ne peut PAS écrire dans l'annonce de classe, mais peut écrire dans sa conversation avec p1
+    assert refuse(
+        url,
+        "e1",
+        f"insert into public.message (id, conversation_id, auteur_id, auteur_role, contenu) "
+        f"values ('77777777-0000-4000-8000-000000000001', '{conv_classe}', '{U['e1']}', 'eleve', 'Spam classe')",
+    )
+    assert executer(
+        url,
+        "e1",
+        f"insert into public.message (id, conversation_id, auteur_id, auteur_role, contenu) "
+        f"values ('88888888-0000-4000-8000-000000000001', '{conv_eleve}', '{U['e1']}', 'eleve', 'Question au prof')",
+    ).returncode == 0
+    # e1 ne peut ni modifier ni supprimer un message
+    assert refuse(
+        url,
+        "e1",
+        "delete from public.message where id = '66666666-0000-4000-8000-000000000001'",
+    )

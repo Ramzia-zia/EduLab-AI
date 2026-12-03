@@ -15,7 +15,9 @@ from app.routers import (
     connexion,
     experiences,
     gestion,
+    messages,
     profil,
+    ressources,
     stats,
     tentatives,
 )
@@ -59,6 +61,8 @@ def creer_app() -> FastAPI:
         gestion,
         comptes,
         connexion,
+        ressources,
+        messages,
     ):
         app.include_router(module.router)
     return app

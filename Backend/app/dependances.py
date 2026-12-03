@@ -62,3 +62,13 @@ def get_limiteur_connexion_identifiant() -> LimiteurDebit:
 @lru_cache
 def get_limiteur_connexion_global() -> LimiteurDebit:
     return LimiteurDebit(maximum=1000, fenetre_s=60.0)
+
+
+@lru_cache
+def get_limiteur_messages() -> LimiteurDebit:
+    return LimiteurDebit(maximum=20, fenetre_s=60.0)
+
+
+@lru_cache
+def get_limiteur_fichiers() -> LimiteurDebit:
+    return LimiteurDebit(maximum=30, fenetre_s=60.0)

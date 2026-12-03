@@ -25,6 +25,103 @@
         "title": "ActiviteClasse",
         "type": "object"
       },
+      "ActiviteClasseUsage": {
+        "properties": {
+          "classe_id": {
+            "format": "uuid",
+            "title": "Classe Id",
+            "type": "string"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "nombre_tentatives": {
+            "title": "Nombre Tentatives",
+            "type": "integer"
+          },
+          "simulations_realisees": {
+            "title": "Simulations Realisees",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "classe_id",
+          "nom",
+          "nombre_tentatives",
+          "simulations_realisees"
+        ],
+        "title": "ActiviteClasseUsage",
+        "type": "object"
+      },
+      "ActiviteDansTemps": {
+        "properties": {
+          "nombre_tentatives": {
+            "title": "Nombre Tentatives",
+            "type": "integer"
+          },
+          "periode": {
+            "title": "Periode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "periode",
+          "nombre_tentatives"
+        ],
+        "title": "ActiviteDansTemps",
+        "type": "object"
+      },
+      "ActiviteJourSemaine": {
+        "properties": {
+          "jour": {
+            "enum": [
+              "lundi",
+              "mardi",
+              "mercredi",
+              "jeudi",
+              "vendredi",
+              "samedi",
+              "dimanche"
+            ],
+            "title": "Jour",
+            "type": "string"
+          },
+          "nombre_tentatives": {
+            "title": "Nombre Tentatives",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "jour",
+          "nombre_tentatives"
+        ],
+        "title": "ActiviteJourSemaine",
+        "type": "object"
+      },
+      "ActiviteMatiere": {
+        "properties": {
+          "matiere": {
+            "title": "Matiere",
+            "type": "string"
+          },
+          "nombre_tentatives": {
+            "title": "Nombre Tentatives",
+            "type": "integer"
+          },
+          "simulations_realisees": {
+            "title": "Simulations Realisees",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "matiere",
+          "nombre_tentatives",
+          "simulations_realisees"
+        ],
+        "title": "ActiviteMatiere",
+        "type": "object"
+      },
       "ActivitePeriode": {
         "properties": {
           "nombre_tentatives": {
@@ -191,6 +288,30 @@
         "title": "ChangementMotDePasseReponse",
         "type": "object"
       },
+      "ClasseCiblee": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "niveau": {
+            "title": "Niveau",
+            "type": "string"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "niveau"
+        ],
+        "title": "ClasseCiblee",
+        "type": "object"
+      },
       "ClasseCreation": {
         "additionalProperties": false,
         "properties": {
@@ -218,6 +339,30 @@
           "enseignant_id"
         ],
         "title": "ClasseCreation",
+        "type": "object"
+      },
+      "ClasseEnteteResultat": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "niveau": {
+            "title": "Niveau",
+            "type": "string"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "niveau"
+        ],
+        "title": "ClasseEnteteResultat",
         "type": "object"
       },
       "ClasseModification": {
@@ -433,6 +578,240 @@
         "title": "ContactCompteEtablissement",
         "type": "object"
       },
+      "ConversationCreation": {
+        "additionalProperties": false,
+        "properties": {
+          "classe_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classe Id"
+          },
+          "destinataire_type": {
+            "enum": [
+              "classe",
+              "eleve"
+            ],
+            "title": "Destinataire Type",
+            "type": "string"
+          },
+          "eleve_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eleve Id"
+          },
+          "enseignant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enseignant Id"
+          },
+          "message_initial": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Initial"
+          },
+          "titre": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titre"
+          }
+        },
+        "required": [
+          "destinataire_type"
+        ],
+        "title": "ConversationCreation",
+        "type": "object"
+      },
+      "ConversationResume": {
+        "properties": {
+          "classe_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classe Id"
+          },
+          "classe_nom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classe Nom"
+          },
+          "cree_le": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cree Le"
+          },
+          "dernier_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dernier Message"
+          },
+          "dernier_message_le": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dernier Message Le"
+          },
+          "destinataire_type": {
+            "enum": [
+              "classe",
+              "eleve"
+            ],
+            "title": "Destinataire Type",
+            "type": "string"
+          },
+          "eleve_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eleve Id"
+          },
+          "eleve_nom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eleve Nom"
+          },
+          "enseignant_id": {
+            "format": "uuid",
+            "title": "Enseignant Id",
+            "type": "string"
+          },
+          "enseignant_nom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enseignant Nom"
+          },
+          "etablissement_id": {
+            "format": "uuid",
+            "title": "Etablissement Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "modifie_le": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modifie Le"
+          },
+          "non_lus": {
+            "default": 0,
+            "title": "Non Lus",
+            "type": "integer"
+          },
+          "titre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titre"
+          }
+        },
+        "required": [
+          "id",
+          "etablissement_id",
+          "enseignant_id",
+          "destinataire_type"
+        ],
+        "title": "ConversationResume",
+        "type": "object"
+      },
       "DemandeSynchronisation": {
         "properties": {
           "evenements": {
@@ -449,6 +828,158 @@
           "evenements"
         ],
         "title": "DemandeSynchronisation",
+        "type": "object"
+      },
+      "DossierCreation": {
+        "additionalProperties": false,
+        "properties": {
+          "nom": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nom",
+            "type": "string"
+          },
+          "ordre": {
+            "default": 0,
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Ordre",
+            "type": "integer"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          }
+        },
+        "required": [
+          "nom"
+        ],
+        "title": "DossierCreation",
+        "type": "object"
+      },
+      "DossierModification": {
+        "additionalProperties": false,
+        "properties": {
+          "nom": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom"
+          },
+          "ordre": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ordre"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          }
+        },
+        "title": "DossierModification",
+        "type": "object"
+      },
+      "DossierResume": {
+        "properties": {
+          "cree_le": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cree Le"
+          },
+          "enseignant_id": {
+            "format": "uuid",
+            "title": "Enseignant Id",
+            "type": "string"
+          },
+          "etablissement_id": {
+            "format": "uuid",
+            "title": "Etablissement Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "modifie_le": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modifie Le"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "ordre": {
+            "title": "Ordre",
+            "type": "integer"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          }
+        },
+        "required": [
+          "id",
+          "etablissement_id",
+          "enseignant_id",
+          "nom",
+          "ordre"
+        ],
+        "title": "DossierResume",
         "type": "object"
       },
       "EleveActif": {
@@ -478,6 +1009,98 @@
           "nombre_tentatives"
         ],
         "title": "EleveActif",
+        "type": "object"
+      },
+      "EleveClasseResume": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identifiant": {
+            "title": "Identifiant",
+            "type": "string"
+          },
+          "nom_complet": {
+            "title": "Nom Complet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom_complet",
+          "identifiant"
+        ],
+        "title": "EleveClasseResume",
+        "type": "object"
+      },
+      "EleveEtablissement": {
+        "properties": {
+          "actif": {
+            "title": "Actif",
+            "type": "boolean"
+          },
+          "classe_ids": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Classe Ids",
+            "type": "array"
+          },
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "derniere_activite": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derniere Activite"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identifiant": {
+            "title": "Identifiant",
+            "type": "string"
+          },
+          "jours_activite": {
+            "title": "Jours Activite",
+            "type": "integer"
+          },
+          "nom_complet": {
+            "title": "Nom Complet",
+            "type": "string"
+          },
+          "simulations_realisees": {
+            "title": "Simulations Realisees",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "nom_complet",
+          "identifiant",
+          "actif",
+          "classes",
+          "simulations_realisees",
+          "jours_activite"
+        ],
+        "title": "EleveEtablissement",
         "type": "object"
       },
       "EleveRecherche": {
@@ -529,6 +1152,102 @@
           "nom_etablissement"
         ],
         "title": "EleveRecherche",
+        "type": "object"
+      },
+      "EnseignantEleveResume": {
+        "properties": {
+          "classe_id": {
+            "format": "uuid",
+            "title": "Classe Id",
+            "type": "string"
+          },
+          "classe_nom": {
+            "title": "Classe Nom",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nom_complet": {
+            "title": "Nom Complet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom_complet",
+          "classe_id",
+          "classe_nom"
+        ],
+        "title": "EnseignantEleveResume",
+        "type": "object"
+      },
+      "EnseignantEtablissement": {
+        "properties": {
+          "actif": {
+            "title": "Actif",
+            "type": "boolean"
+          },
+          "activite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activite"
+          },
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identifiant": {
+            "title": "Identifiant",
+            "type": "string"
+          },
+          "nom_complet": {
+            "title": "Nom Complet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom_complet",
+          "identifiant",
+          "actif",
+          "classes"
+        ],
+        "title": "EnseignantEtablissement",
+        "type": "object"
+      },
+      "ErreurFrequenteClasse": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "nb": {
+            "title": "Nb",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "nb"
+        ],
+        "title": "ErreurFrequenteClasse",
         "type": "object"
       },
       "EtablissementCreation": {
@@ -933,6 +1652,126 @@
         "title": "ExperienceDetail",
         "type": "object"
       },
+      "ExperienceOuverteCreation": {
+        "additionalProperties": false,
+        "properties": {
+          "classe_id": {
+            "format": "uuid",
+            "title": "Classe Id",
+            "type": "string"
+          },
+          "experience_id": {
+            "pattern": "^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[a-z][a-z0-9_]{0,79})$",
+            "title": "Experience Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "experience_id",
+          "classe_id"
+        ],
+        "title": "ExperienceOuverteCreation",
+        "type": "object"
+      },
+      "ExperienceOuverteResume": {
+        "properties": {
+          "classe_id": {
+            "format": "uuid",
+            "title": "Classe Id",
+            "type": "string"
+          },
+          "classe_nom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classe Nom"
+          },
+          "enseignant_id": {
+            "format": "uuid",
+            "title": "Enseignant Id",
+            "type": "string"
+          },
+          "experience_id": {
+            "pattern": "^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[a-z][a-z0-9_]{0,79})$",
+            "title": "Experience Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "matiere": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matiere"
+          },
+          "niveau": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Niveau"
+          },
+          "ouvert_le": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ouvert Le"
+          },
+          "titre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titre"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "id",
+          "experience_id",
+          "classe_id",
+          "enseignant_id"
+        ],
+        "title": "ExperienceOuverteResume",
+        "type": "object"
+      },
       "ExperienceResume": {
         "properties": {
           "id": {
@@ -1008,6 +1847,53 @@
         "title": "FicheResultatsEleve",
         "type": "object"
       },
+      "FichierRessourceResume": {
+        "properties": {
+          "cree_le": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cree Le"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nom_original": {
+            "title": "Nom Original",
+            "type": "string"
+          },
+          "ressource_id": {
+            "format": "uuid",
+            "title": "Ressource Id",
+            "type": "string"
+          },
+          "taille_octets": {
+            "title": "Taille Octets",
+            "type": "integer"
+          },
+          "type_mime": {
+            "title": "Type Mime",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ressource_id",
+          "nom_original",
+          "type_mime",
+          "taille_octets"
+        ],
+        "title": "FichierRessourceResume",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1060,6 +1946,59 @@
           "consulte_le"
         ],
         "title": "LigneJournalAcces",
+        "type": "object"
+      },
+      "LigneJournalConsultationMessage": {
+        "properties": {
+          "consulte_le": {
+            "format": "date-time",
+            "title": "Consulte Le",
+            "type": "string"
+          },
+          "consulte_par": {
+            "format": "uuid",
+            "title": "Consulte Par",
+            "type": "string"
+          },
+          "consulte_par_nom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consulte Par Nom"
+          },
+          "conversation_id": {
+            "format": "uuid",
+            "title": "Conversation Id",
+            "type": "string"
+          },
+          "conversation_titre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Titre"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "conversation_id",
+          "consulte_par",
+          "consulte_le"
+        ],
+        "title": "LigneJournalConsultationMessage",
         "type": "object"
       },
       "LigneStatEtablissement": {
@@ -1159,6 +2098,22 @@
         "title": "LigneStatMinistere",
         "type": "object"
       },
+      "MessageCreation": {
+        "additionalProperties": false,
+        "properties": {
+          "contenu": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Contenu",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contenu"
+        ],
+        "title": "MessageCreation",
+        "type": "object"
+      },
       "MessageHistorique": {
         "properties": {
           "contenu": {
@@ -1181,6 +2136,69 @@
           "contenu"
         ],
         "title": "MessageHistorique",
+        "type": "object"
+      },
+      "MessageResume": {
+        "properties": {
+          "auteur_id": {
+            "format": "uuid",
+            "title": "Auteur Id",
+            "type": "string"
+          },
+          "auteur_nom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auteur Nom"
+          },
+          "auteur_role": {
+            "enum": [
+              "enseignant",
+              "eleve"
+            ],
+            "title": "Auteur Role",
+            "type": "string"
+          },
+          "contenu": {
+            "title": "Contenu",
+            "type": "string"
+          },
+          "conversation_id": {
+            "format": "uuid",
+            "title": "Conversation Id",
+            "type": "string"
+          },
+          "cree_le": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cree Le"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "conversation_id",
+          "auteur_id",
+          "auteur_role",
+          "contenu"
+        ],
+        "title": "MessageResume",
         "type": "object"
       },
       "ModificationEtablissement": {
@@ -1357,6 +2375,112 @@
         "title": "MotDePasseReinitialise",
         "type": "object"
       },
+      "NonLusReponse": {
+        "properties": {
+          "total_non_lus": {
+            "title": "Total Non Lus",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_non_lus"
+        ],
+        "title": "NonLusReponse",
+        "type": "object"
+      },
+      "PageConversations": {
+        "properties": {
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationResume"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "taille": {
+            "title": "Taille",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "elements",
+          "page",
+          "taille",
+          "total"
+        ],
+        "title": "PageConversations",
+        "type": "object"
+      },
+      "PageDossiers": {
+        "properties": {
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/DossierResume"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "taille": {
+            "title": "Taille",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "elements",
+          "page",
+          "taille",
+          "total"
+        ],
+        "title": "PageDossiers",
+        "type": "object"
+      },
+      "PageElevesEtablissement": {
+        "properties": {
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/EleveEtablissement"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "taille": {
+            "title": "Taille",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "elements",
+          "page",
+          "taille",
+          "total"
+        ],
+        "title": "PageElevesEtablissement",
+        "type": "object"
+      },
       "PageElevesRecherche": {
         "properties": {
           "elements": {
@@ -1388,6 +2512,37 @@
         "title": "PageElevesRecherche",
         "type": "object"
       },
+      "PageEnseignantsEtablissement": {
+        "properties": {
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/EnseignantEtablissement"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "taille": {
+            "title": "Taille",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "elements",
+          "page",
+          "taille",
+          "total"
+        ],
+        "title": "PageEnseignantsEtablissement",
+        "type": "object"
+      },
       "PageJournalAcces": {
         "properties": {
           "elements": {
@@ -1417,6 +2572,103 @@
           "total"
         ],
         "title": "PageJournalAcces",
+        "type": "object"
+      },
+      "PageJournalConsultationMessage": {
+        "properties": {
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/LigneJournalConsultationMessage"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "taille": {
+            "title": "Taille",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "elements",
+          "page",
+          "taille",
+          "total"
+        ],
+        "title": "PageJournalConsultationMessage",
+        "type": "object"
+      },
+      "PageMessages": {
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/ConversationResume"
+          },
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/MessageResume"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "taille": {
+            "title": "Taille",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "conversation",
+          "elements",
+          "page",
+          "taille",
+          "total"
+        ],
+        "title": "PageMessages",
+        "type": "object"
+      },
+      "PageRessources": {
+        "properties": {
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/RessourceDetail"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "taille": {
+            "title": "Taille",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "elements",
+          "page",
+          "taille",
+          "total"
+        ],
+        "title": "PageRessources",
         "type": "object"
       },
       "PersonnelEtablissement": {
@@ -1587,6 +2839,39 @@
           "message"
         ],
         "title": "QuestionAssistant",
+        "type": "object"
+      },
+      "QuotaStockageReponse": {
+        "properties": {
+          "quota_enseignant_octets": {
+            "title": "Quota Enseignant Octets",
+            "type": "integer"
+          },
+          "quota_etablissement_octets": {
+            "title": "Quota Etablissement Octets",
+            "type": "integer"
+          },
+          "taille_max_fichier_octets": {
+            "title": "Taille Max Fichier Octets",
+            "type": "integer"
+          },
+          "utilise_enseignant_octets": {
+            "title": "Utilise Enseignant Octets",
+            "type": "integer"
+          },
+          "utilise_etablissement_octets": {
+            "title": "Utilise Etablissement Octets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "utilise_enseignant_octets",
+          "quota_enseignant_octets",
+          "utilise_etablissement_octets",
+          "quota_etablissement_octets",
+          "taille_max_fichier_octets"
+        ],
+        "title": "QuotaStockageReponse",
         "type": "object"
       },
       "RapportEtablissement": {
@@ -1903,6 +3188,385 @@
         "title": "ReponseUtilisateurs",
         "type": "object"
       },
+      "RessourceClassesMaj": {
+        "additionalProperties": false,
+        "properties": {
+          "classe_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Classe Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "classe_ids"
+        ],
+        "title": "RessourceClassesMaj",
+        "type": "object"
+      },
+      "RessourceCreation": {
+        "additionalProperties": false,
+        "properties": {
+          "classe_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Classe Ids",
+            "type": "array"
+          },
+          "consigne": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consigne"
+          },
+          "date_limite": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Limite"
+          },
+          "dossier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dossier Id"
+          },
+          "experience_id": {
+            "anyOf": [
+              {
+                "pattern": "^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[a-z][a-z0-9_]{0,79})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experience Id"
+          },
+          "titre": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Titre",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "cours",
+              "exercice"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "titre"
+        ],
+        "title": "RessourceCreation",
+        "type": "object"
+      },
+      "RessourceDetail": {
+        "properties": {
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ClasseCiblee"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "consigne": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consigne"
+          },
+          "cree_le": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cree Le"
+          },
+          "date_limite": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Limite"
+          },
+          "dossier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dossier Id"
+          },
+          "dossier_nom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dossier Nom"
+          },
+          "enseignant_id": {
+            "format": "uuid",
+            "title": "Enseignant Id",
+            "type": "string"
+          },
+          "enseignant_nom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enseignant Nom"
+          },
+          "etablissement_id": {
+            "format": "uuid",
+            "title": "Etablissement Id",
+            "type": "string"
+          },
+          "experience_id": {
+            "anyOf": [
+              {
+                "pattern": "^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[a-z][a-z0-9_]{0,79})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experience Id"
+          },
+          "fichiers": {
+            "items": {
+              "$ref": "#/components/schemas/FichierRessourceResume"
+            },
+            "title": "Fichiers",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "modifie_le": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modifie Le"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "cours",
+              "exercice"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "etablissement_id",
+          "enseignant_id",
+          "type",
+          "titre"
+        ],
+        "title": "RessourceDetail",
+        "type": "object"
+      },
+      "RessourceModification": {
+        "additionalProperties": false,
+        "properties": {
+          "classe_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classe Ids"
+          },
+          "consigne": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consigne"
+          },
+          "date_limite": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Limite"
+          },
+          "dossier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dossier Id"
+          },
+          "experience_id": {
+            "anyOf": [
+              {
+                "pattern": "^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[a-z][a-z0-9_]{0,79})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experience Id"
+          },
+          "titre": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titre"
+          }
+        },
+        "title": "RessourceModification",
+        "type": "object"
+      },
+      "ResultatEleveClasse": {
+        "properties": {
+          "derniere_activite": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derniere Activite"
+          },
+          "experiences_faites": {
+            "title": "Experiences Faites",
+            "type": "integer"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "profil_id": {
+            "format": "uuid",
+            "title": "Profil Id",
+            "type": "string"
+          },
+          "score_moyen": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Moyen"
+          }
+        },
+        "required": [
+          "profil_id",
+          "nom",
+          "experiences_faites"
+        ],
+        "title": "ResultatEleveClasse",
+        "type": "object"
+      },
       "ResultatEvenement": {
         "properties": {
           "code": {
@@ -1942,6 +3606,34 @@
           "statut"
         ],
         "title": "ResultatEvenement",
+        "type": "object"
+      },
+      "ResultatsClasse": {
+        "properties": {
+          "classe": {
+            "$ref": "#/components/schemas/ClasseEnteteResultat"
+          },
+          "eleves": {
+            "items": {
+              "$ref": "#/components/schemas/ResultatEleveClasse"
+            },
+            "title": "Eleves",
+            "type": "array"
+          },
+          "erreurs_frequentes": {
+            "items": {
+              "$ref": "#/components/schemas/ErreurFrequenteClasse"
+            },
+            "title": "Erreurs Frequentes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "classe",
+          "eleves",
+          "erreurs_frequentes"
+        ],
+        "title": "ResultatsClasse",
         "type": "object"
       },
       "SimulationPopulaire": {
@@ -2009,6 +3701,18 @@
       },
       "StatistiquesEtablissement": {
         "properties": {
+          "derniere_activite": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derniere Activite"
+          },
           "nombre_classes": {
             "title": "Nombre Classes",
             "type": "integer"
@@ -2404,6 +4108,99 @@
           "debut_le"
         ],
         "title": "TentativeEleve",
+        "type": "object"
+      },
+      "UrlSigneeReponse": {
+        "properties": {
+          "expire_dans_s": {
+            "title": "Expire Dans S",
+            "type": "integer"
+          },
+          "nom_original": {
+            "title": "Nom Original",
+            "type": "string"
+          },
+          "type_mime": {
+            "title": "Type Mime",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expire_dans_s",
+          "nom_original",
+          "type_mime"
+        ],
+        "title": "UrlSigneeReponse",
+        "type": "object"
+      },
+      "UsageEtablissement": {
+        "properties": {
+          "dans_temps": {
+            "items": {
+              "$ref": "#/components/schemas/ActiviteDansTemps"
+            },
+            "title": "Dans Temps",
+            "type": "array"
+          },
+          "derniere_activite": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derniere Activite"
+          },
+          "par_classe": {
+            "items": {
+              "$ref": "#/components/schemas/ActiviteClasseUsage"
+            },
+            "title": "Par Classe",
+            "type": "array"
+          },
+          "par_jour_semaine": {
+            "items": {
+              "$ref": "#/components/schemas/ActiviteJourSemaine"
+            },
+            "title": "Par Jour Semaine",
+            "type": "array"
+          },
+          "par_matiere": {
+            "items": {
+              "$ref": "#/components/schemas/ActiviteMatiere"
+            },
+            "title": "Par Matiere",
+            "type": "array"
+          },
+          "simulations_plus_utilisees": {
+            "items": {
+              "$ref": "#/components/schemas/SimulationPopulaire"
+            },
+            "title": "Simulations Plus Utilisees",
+            "type": "array"
+          },
+          "simulations_realisees": {
+            "title": "Simulations Realisees",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "simulations_realisees",
+          "par_jour_semaine",
+          "dans_temps",
+          "par_matiere",
+          "simulations_plus_utilisees",
+          "par_classe"
+        ],
+        "title": "UsageEtablissement",
         "type": "object"
       },
       "UtilisateurCreation": {
@@ -3177,6 +4974,107 @@
       }
     },
     "/classes/{classe_id}/eleves": {
+      "get": {
+        "description": "Rôles : enseignant (ses classes uniquement), etablissement (son établissement).",
+        "operationId": "lister_eleves_classe_classes__classe_id__eleves_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "classe_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Classe Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EleveClasseResume"
+                  },
+                  "title": "Response Lister Eleves Classe Classes  Classe Id  Eleves Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les élèves inscrits dans une classe",
+        "tags": [
+          "classes"
+        ]
+      },
       "put": {
         "operationId": "affecter_eleves_classe_classes__classe_id__eleves_put",
         "parameters": [
@@ -3306,6 +5204,105 @@
         ]
       }
     },
+    "/classes/{classe_id}/resultats": {
+      "get": {
+        "description": "Rôles : enseignant (ses classes uniquement), etablissement (son établissement). Retourne les statistiques par élève et les erreurs fréquentes.",
+        "operationId": "resultats_classe_classes__classe_id__resultats_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "classe_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Classe Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatsClasse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Résultats détaillés des élèves d'une classe",
+        "tags": [
+          "classes"
+        ]
+      }
+    },
     "/connexion/identifiant": {
       "post": {
         "description": "Résout l'identifiant côté serveur et vérifie le mot de passe avec Supabase Auth. La réponse ne contient ni adresse e-mail ni jeton d'accès.",
@@ -3393,6 +5390,216 @@
         "summary": "Se connecter avec un identifiant",
         "tags": [
           "authentification"
+        ]
+      }
+    },
+    "/eleve/enseignants": {
+      "get": {
+        "description": "Rôle : eleve. Sert à choisir un destinataire autorisé (ses propres enseignants uniquement).",
+        "operationId": "lister_enseignants_eleve_eleve_enseignants_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EnseignantEleveResume"
+                  },
+                  "title": "Response Lister Enseignants Eleve Eleve Enseignants Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les enseignants des classes de l'élève",
+        "tags": [
+          "messages"
+        ]
+      }
+    },
+    "/eleve/ressources": {
+      "get": {
+        "description": "Rôle : eleve. Ne renvoie jamais les ressources d'une autre classe ou d'un autre établissement.",
+        "operationId": "lister_ressources_eleve_eleve_ressources_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "cours",
+                    "exercice"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dossier_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dossier Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageRessources"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les cours et exercices publiés pour les classes de l'élève",
+        "tags": [
+          "ressources"
         ]
       }
     },
@@ -3524,6 +5731,366 @@
         "summary": "Lire les résultats d'un élève de son établissement",
         "tags": [
           "gestion"
+        ]
+      }
+    },
+    "/etablissement/messages/conversations": {
+      "get": {
+        "description": "Rôle : etablissement. Liste les conversations de ses enseignants avec les élèves sans afficher les messages.",
+        "operationId": "lister_conversations_etablissement_etablissement_messages_conversations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "enseignant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Enseignant Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "eleve_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Eleve Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageConversations"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les conversations de son établissement (supervision mineurs)",
+        "tags": [
+          "messages"
+        ]
+      }
+    },
+    "/etablissement/messages/conversations/{conversation_id}": {
+      "get": {
+        "description": "Rôle : etablissement. Enregistre obligatoirement la consultation dans journal_consultation_message avant de renvoyer les messages.",
+        "operationId": "consulter_conversation_etablissement_etablissement_messages_conversations__conversation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageMessages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Consulter les échanges d'une conversation (journalisé)",
+        "tags": [
+          "messages"
+        ]
+      }
+    },
+    "/etablissement/messages/journal": {
+      "get": {
+        "description": "Rôle : etablissement. Liste les consultations enregistrées pour l'établissement courant.",
+        "operationId": "lire_journal_consultations_messages_etablissement_messages_journal_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageJournalConsultationMessage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lire le journal des consultations de messages de l'établissement",
+        "tags": [
+          "messages"
         ]
       }
     },
@@ -4131,6 +6698,322 @@
         ]
       }
     },
+    "/etablissements/{etablissement_id}/eleves": {
+      "get": {
+        "operationId": "eleves_etablissement_ministere_etablissements__etablissement_id__eleves_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "etablissement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Etablissement Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "recherche",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Recherche",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "classe_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Classe Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tri",
+            "required": false,
+            "schema": {
+              "default": "nom",
+              "enum": [
+                "nom",
+                "simulations",
+                "activite"
+              ],
+              "title": "Tri",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageElevesEtablissement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "limite_atteinte : trop de requêtes"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les élèves de l'établissement avec leurs compteurs",
+        "tags": [
+          "gestion"
+        ]
+      }
+    },
+    "/etablissements/{etablissement_id}/enseignants": {
+      "get": {
+        "operationId": "enseignants_etablissement_ministere_etablissements__etablissement_id__enseignants_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "etablissement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Etablissement Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "recherche",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Recherche",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageEnseignantsEtablissement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "limite_atteinte : trop de requêtes"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les enseignants de l'établissement",
+        "tags": [
+          "gestion"
+        ]
+      }
+    },
     "/etablissements/{etablissement_id}/etat": {
       "patch": {
         "operationId": "changer_etat_etablissement_etablissements__etablissement_id__etat_patch",
@@ -4479,6 +7362,139 @@
         ]
       }
     },
+    "/etablissements/{etablissement_id}/usage": {
+      "get": {
+        "operationId": "usage_etablissement_ministere_etablissements__etablissement_id__usage_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "etablissement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Etablissement Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "granularity",
+            "required": false,
+            "schema": {
+              "default": "jour",
+              "enum": [
+                "jour",
+                "semaine",
+                "mois"
+              ],
+              "title": "Granularity",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "jours",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "title": "Jours",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageEtablissement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "limite_atteinte : trop de requêtes"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lire les statistiques d'utilisation de l'établissement",
+        "tags": [
+          "gestion"
+        ]
+      }
+    },
     "/experiences": {
       "get": {
         "description": "Catalogue des expériences. Tous les rôles connectés. Le corrigé n'est jamais renvoyé.",
@@ -4592,6 +7608,314 @@
         ]
       }
     },
+    "/experiences/ouvertes": {
+      "get": {
+        "description": "Rôles : enseignant (ses classes) ou eleve (uniquement ses classes d'inscription). Ne crée aucune tentative.",
+        "operationId": "lister_experiences_ouvertes_experiences_ouvertes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "classe_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Classe Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExperienceOuverteResume"
+                  },
+                  "title": "Response Lister Experiences Ouvertes Experiences Ouvertes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les expériences ouvertes aux classes",
+        "tags": [
+          "experiences"
+        ]
+      },
+      "post": {
+        "description": "Rôle : enseignant. Autorise les élèves de cette classe à accéder à l'expérience. Ne crée aucune tentative.",
+        "operationId": "ouvrir_experience_classe_experiences_ouvertes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperienceOuverteCreation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperienceOuverteResume"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ouvrir une expérience pour une classe",
+        "tags": [
+          "experiences"
+        ]
+      }
+    },
+    "/experiences/ouvertes/{classe_id}/{experience_id}": {
+      "delete": {
+        "description": "Rôle : enseignant. Retire l'ouverture de l'expérience pour une de ses classes.",
+        "operationId": "fermer_experience_classe_experiences_ouvertes__classe_id___experience_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "classe_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Classe Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "experience_id",
+            "required": true,
+            "schema": {
+              "pattern": "^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[a-z][a-z0-9_]{0,79})$",
+              "title": "Experience Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Fermer Experience Classe Experiences Ouvertes  Classe Id   Experience Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fermer une expérience pour une classe",
+        "tags": [
+          "experiences"
+        ]
+      }
+    },
     "/experiences/{experience_id}": {
       "get": {
         "description": "Titre, matière et paramètres de la simulation. Tous les rôles connectés. Sans corrigé.",
@@ -4678,6 +8002,521 @@
         "summary": "Détail d'une expérience",
         "tags": [
           "experiences"
+        ]
+      }
+    },
+    "/messages/conversations": {
+      "get": {
+        "description": "Rôles : enseignant (ses classes et élèves), eleve (ses enseignants et annonces de ses classes). Refusé au ministère.",
+        "operationId": "lister_conversations_messages_conversations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageConversations"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les conversations de l'utilisateur",
+        "tags": [
+          "messages"
+        ]
+      },
+      "post": {
+        "description": "Rôles : enseignant (vers une de ses classes ou un élève de ses classes), eleve (vers un de ses enseignants uniquement).",
+        "operationId": "creer_conversation_messages_conversations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationCreation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationResume"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "limite_atteinte : trop de requêtes"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Créer une conversation sécurisée",
+        "tags": [
+          "messages"
+        ]
+      }
+    },
+    "/messages/conversations/{conversation_id}": {
+      "get": {
+        "description": "Rôles : enseignant ou eleve participant à la conversation. Marque les messages comme lus.",
+        "operationId": "lire_messages_conversation_messages_conversations__conversation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageMessages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lire les messages d'une conversation",
+        "tags": [
+          "messages"
+        ]
+      }
+    },
+    "/messages/conversations/{conversation_id}/messages": {
+      "post": {
+        "description": "Rôles : enseignant ou eleve (uniquement en réponse à son enseignant dans une conversation individuelle).",
+        "operationId": "envoyer_message_messages_conversations__conversation_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageCreation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResume"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "limite_atteinte : trop de requêtes"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Envoyer un message texte dans une conversation",
+        "tags": [
+          "messages"
+        ]
+      }
+    },
+    "/messages/non-lus": {
+      "get": {
+        "description": "Rôles : enseignant, eleve. Alimente l'indicateur de messages non lus dans le menu.",
+        "operationId": "compter_non_lus_messages_non_lus_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NonLusReponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Compter les messages non lus de l'utilisateur",
+        "tags": [
+          "messages"
         ]
       }
     },
@@ -5419,9 +9258,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Lire Mon Etablissement Mon Etablissement Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/EtablissementDetail"
                 }
               }
             },
@@ -5456,6 +9293,16 @@
               }
             },
             "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "conflit : identifiant déjà utilisé"
           },
           "429": {
             "content": {
@@ -5493,7 +9340,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Lire les informations de son établissement",
+        "summary": "Lire la fiche de son établissement",
         "tags": [
           "gestion"
         ]
@@ -5615,6 +9462,425 @@
         ]
       }
     },
+    "/mon-etablissement/eleves": {
+      "get": {
+        "operationId": "eleves_mon_etablissement_mon_etablissement_eleves_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "recherche",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Recherche",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "classe_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Classe Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tri",
+            "required": false,
+            "schema": {
+              "default": "nom",
+              "enum": [
+                "nom",
+                "simulations",
+                "activite"
+              ],
+              "title": "Tri",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageElevesEtablissement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "limite_atteinte : trop de requêtes"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les élèves de son établissement",
+        "tags": [
+          "gestion"
+        ]
+      }
+    },
+    "/mon-etablissement/enseignants": {
+      "get": {
+        "operationId": "enseignants_mon_etablissement_mon_etablissement_enseignants_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "recherche",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Recherche",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageEnseignantsEtablissement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "limite_atteinte : trop de requêtes"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les enseignants de son établissement",
+        "tags": [
+          "gestion"
+        ]
+      }
+    },
+    "/mon-etablissement/usage": {
+      "get": {
+        "operationId": "usage_mon_etablissement_mon_etablissement_usage_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "granularity",
+            "required": false,
+            "schema": {
+              "default": "jour",
+              "enum": [
+                "jour",
+                "semaine",
+                "mois"
+              ],
+              "title": "Granularity",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "jours",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "title": "Jours",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageEtablissement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "limite_atteinte : trop de requêtes"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lire les statistiques d'utilisation de son établissement",
+        "tags": [
+          "gestion"
+        ]
+      }
+    },
     "/mot-de-passe/initial": {
       "post": {
         "description": "Tout utilisateur authentifié peut remplacer son mot de passe provisoire.",
@@ -5699,6 +9965,1382 @@
         "summary": "Changer le mot de passe provisoire",
         "tags": [
           "comptes"
+        ]
+      }
+    },
+    "/ressources": {
+      "get": {
+        "description": "Rôle : enseignant. Liste paginée filtrable par type (cours ou exercice), dossier ou classe.",
+        "operationId": "lister_ressources_ressources_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "cours",
+                    "exercice"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dossier_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dossier Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "classe_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Classe Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageRessources"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les cours et exercices de l'enseignant",
+        "tags": [
+          "ressources"
+        ]
+      },
+      "post": {
+        "description": "Rôle : enseignant. Crée une ressource pédagogique avec son ciblage de classes.",
+        "operationId": "creer_ressource_ressources_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RessourceCreation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RessourceDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Créer un cours ou un exercice",
+        "tags": [
+          "ressources"
+        ]
+      }
+    },
+    "/ressources/dossiers": {
+      "get": {
+        "description": "Rôle : enseignant. Retourne les dossiers logiques de l'enseignant courant.",
+        "operationId": "lister_dossiers_ressources_dossiers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taille",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Taille",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageDossiers"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lister les dossiers pédagogiques de l'enseignant",
+        "tags": [
+          "ressources"
+        ]
+      },
+      "post": {
+        "description": "Rôle : enseignant. Crée un dossier logique pour regrouper cours et exercices.",
+        "operationId": "creer_dossier_ressources_dossiers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DossierCreation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierResume"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Créer un dossier pédagogique logique",
+        "tags": [
+          "ressources"
+        ]
+      }
+    },
+    "/ressources/dossiers/{dossier_id}": {
+      "delete": {
+        "description": "Rôle : enseignant. Supprime le dossier ; les ressources qu'il contenait restent accessibles à la racine.",
+        "operationId": "supprimer_dossier_ressources_dossiers__dossier_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Supprimer Dossier Ressources Dossiers  Dossier Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Supprimer un dossier pédagogique",
+        "tags": [
+          "ressources"
+        ]
+      },
+      "patch": {
+        "description": "Rôle : enseignant. Modifie le nom, l'ordre ou le dossier parent d'un dossier appartenant à l'enseignant.",
+        "operationId": "modifier_dossier_ressources_dossiers__dossier_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DossierModification"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierResume"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Renommer ou déplacer un dossier pédagogique",
+        "tags": [
+          "ressources"
+        ]
+      }
+    },
+    "/ressources/fichiers/{fichier_id}": {
+      "delete": {
+        "description": "Rôle : enseignant auteur. Supprime le fichier du stockage privé et de la base.",
+        "operationId": "supprimer_fichier_ressource_ressources_fichiers__fichier_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fichier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fichier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Supprimer Fichier Ressource Ressources Fichiers  Fichier Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Supprimer un fichier joint",
+        "tags": [
+          "ressources"
+        ]
+      }
+    },
+    "/ressources/fichiers/{fichier_id}/url": {
+      "get": {
+        "description": "Rôles : enseignant auteur ou élève inscrit dans une classe ciblée par la ressource. Durée 300 s.",
+        "operationId": "obtenir_url_signee_fichier_ressources_fichiers__fichier_id__url_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fichier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fichier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UrlSigneeReponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Obtenir une URL signée temporaire pour lire un fichier",
+        "tags": [
+          "ressources"
+        ]
+      }
+    },
+    "/ressources/quota": {
+      "get": {
+        "description": "Rôle : enseignant. Indique l'espace utilisé par l'enseignant et par son établissement sur la limite gratuite.",
+        "operationId": "lire_quota_stockage_ressources_quota_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaStockageReponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lire l'utilisation et les quotas de stockage",
+        "tags": [
+          "ressources"
+        ]
+      }
+    },
+    "/ressources/{ressource_id}": {
+      "delete": {
+        "description": "Rôle : enseignant. Supprime la ressource et tous ses fichiers associés du stockage privé.",
+        "operationId": "supprimer_ressource_ressources__ressource_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ressource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ressource Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Supprimer Ressource Ressources  Ressource Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Supprimer un cours ou un exercice",
+        "tags": [
+          "ressources"
+        ]
+      },
+      "patch": {
+        "description": "Rôle : enseignant. Met à jour la ressource et éventuellement ses classes cibles.",
+        "operationId": "modifier_ressource_ressources__ressource_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ressource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ressource Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RessourceModification"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RessourceDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Modifier, renommer ou déplacer un cours ou un exercice",
+        "tags": [
+          "ressources"
+        ]
+      }
+    },
+    "/ressources/{ressource_id}/classes": {
+      "put": {
+        "description": "Rôle : enseignant. Définit la liste exacte des classes destinataires de la ressource.",
+        "operationId": "definir_classes_ressource_ressources__ressource_id__classes_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ressource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ressource Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RessourceClassesMaj"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RessourceDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remplacer les classes ciblées par une ressource",
+        "tags": [
+          "ressources"
+        ]
+      }
+    },
+    "/ressources/{ressource_id}/fichiers": {
+      "post": {
+        "description": "Rôle : enseignant. Corps binaire brut (<= 10 Mo). Vérifie la signature réelle du fichier et les quotas.",
+        "operationId": "televerser_fichier_ressource_ressources__ressource_id__fichiers_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ressource_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ressource Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nom_fichier",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Nom Fichier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichierRessourceResume"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "non_authentifie : jeton absent, invalide ou expiré"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "acces_refuse : rôle non autorisé ou règle RLS"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "introuvable : ressource absente ou masquée par les règles RLS"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "corps_trop_gros : plus de 256 ko"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "donnees_invalides : corps ou paramètres invalides"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "limite_atteinte : trop de requêtes"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "base_indisponible : erreur de la base"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseErreur"
+                }
+              }
+            },
+            "description": "assistant_indisponible ou base_indisponible"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Téléverser un fichier joint sur un cours ou un exercice",
+        "tags": [
+          "ressources"
         ]
       }
     },

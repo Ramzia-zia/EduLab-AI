@@ -4,6 +4,11 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 TAILLE_MAX_CORPS_OCTETS = 256 * 1024
+TAILLE_MAX_FICHIER_OCTETS = 10 * 1024 * 1024
+QUOTA_ENSEIGNANT_OCTETS = 100 * 1024 * 1024
+QUOTA_ETABLISSEMENT_OCTETS = 250 * 1024 * 1024
+DUREE_URL_SIGNEE_S = 300
+BUCKET_RESSOURCES_PAR_DEFAUT = "ressources-pedagogiques"
 MODELE_GEMINI_PAR_DEFAUT = "gemini-3.5-flash-lite"
 
 
@@ -29,6 +34,13 @@ def _lire(nom: str) -> str:
 def lire_cle_service() -> str:
     """Lit la clé secrète uniquement lorsqu'une route privilégiée en a besoin."""
     return _lire("SUPABASE_CLE_SERVICE")
+
+
+def lire_bucket_ressources() -> str:
+    return (
+        os.environ.get("SUPABASE_BUCKET_RESSOURCES", BUCKET_RESSOURCES_PAR_DEFAUT).strip()
+        or BUCKET_RESSOURCES_PAR_DEFAUT
+    )
 
 
 @lru_cache

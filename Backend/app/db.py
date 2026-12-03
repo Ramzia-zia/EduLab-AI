@@ -36,6 +36,30 @@ class BaseDeDonnees(Protocol):
         cle_unique: str = "id",
     ) -> list[dict[str, Any]]: ...
 
+    async def patch(
+        self,
+        jeton: str,
+        table: str,
+        filtres: dict[str, str],
+        valeurs: dict[str, Any],
+    ) -> list[dict[str, Any]]: ...
+
+    async def delete(
+        self,
+        jeton: str,
+        table: str,
+        filtres: dict[str, str],
+    ) -> None: ...
+
+    async def upsert(
+        self,
+        jeton: str,
+        table: str,
+        lignes: list[dict[str, Any]],
+        *,
+        cle_unique: str = "id",
+    ) -> list[dict[str, Any]]: ...
+
 
 def _corps_json(reponse: httpx.Response) -> dict[str, Any]:
     try:
@@ -179,6 +203,60 @@ class SupabaseClient:
             entetes["Prefer"] = "resolution=ignore-duplicates,return=representation"
             params["on_conflict"] = cle_unique
         reponse = await self._envoyer("POST", f"/rest/v1/{table}", jeton, json=lignes, params=params, entetes=entetes)
+        _verifier(reponse)
+        return reponse.json()
+
+    async def patch(
+        self,
+        jeton: str,
+        table: str,
+        filtres: dict[str, str],
+        valeurs: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        reponse = await self._envoyer(
+            "PATCH",
+            f"/rest/v1/{table}",
+            jeton,
+            params=filtres,
+            json=valeurs,
+            entetes={"Prefer": "return=representation"},
+        )
+        _verifier(reponse)
+        return reponse.json()
+
+    async def delete(
+        self,
+        jeton: str,
+        table: str,
+        filtres: dict[str, str],
+    ) -> None:
+        reponse = await self._envoyer(
+            "DELETE",
+            f"/rest/v1/{table}",
+            jeton,
+            params=filtres,
+            entetes={"Prefer": "return=minimal"},
+        )
+        _verifier(reponse)
+
+    async def upsert(
+        self,
+        jeton: str,
+        table: str,
+        lignes: list[dict[str, Any]],
+        *,
+        cle_unique: str = "id",
+    ) -> list[dict[str, Any]]:
+        if not lignes:
+            return []
+        reponse = await self._envoyer(
+            "POST",
+            f"/rest/v1/{table}",
+            jeton,
+            json=lignes,
+            params={"on_conflict": cle_unique},
+            entetes={"Prefer": "resolution=merge-duplicates,return=representation"},
+        )
         _verifier(reponse)
         return reponse.json()
 
@@ -431,6 +509,69 @@ class SupabaseServiceClient:
             headers={"Prefer": "return=minimal"},
         )
         _verifier(reponse)
+
+    async def upsert(
+        self,
+        table: str,
+        lignes: list[dict[str, Any]],
+        *,
+        cle_unique: str = "id",
+    ) -> list[dict[str, Any]]:
+        if not lignes:
+            return []
+        reponse = await self._envoyer(
+            "POST",
+            f"/rest/v1/{table}",
+            json=lignes,
+            params={"on_conflict": cle_unique},
+            headers={"Prefer": "resolution=merge-duplicates,return=representation"},
+        )
+        _verifier(reponse)
+        donnees = reponse.json()
+        if not isinstance(donnees, list):
+            raise ErreurApi(502, "base_indisponible", "Réponse d'écriture invalide.")
+        return donnees
+
+    async def televerser_fichier_stockage(
+        self, bucket: str, chemin: str, contenu: bytes, type_mime: str
+    ) -> None:
+        reponse = await self._envoyer(
+            "POST",
+            f"/storage/v1/object/{bucket}/{chemin}",
+            content=contenu,
+            headers={"Content-Type": type_mime, "x-upsert": "false"},
+        )
+        _verifier(reponse)
+
+    async def supprimer_fichier_stockage(self, bucket: str, chemin: str) -> None:
+        reponse = await self._envoyer(
+            "DELETE",
+            f"/storage/v1/object/{bucket}/{chemin}",
+        )
+        if reponse.status_code == 404:
+            return
+        _verifier(reponse)
+
+    async def creer_url_signee(
+        self, bucket: str, chemin: str, expire_dans_s: int = 300
+    ) -> str:
+        reponse = await self._envoyer(
+            "POST",
+            f"/storage/v1/object/sign/{bucket}/{chemin}",
+            json={"expiresIn": expire_dans_s},
+        )
+        _verifier(reponse)
+        donnees = reponse.json()
+        url_signee = donnees.get("signedURL") if isinstance(donnees, dict) else None
+        if not isinstance(url_signee, str) or not url_signee:
+            raise ErreurApi(502, "base_indisponible", "Supabase n'a pas renvoyé d'URL signée.")
+        if url_signee.startswith(("http://", "https://")):
+            return url_signee
+        if url_signee.startswith("/storage/v1"):
+            return f"{self._url}{url_signee}"
+        if not url_signee.startswith("/"):
+            url_signee = f"/{url_signee}"
+        return f"{self._url}/storage/v1{url_signee}"
 
 
 async def select_tout(

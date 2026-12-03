@@ -16,6 +16,8 @@ from app.dependances import (
     get_limiteur_connexion_global,
     get_limiteur_connexion_identifiant,
     get_limiteur_connexion_ip,
+    get_limiteur_fichiers,
+    get_limiteur_messages,
     get_service_db,
 )
 from app.erreurs import ErreurApi
@@ -96,9 +98,13 @@ class FausseBase:
 
     async def insert(self, jeton, table, lignes, *, ignorer_doublons=False, cle_unique="id"):
         self.appels.append(("insert", table, lignes))
+        cles = [c.strip() for c in cle_unique.split(",")]
         inseres = []
         for ligne in lignes:
-            existe = any(x[cle_unique] == ligne[cle_unique] for x in self.tables.get(table, []))
+            existe = any(
+                all(x.get(c) == ligne.get(c) for c in cles)
+                for x in self.tables.get(table, [])
+            )
             if existe and not ignorer_doublons:
                 raise ErreurApi(409, "conflit", "doublon")
             if existe:
@@ -106,6 +112,43 @@ class FausseBase:
             self.tables.setdefault(table, []).append(dict(ligne))
             inseres.append(dict(ligne))
         return inseres
+
+    async def patch(self, jeton, table, filtres, valeurs):
+        self.appels.append(("patch", table, (dict(filtres), dict(valeurs))))
+        resultat = []
+        for ligne in self.tables.get(table, []):
+            if self._correspond(ligne, filtres):
+                ligne.update(valeurs)
+                resultat.append(dict(ligne))
+        return resultat
+
+    async def delete(self, jeton, table, filtres):
+        self.appels.append(("delete", table, dict(filtres)))
+        self.tables[table] = [
+            ligne for ligne in self.tables.get(table, [])
+            if not self._correspond(ligne, filtres)
+        ]
+
+    async def upsert(self, jeton, table, lignes, *, cle_unique="id"):
+        self.appels.append(("upsert", table, lignes))
+        cles = [c.strip() for c in cle_unique.split(",")]
+        resultat = []
+        for ligne in lignes:
+            existante = next(
+                (
+                    x
+                    for x in self.tables.get(table, [])
+                    if all(str(x.get(c)) == str(ligne.get(c)) for c in cles)
+                ),
+                None,
+            )
+            if existante is not None:
+                existante.update(ligne)
+                resultat.append(dict(existante))
+            else:
+                self.tables.setdefault(table, []).append(dict(ligne))
+                resultat.append(dict(ligne))
+        return resultat
 
     def tables_lues(self) -> set[str]:
         return {table for (action, table, _) in self.appels if action == "select"}
@@ -115,6 +158,8 @@ class FausseSupabaseService:
     def __init__(self) -> None:
         self.utilisateurs: dict[str, dict[str, Any]] = {}
         self.tables: dict[str, list[dict[str, Any]]] = {}
+        self.stockage: dict[tuple[str, str], tuple[bytes, str]] = {}
+        self.echouer_journal_messages: bool = False
         self.appels: list[tuple[str, str, Any]] = []
 
     async def creer_utilisateur_auth(
@@ -182,9 +227,11 @@ class FausseSupabaseService:
     async def insert(self, table: str, ligne: dict[str, Any]):
         self.appels.append(("insert", table, dict(ligne)))
         valeur = dict(ligne)
-        if table == "journal_acces_eleve":
+        if table in {"journal_acces_eleve", "journal_consultation_message"}:
+            if table == "journal_consultation_message" and self.echouer_journal_messages:
+                raise ErreurApi(502, "base_indisponible", "Échec simulé du journal.")
             valeur.setdefault("id", len(self.tables.get(table, [])) + 1)
-            valeur.setdefault("consulte_le", "2026-12-02T00:00:00Z")
+            valeur.setdefault("consulte_le", "2026-12-03T12:00:00Z")
         self.tables.setdefault(table, []).append(valeur)
         return [dict(valeur)]
 
@@ -294,6 +341,39 @@ class FausseSupabaseService:
             if ligne.get("id") == utilisateur_id:
                 ligne.update(valeurs)
 
+    async def upsert(self, table: str, lignes: list[dict[str, Any]], *, cle_unique: str = "id"):
+        self.appels.append(("upsert", table, list(lignes)))
+        cles = [c.strip() for c in cle_unique.split(",")]
+        resultat = []
+        for ligne in lignes:
+            existante = next(
+                (
+                    x
+                    for x in self.tables.get(table, [])
+                    if all(str(x.get(c)) == str(ligne.get(c)) for c in cles)
+                ),
+                None,
+            )
+            if existante is not None:
+                existante.update(ligne)
+                resultat.append(dict(existante))
+            else:
+                self.tables.setdefault(table, []).append(dict(ligne))
+                resultat.append(dict(ligne))
+        return resultat
+
+    async def televerser_fichier_stockage(self, bucket: str, chemin: str, contenu: bytes, type_mime: str):
+        self.appels.append(("upload_storage", bucket, chemin))
+        self.stockage[(bucket, chemin)] = (contenu, type_mime)
+
+    async def supprimer_fichier_stockage(self, bucket: str, chemin: str):
+        self.appels.append(("delete_storage", bucket, chemin))
+        self.stockage.pop((bucket, chemin), None)
+
+    async def creer_url_signee(self, bucket: str, chemin: str, expire_dans_s: int = 300) -> str:
+        self.appels.append(("sign_storage", bucket, chemin))
+        return f"https://exemple.supabase.co/storage/v1/object/sign/{bucket}/{chemin}?token=test&expires={expire_dans_s}"
+
 
 class FausseIA:
     def __init__(self) -> None:
@@ -372,6 +452,8 @@ def client_comptes(base: FausseBase, ia: FausseIA, service_db: FausseSupabaseSer
     limiteur_connexion_global = LimiteurDebit(1000, 60.0)
     limiteur_connexion_ip = LimiteurDebit(30, 60.0)
     limiteur_connexion_identifiant = LimiteurDebit(5, 60.0)
+    limiteur_messages = LimiteurDebit(20, 60.0)
+    limiteur_fichiers = LimiteurDebit(30, 60.0)
     app.dependency_overrides[get_limiteur] = lambda: limiteur
     app.dependency_overrides[get_limiteur_connexion_global] = (
         lambda: limiteur_connexion_global
@@ -382,6 +464,8 @@ def client_comptes(base: FausseBase, ia: FausseIA, service_db: FausseSupabaseSer
     app.dependency_overrides[
         get_limiteur_connexion_identifiant
     ] = lambda: limiteur_connexion_identifiant
+    app.dependency_overrides[get_limiteur_messages] = lambda: limiteur_messages
+    app.dependency_overrides[get_limiteur_fichiers] = lambda: limiteur_fichiers
     return TestClient(app)
 
 

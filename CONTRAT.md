@@ -1,6 +1,6 @@
 # CONTRAT.md : contrat technique d'EduLab AI
 
-Version du contrat : 0.5 (gestion des établissements, comptes, résultats et journal d'accès)
+Version du contrat : 0.7 (ressources pédagogiques, expériences ouvertes, résultats par classe et messagerie sécurisée)
 Ce fichier est la référence commune du front-end (Flutter), du backend (FastAPI) et des simulations (Dart). Il résume le schéma de la base (`supabase/migrations/*.sql`), l'API (`openapi.json`) et les calculs (`packages/labo_core`, `reference_values.json`).
 
 **Règle d'or : si le code et ce fichier se contredisent, on s'arrête et on corrige l'un des deux avant de continuer. On n'invente jamais une table, une colonne, une route ou un champ qui n'est pas écrit ici.**
@@ -378,6 +378,7 @@ Réponses : backend ... / front-end ... / simulations ...
 | 0.4 | 2026-12-02 | Ministère au sommet de la hiérarchie; identifiants, téléphone et changement initial du mot de passe | Demandeur |
 | 0.5 | 2026-12-02 | Gestion des établissements et comptes, statistiques, recherche élève et journal d'accès | Demandeur |
 | 0.6 | 2026-12-03 | Fiche d'établissement (élèves, enseignants, usage) pour le ministère et pour l'établissement sur le sien; la liste à compteurs n'est pas journalisée | Demandeur |
+| 0.7 | 2026-12-03 | Espace enseignant : dossiers, cours et exercices, fichiers privés signés, expériences ouvertes aux classes, résultats des élèves par classe, messagerie sécurisée et consultation auditée par l'établissement | Demandeur |
 
 ---
 
@@ -525,3 +526,76 @@ car le schéma actuel ne définit pas de rattachement de compte à une classe.
   réellement actif n'est mesuré. `duree_s`, lorsqu'il est renvoyé, est le temps
   écoulé (`fin_le - debut_le`), pas une mesure du temps actif.
 
+## 12. Ressources pédagogiques, expériences ouvertes et messagerie (v0.7, Valide)
+
+Le rôle `enseignant` gère ses dossiers, cours et exercices (sur la même page),
+les expériences ouvertes à ses classes (avec mode démonstration sans création de
+tentatives) et une messagerie sécurisée avec ses classes et élèves.
+
+### Nouvelles routes et routes complétées du backend
+
+| Méthode et chemin | Rôles | Entrée | Sortie |
+|---|---|---|---|
+| `GET /classes/{id}/resultats` | enseignant, etablissement | rien | `ResultatsClasse` : résultats agrégés par élève de la classe et erreurs fréquentes |
+| `GET /classes/{id}/eleves` | enseignant, etablissement | rien | Liste des élèves inscrits (`id`, `nom_complet`, `identifiant`) |
+| `GET /eleve/enseignants` | eleve | rien | Liste des enseignants des classes où l'élève est inscrit |
+| `GET /ressources/quota` | enseignant | rien | Quota utilisé et maximums enseignant/établissement (octets) |
+| `GET /ressources/dossiers` | enseignant | `?page=1&taille=50` | `{ elements, page, taille, total }` |
+| `POST /ressources/dossiers` | enseignant | `{ nom, parent_id?, ordre? }` | HTTP 201, `DossierResume` |
+| `PATCH /ressources/dossiers/{id}` | enseignant | `{ nom?, parent_id?, ordre? }` | `DossierResume` |
+| `DELETE /ressources/dossiers/{id}` | enseignant | rien | `{ etat: "supprime" }` |
+| `GET /ressources` | enseignant | `?type=cours\|exercice&dossier_id=&classe_id=&page=1&taille=50` | `{ elements, page, taille, total }` de `RessourceDetail` |
+| `POST /ressources` | enseignant | `{ type, titre, consigne?, date_limite?, dossier_id?, experience_id?, classe_ids }` | HTTP 201, `RessourceDetail` |
+| `PATCH /ressources/{id}` | enseignant | `{ titre?, consigne?, date_limite?, dossier_id?, experience_id?, classe_ids? }` | `RessourceDetail` |
+| `DELETE /ressources/{id}` | enseignant | rien | `{ etat: "supprime" }` (supprime aussi les fichiers du stockage) |
+| `PUT /ressources/{id}/classes` | enseignant | `{ classe_ids }` | `RessourceDetail` |
+| `POST /ressources/{id}/fichiers` | enseignant | `?nom_fichier=...` et corps binaire brut (`<= 10 Mo`) | HTTP 201, `FichierRessourceResume` |
+| `GET /ressources/fichiers/{fichier_id}/url` | enseignant, eleve | rien | `{ url, expire_dans_s, nom_original, type_mime }` (URL signée 300 s) |
+| `DELETE /ressources/fichiers/{fichier_id}` | enseignant | rien | `{ etat: "supprime" }` |
+| `GET /eleve/ressources` | eleve | `?type=cours\|exercice&dossier_id=&page=1&taille=50` | `{ elements, page, taille, total }` des ressources publiées pour ses classes |
+| `GET /experiences/ouvertes` | enseignant, eleve | `?classe_id=` | Liste des expériences ouvertes (classes de l'enseignant ou de l'élève) |
+| `POST /experiences/ouvertes` | enseignant | `{ experience_id, classe_id }` | HTTP 201, `ExperienceOuverteResume` |
+| `DELETE /experiences/ouvertes/{classe_id}/{experience_id}` | enseignant | rien | `{ etat: "fermee" }` |
+| `GET /messages/non-lus` | enseignant, eleve | rien | `{ total_non_lus }` |
+| `GET /messages/conversations` | enseignant, eleve | `?page=1&taille=50` | `{ elements, page, taille, total }` de `ConversationResume` |
+| `POST /messages/conversations` | enseignant, eleve | `{ destinataire_type, classe_id?, eleve_id?, enseignant_id?, titre?, message_initial? }` | HTTP 201, `ConversationResume` |
+| `GET /messages/conversations/{id}` | enseignant, eleve | `?page=1&taille=50` | `{ conversation, elements, page, taille, total }` et marquage comme lu |
+| `POST /messages/conversations/{id}/messages` | enseignant, eleve | `{ contenu }` (1 à 2000 caractères) | HTTP 201, `MessageResume` |
+| `GET /etablissement/messages/conversations` | etablissement | `?enseignant_id=&eleve_id=&page=1&taille=50` | `{ elements, page, taille, total }` (sans contenu des messages) |
+| `GET /etablissement/messages/conversations/{id}` | etablissement | `?page=1&taille=50` | `{ conversation, elements, page, taille, total }` (journalisé avant renvoi) |
+| `GET /etablissement/messages/journal` | etablissement | `?page=1&taille=50` | `{ elements, page, taille, total }` des consultations |
+
+### Fichiers et stockage privé (Supabase Storage)
+
+- Bucket privé `ressources-pedagogiques` ; accès uniquement par URL signée courte (`300 s`), jamais de lien public permanent.
+- Types autorisés et validés par octets magiques / structure réelle côté serveur : PDF (`application/pdf`), PNG (`image/png`), JPEG (`image/jpeg`), WebP (`image/webp`), Word (`application/msword`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`), PowerPoint (`application/vnd.ms-powerpoint`, `application/vnd.openxmlformats-officedocument.presentationml.presentation`).
+- Taille maximale par fichier : `10 Mo` (`10 485 760` octets). Quotas : `100 Mo` par enseignant et `250 Mo` par établissement (offre gratuite Supabase : `1 Go` au total).
+- Nom de stockage généré côté serveur (`{etablissement_id}/{enseignant_id}/{ressource_id}/{uuid}{ext}`).
+
+### Menu enseignant (v0.7)
+
+| Entrée menu | Chemin | Statut |
+|---|---|---|
+| Tableau de bord | `/enseignant/tableau_de_bord` | Valide |
+| Mes classes | `/enseignant/classes` | Valide |
+| Mes cours | `/enseignant/cours` | Valide (cours et exercices réunis) |
+| Mes expériences | `/enseignant/experiences` | Valide |
+| Résultats des élèves | `/enseignant/resultats` | Valide |
+| Messages | `/enseignant/messages` | Valide |
+| Profil | `/enseignant/profil` | Valide |
+
+L'entrée « Mes exercices » est supprimée du menu : les exercices sont créés et gérés dans « Mes cours ». Les écrans provisoires sans route des autres rôles (`/ministere/politiques`, `/ministere/enseignants`) sont retirés.
+
+### Expériences ouvertes par l'enseignant
+
+- L'enseignant ouvre ou ferme chaque simulation par classe dans `experience_ouverte_classe`.
+- En mode démonstration sur le back-office web, l'enseignant manipule la même simulation statique (`web/labos/`) que l'élève, sans créer aucune ligne dans `tentative` ni `evenement_tentative` (ces tables restent strictement réservées au rôle `eleve` en RLS et côté API).
+
+### Messagerie sécurisée (mineurs)
+
+- Texte seul (`1` à `2000` caractères), aucune pièce jointe. Limiteur de débit par compte (`20` appels/minute).
+- L'enseignant écrit à une classe entière (`destinataire_type = 'classe'`, annonce en lecture seule pour les élèves de la classe) ou à un élève de ses classes (`destinataire_type = 'eleve'`).
+- L'élève ne peut écrire ou répondre qu'à ses propres enseignants dans une conversation individuelle (`destinataire_type = 'eleve'`). Aucun message entre élèves ni avec l'extérieur de l'établissement.
+- Les messages sont immuables (aucune modification ni suppression).
+- L'établissement consulte les échanges de son établissement après écriture obligatoire dans `journal_consultation_message`. Le ministère n'a aucun accès aux conversations, messages ou journaux de messages.
+- Indicateur de messages non lus via `lecture_conversation`.
