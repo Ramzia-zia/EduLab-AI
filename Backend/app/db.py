@@ -249,6 +249,20 @@ class SupabaseServiceClient:
         )
         _verifier(reponse)
 
+    async def mettre_a_jour_utilisateur_auth(
+        self, utilisateur_id: str, valeurs: dict[str, Any]
+    ) -> dict[str, Any]:
+        reponse = await self._envoyer(
+            "PUT",
+            f"/auth/v1/admin/users/{utilisateur_id}",
+            json=valeurs,
+        )
+        _verifier(reponse)
+        utilisateur = reponse.json()
+        if not isinstance(utilisateur, dict) or not utilisateur.get("id"):
+            raise ErreurApi(502, "base_indisponible", "Réponse de compte Auth invalide.")
+        return utilisateur
+
     async def select(
         self, table: str, params: dict[str, str]
     ) -> list[dict[str, Any]]:
@@ -278,13 +292,63 @@ class SupabaseServiceClient:
                 return lignes
             decalage += TAILLE_PAGE
 
+    async def mettre_a_jour(
+        self, table: str, filtres: dict[str, str], valeurs: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        reponse = await self._envoyer(
+            "PATCH",
+            f"/rest/v1/{table}",
+            params=filtres,
+            json=valeurs,
+            headers={"Prefer": "return=representation"},
+        )
+        _verifier(reponse)
+        donnees = reponse.json()
+        if not isinstance(donnees, list):
+            raise ErreurApi(502, "base_indisponible", "Réponse de modification invalide.")
+        return donnees
+
+    async def supprimer(
+        self, table: str, filtres: dict[str, str]
+    ) -> None:
+        reponse = await self._envoyer(
+            "DELETE",
+            f"/rest/v1/{table}",
+            params=filtres,
+            headers={"Prefer": "return=minimal"},
+        )
+        _verifier(reponse)
+
+    async def compter(
+        self, table: str, filtres: dict[str, str]
+    ) -> int:
+        reponse = await self._envoyer(
+            "GET",
+            f"/rest/v1/{table}",
+            params={"select": "id", **filtres, "limit": "1"},
+            headers={"Prefer": "count=exact", "Range": "0-0"},
+        )
+        _verifier(reponse)
+        plage = reponse.headers.get("content-range", "")
+        total = plage.partition("/")[2]
+        if not total.isdigit():
+            raise ErreurApi(502, "base_indisponible", "Le total des résultats est invalide.")
+        return int(total)
+
     async def insert(
         self, table: str, ligne: dict[str, Any]
     ) -> list[dict[str, Any]]:
+        return await self.insert_plusieurs(table, [ligne])
+
+    async def insert_plusieurs(
+        self, table: str, lignes: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        if not lignes:
+            return []
         reponse = await self._envoyer(
             "POST",
             f"/rest/v1/{table}",
-            json=[ligne],
+            json=lignes,
             headers={"Prefer": "return=representation"},
         )
         _verifier(reponse)

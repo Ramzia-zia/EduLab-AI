@@ -110,6 +110,7 @@ class FausseSupabaseService:
     def __init__(self) -> None:
         self.utilisateurs: dict[str, dict[str, Any]] = {}
         self.tables: dict[str, list[dict[str, Any]]] = {}
+        self.appels: list[tuple[str, str, Any]] = []
 
     async def creer_utilisateur_auth(
         self,
@@ -148,8 +149,14 @@ class FausseSupabaseService:
         return None
 
     async def lire_utilisateur_auth(self, utilisateur_id: str):
+        self.appels.append(("lire_auth", utilisateur_id, None))
         if utilisateur_id not in self.utilisateurs:
             raise ErreurApi(502, "base_indisponible", "Compte Auth introuvable.")
+        return self.utilisateurs[utilisateur_id]
+
+    async def mettre_a_jour_utilisateur_auth(self, utilisateur_id, valeurs):
+        self.appels.append(("modifier_auth", utilisateur_id, dict(valeurs)))
+        self.utilisateurs[utilisateur_id].update(valeurs)
         return self.utilisateurs[utilisateur_id]
 
     async def reinitialiser_mot_de_passe_auth(self, utilisateur_id: str, mot_de_passe: str):
@@ -168,14 +175,109 @@ class FausseSupabaseService:
         self.utilisateurs.pop(utilisateur_id, None)
 
     async def insert(self, table: str, ligne: dict[str, Any]):
-        self.tables.setdefault(table, []).append(dict(ligne))
-        return [dict(ligne)]
+        self.appels.append(("insert", table, dict(ligne)))
+        valeur = dict(ligne)
+        if table == "journal_acces_eleve":
+            valeur.setdefault("id", len(self.tables.get(table, [])) + 1)
+            valeur.setdefault("consulte_le", "2026-12-02T00:00:00Z")
+        self.tables.setdefault(table, []).append(valeur)
+        return [dict(valeur)]
+
+    async def insert_plusieurs(self, table: str, lignes: list[dict[str, Any]]):
+        self.appels.append(("insert_plusieurs", table, list(lignes)))
+        resultat = []
+        for ligne in lignes:
+            resultat.extend(await self.insert(table, ligne))
+        return resultat
 
     async def select(self, table: str, params: dict[str, str]):
-        return list(self.tables.get(table, []))
+        self.appels.append(("select", table, dict(params)))
+        lignes = self._filtrer(table, params)
+        return lignes
 
     async def select_tout(self, table: str, params: dict[str, str]):
-        return list(self.tables.get(table, []))
+        self.appels.append(("select_tout", table, dict(params)))
+        return self._filtrer(table, params)
+
+    @staticmethod
+    def _correspond(ligne, params):
+        for champ, filtre in params.items():
+            if champ in {"select", "order", "limit", "offset"}:
+                continue
+            if champ == "and":
+                for expression in filtre.strip("()").split(","):
+                    nom_champ, _, reste = expression.partition(".")
+                    operateur, _, valeur = reste.partition(".")
+                    if not FausseSupabaseService._correspond(
+                        ligne, {nom_champ: f"{operateur}.{valeur}"}
+                    ):
+                        return False
+                continue
+            operateur, _, valeur = filtre.partition(".")
+            valeur_ligne = str(ligne.get(champ, "")).casefold()
+            attendu = valeur.casefold()
+            if operateur == "eq" and valeur_ligne != attendu:
+                return False
+            if operateur == "in" and valeur_ligne not in {
+                item.casefold() for item in valeur.strip("()").split(",")
+            }:
+                return False
+            if operateur == "ilike" and valeur.strip("*").casefold() not in valeur_ligne:
+                return False
+            if operateur in {"gte", "lt"}:
+                if (operateur == "gte" and valeur_ligne < attendu) or (
+                    operateur == "lt" and valeur_ligne >= attendu
+                ):
+                    return False
+        return True
+
+    def _filtrer(self, table: str, params: dict[str, str]):
+        lignes = [
+            dict(ligne) for ligne in self.tables.get(table, [])
+            if self._correspond(ligne, params)
+        ]
+        if "order" in params:
+            champ, _, sens = params["order"].split(",")[0].partition(".")
+            lignes.sort(
+                key=lambda ligne: str(ligne.get(champ, "")),
+                reverse=(sens == "desc"),
+            )
+        debut = int(params.get("offset", 0))
+        fin = debut + int(params["limit"]) if "limit" in params else None
+        lignes = lignes[debut:fin]
+        colonnes = params.get("select", "*")
+        if colonnes != "*":
+            souhaites = colonnes.split(",")
+            lignes = [
+                {champ: ligne.get(champ) for champ in souhaites}
+                for ligne in lignes
+            ]
+        return lignes
+
+    async def mettre_a_jour(self, table, filtres, valeurs):
+        self.appels.append(("update", table, (dict(filtres), dict(valeurs))))
+        resultat = []
+        for ligne in self.tables.get(table, []):
+            if self._correspond(ligne, filtres):
+                ligne.update(valeurs)
+                resultat.append(dict(ligne))
+        return resultat
+
+    async def supprimer(self, table, filtres):
+        self.appels.append(("delete", table, dict(filtres)))
+        self.tables[table] = [
+            ligne for ligne in self.tables.get(table, [])
+            if not self._correspond(ligne, filtres)
+        ]
+
+    async def compter(self, table, filtres):
+        self.appels.append(("count", table, dict(filtres)))
+        criteres = {
+            cle: valeur
+            for cle, valeur in filtres.items()
+            if cle not in {"select", "order", "limit", "offset"}
+        }
+        return len(self._filtrer(table, criteres))
 
     async def supprimer_ligne(self, table: str, identifiant: str):
         self.tables[table] = [
@@ -215,6 +317,7 @@ def base() -> FausseBase:
                 "nom_complet": role,
                 "identifiant": f"EDU-{uid[-4:]}",
                 "doit_changer_mot_de_passe": False,
+                "actif": True,
             },
         )
     b.ajouter("etablissement", {"id": ETAB, "nom": "Lycée de test", "actif": True})

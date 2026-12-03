@@ -14,6 +14,7 @@ from app.routers import (
     comptes,
     connexion,
     experiences,
+    gestion,
     profil,
     stats,
     tentatives,
@@ -44,7 +45,7 @@ def creer_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=origines,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "Accept"],
     )
     installer_gestionnaires(app)
@@ -55,6 +56,7 @@ def creer_app() -> FastAPI:
         assistant,
         classes,
         stats,
+        gestion,
         comptes,
         connexion,
     ):

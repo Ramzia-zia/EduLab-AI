@@ -139,8 +139,42 @@ def test_experiences_visibles_par_tous_les_roles(url, qui):
 
 
 def test_anon_ne_lit_rien(url):
-    for table in ("tentative", "experience", "profil", "corrige_experience", "vue_stats_ministere"):
+    for table in (
+        "tentative",
+        "experience",
+        "profil",
+        "corrige_experience",
+        "vue_stats_ministere",
+        "journal_acces_eleve",
+    ):
         assert refuse(url, None, f"select * from public.{table}"), table
+
+
+def test_compte_desactive_est_bloque_par_rls(url):
+    _psql(url, f"update public.profil set actif = false where id = '{U['e1']}'")
+    try:
+        assert lire(url, "e1", "select count(*) from public.profil") == "0"
+        assert lire(url, "e1", "select count(*) from public.tentative") == "0"
+        assert lire(url, "e1", "select count(*) from public.experience") == "0"
+    finally:
+        _psql(url, f"update public.profil set actif = true where id = '{U['e1']}'")
+
+
+def test_etablissement_desactive_bloque_ses_comptes_par_rls(url):
+    id_etablissement = "aaaaaaaa-0000-4000-8000-000000000001"
+    _psql(
+        url,
+        f"update public.etablissement set actif = false where id = '{id_etablissement}'",
+    )
+    try:
+        assert lire(url, "chefA", "select count(*) from public.profil") == "0"
+        assert lire(url, "e1", "select count(*) from public.tentative") == "0"
+        assert lire(url, "p1", "select count(*) from public.classe") == "0"
+    finally:
+        _psql(
+            url,
+            f"update public.etablissement set actif = true where id = '{id_etablissement}'",
+        )
 
 
 @pytest.mark.parametrize(
@@ -182,6 +216,24 @@ def test_telephones_visibles_seulement_par_etablissement_et_ministere(
     url, qui, attendu
 ):
     assert lire(url, qui, "select count(*) from public.profil_telephone") == attendu
+
+
+def test_journal_acces_lisible_seulement_par_ministere(url):
+    _psql(
+        url,
+        "insert into public.journal_acces_eleve (ministere_id, eleve_id) "
+        "values ('00000000-0000-4000-8000-000000000008', "
+        "'00000000-0000-4000-8000-000000000001')",
+    )
+    assert lire(url, "m", "select count(*) from public.journal_acces_eleve") == "1"
+    assert lire(url, "chefA", "select count(*) from public.journal_acces_eleve") == "0"
+    assert refuse(
+        url,
+        "m",
+        "insert into public.journal_acces_eleve (ministere_id, eleve_id) "
+        "values ('00000000-0000-4000-8000-000000000008', "
+        "'00000000-0000-4000-8000-000000000001')",
+    )
 
 
 def test_la_base_refuse_un_telephone_pour_un_eleve(url):

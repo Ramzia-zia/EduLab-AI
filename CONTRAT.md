@@ -1,6 +1,6 @@
 # CONTRAT.md : contrat technique d'EduLab AI
 
-Version du contrat : 0.4 (identifiants, téléphones et hiérarchie des comptes)
+Version du contrat : 0.5 (gestion des établissements, comptes, résultats et journal d'accès)
 Ce fichier est la référence commune du front-end (Flutter), du backend (FastAPI) et des simulations (Dart). Il résume le schéma de la base (`supabase/migrations/*.sql`), l'API (`openapi.json`) et les calculs (`packages/labo_core`, `reference_values.json`).
 
 **Règle d'or : si le code et ce fichier se contredisent, on s'arrête et on corrige l'un des deux avant de continuer. On n'invente jamais une table, une colonne, une route ou un champ qui n'est pas écrit ici.**
@@ -51,11 +51,13 @@ Statuts utilisés ci-dessous : `A valider` (proposé, pas encore accepté par la
 
 ---
 
-## 2. Base de données (A valider)
+## 2. Base de données (alignée au schéma SQL)
 
-> À aligner avec les 11 tables qui existent déjà. Avant d'écrire la première migration, la personne du backend compare cette liste avec la base actuelle et note ici les différences.
+Les colonnes ci-dessous sont celles des migrations du dépôt. La migration
+`20261202211300_gestion_etablissements_et_journal.sql` est à appliquer pour
+obtenir les colonnes d'état et le journal ajoutés en v0.5.
 
-### `profil` (existant, à aligner)
+### `profil`
 | Colonne | Type | Règle |
 |---|---|---|
 | `id` | uuid | Clé primaire, égale à l'identifiant de connexion Supabase |
@@ -64,6 +66,7 @@ Statuts utilisés ci-dessous : `A valider` (proposé, pas encore accepté par la
 | `etablissement_id` | uuid | Clé étrangère vers `etablissement`, vide pour `ministere` |
 | `identifiant` | text | Obligatoire, unique, généré par le serveur |
 | `doit_changer_mot_de_passe` | boolean | Vrai pour un mot de passe provisoire, faux sinon |
+| `actif` | boolean | Par défaut vrai; un compte inactif ne peut ni se connecter par identifiant ni appeler l'API |
 
 ### `profil_telephone`
 | Colonne | Type | Règle |
@@ -85,87 +88,95 @@ fonction SQL `resoudre_identifiant`, dont l'exécution est réservée à
 | `nom` | text | Obligatoire |
 | `commune` | text | |
 | `region` | text | Présente dans le schéma SQL actuel |
-| `responsable_id` | uuid | Clé étrangère vers `profil` |
-| `actif` | boolean | Par défaut vrai |
+| `actif` | boolean | Par défaut vrai; un établissement inactif bloque l'authentification et toutes les routes de ses comptes |
+| `motif_desactivation` | text | Motif libre facultatif; vidé lors de la réactivation |
 | `cree_le` | timestamptz | |
+Le contact du responsable n'est pas stocké dans `etablissement`: il provient du
+profil `etablissement`, de Supabase Auth et de `profil_telephone`.
 
 ### `classe`
 | Colonne | Type | Règle |
 |---|---|---|
 | `id` | uuid | Clé primaire |
 | `etablissement_id` | uuid | Clé étrangère, obligatoire |
-| `niveau` | text | `seconde`, `premiere`, `terminale` |
-| `serie` | text | `c`, `d`, `f4`... peut être vide |
+| `enseignant_id` | uuid | Un seul enseignant par classe |
 | `nom` | text | Par exemple `Terminale D` |
-| `annee_scolaire` | text | Par exemple `2026-2027` |
+| `niveau` | text | Niveau libre |
+| `cree_le` | timestamptz | |
+Il n'y a pas de champ série ou année scolaire, ni d'affectation de plusieurs
+enseignants à une classe.
 
 ### `inscription`
 | Colonne | Type | Règle |
 |---|---|---|
-| `id` | uuid | Clé primaire |
 | `classe_id` | uuid | Clé étrangère |
-| `profil_id` | uuid | Clé étrangère |
-| `role_classe` | text | `eleve` ou `enseignant` |
-| | | Unique sur (`classe_id`, `profil_id`) |
+| `eleve_id` | uuid | Clé étrangère |
+| `cree_le` | timestamptz | |
+Clé primaire composite (`classe_id`, `eleve_id`).
 
 ### `experience`
 | Colonne | Type | Règle |
 |---|---|---|
-| `id` | text | Clé primaire lisible : `titrage_acide_base`, `pendule_simple`, `essai_affaissement`, `mesure_ph` |
+| `id` | text | Clé primaire lisible, par exemple `titrage_acide_base` |
 | `matiere` | text | `physique`, `chimie`, `svt`, `genie_civil` |
-| `niveau` | text | `seconde`, `premiere`, `terminale` |
 | `titre` | text | |
-| `duree_min` | integer | |
-| `difficulte` | text | `facile`, `moyen`, `difficile` |
-| `version` | integer | Augmente à chaque changement de la définition |
-| `definition` | jsonb | Le fichier de définition de l'expérience (voir chapitre 6) |
-| `publie` | boolean | |
+| `niveau` | text | Texte libre |
+| `version` | integer | |
+| `parametres` | jsonb | Définition des simulations livrées |
+| `cree_le` | timestamptz | |
 
 ### `tentative`
 | Colonne | Type | Règle |
 |---|---|---|
 | `id` | uuid | Créé **dans le téléphone** (clé primaire) |
-| `profil_id` | uuid | Clé étrangère |
+| `eleve_id` | uuid | Clé étrangère vers `profil` |
 | `experience_id` | text | Clé étrangère |
-| `version_experience` | integer | Version utilisée par l'élève |
-| `debut` | timestamptz | |
-| `fin` | timestamptz | Vide tant que non terminée |
-| `statut` | text | `en_cours`, `terminee`, `abandonnee` |
-| `score` | integer | 0 à 100, vide tant que non terminée |
+| `classe_id` | uuid | Facultatif |
+| `debut_le` | timestamptz | |
+| `fin_le` | timestamptz | Vide tant que non terminée |
+| `score` | numeric(5,2) | Facultatif |
 | `resultat` | jsonb | Résultats calculés (par exemple volume équivalent) |
+| `cree_le` | timestamptz | |
 
 ### `evenement_tentative` (journal non modifiable)
 | Colonne | Type | Règle |
 |---|---|---|
 | `id` | uuid | Créé dans le téléphone |
 | `tentative_id` | uuid | Clé étrangère |
-| `rang` | integer | Numéro d'ordre dans la tentative, à partir de 1 |
-| `horodatage` | timestamptz | |
-| `action` | text | Voir chapitre 5 |
-| `valeurs` | jsonb | Valeurs de l'action, unités dans les noms |
-| | | Unique sur (`tentative_id`, `rang`). Jamais de modification ni de suppression |
+| `type` | text | Identifiant d'action |
+| `charge` | jsonb | Données de l'action |
+| `survenu_le` | timestamptz | |
 
-### `bilan`
+### `journal_acces_eleve`
 | Colonne | Type | Règle |
 |---|---|---|
-| `id` | uuid | |
-| `tentative_id` | uuid | Unique |
-| `erreurs` | jsonb | Liste de codes d'erreur (voir chapitre 5) |
-| `quiz` | jsonb | Questions, réponses de l'élève, score |
-| `exercice` | jsonb | Exercice adapté proposé |
+| `id` | bigint | Clé générée |
+| `ministere_id` | uuid | Profil ministère qui a consulté |
+| `eleve_id` | uuid | Profil élève consulté |
+| `consulte_le` | timestamptz | Généré par la base |
+Les lignes sont écrites par le backend avec la clé service et lisibles en RLS
+uniquement par le ministère. Une consultation de résultats individuels n'est
+jamais renvoyée si l'écriture au journal échoue.
 
-### Vue pour le ministère
-`vue_stats_etablissement` : `etablissement_id`, `nom`, `commune`, `nb_eleves_actifs`, `taux_reussite`, `progression_moyenne`. Le rôle `ministere` lit seulement cette vue, jamais les tables des élèves.
-Exception de gestion (v0.3) : les routes d'établissement du chapitre 11 sont
-servies par le backend avec la clé secrète et vérifient le rôle `ministere`;
-elles lisent les seules colonnes de `etablissement` listées dans le contrat et
-ne donnent accès à aucune donnée individuelle des élèves.
+### Vues pour les statistiques
+`vue_stats_etablissement` et `vue_stats_ministere` produisent des statistiques
+agrégées par matière. Les nouvelles routes du ministère lisent les agrégats
+au travers du backend. Le rôle `ministere` ne peut pas lire directement les
+tables individuelles d'élèves via PostgREST; l'exception de consultation passe
+par une route backend qui écrit d'abord dans `journal_acces_eleve`.
+Les routes privilégiées v0.5 utilisent le backend avec la clé service après
+vérification du rôle et de la portée. Les résultats d'un élève ne sont renvoyés
+qu'après écriture de sa consultation dans `journal_acces_eleve`.
 
 ### Règles RLS
 - Un `eleve` voit seulement ses propres lignes.
 - Un `enseignant` voit les lignes des élèves de ses classes.
 - Un `etablissement` voit les lignes de son établissement.
-- Un `ministere` ne lit que `vue_stats_etablissement`.
+- Un `ministere` lit les vues agrégées et la liste des établissements. Il ne
+  lit pas directement les tentatives, profils d'élèves ou inscriptions.
+- Les données individuelles consultées par le ministère sont accessibles
+  uniquement via les routes backend auditées; le ministère ne peut pas les
+  modifier.
 - Pour `profil_telephone`, un `etablissement` ne lit que les numéros des profils
   de son établissement; le `ministere` peut lire les numéros de toutes les structures.
 - Aucun rôle applicatif ne peut lire les numéros des élèves, car ces numéros sont refusés à l'écriture.
@@ -186,8 +197,31 @@ ne donnent accès à aucune donnée individuelle des élèves.
 | `POST /assistant` | eleve | `AssistantDemande` | `AssistantReponse` |
 | `GET /classes` | enseignant, etablissement | rien | liste de `Classe` |
 | `GET /classes/{id}/resultats` | enseignant, etablissement | rien | `ResultatsClasse` |
-| `POST /etablissements/{id}/import` | etablissement | fichier CSV | `ImportReponse` |
-| `GET /stats/etablissements` | ministere | rien | liste de `StatEtablissement` |
+| `GET /stats/etablissement` | etablissement | rien | statistiques agrégées de son établissement |
+| `GET /stats/ministere` | ministere | rien | statistiques agrégées par établissement et matière |
+| `GET /ministere/tableau-de-bord` | ministere | rien | indicateurs nationaux, activité hebdomadaire, matières, classement et simulations |
+| `GET /ministere/simulations` | ministere | rien | catalogue avec tentatives et score moyen |
+| `GET /ministere/rapports` | ministere | `date_debut?`, `date_fin?` | lignes agrégées par établissement et matière pour la période (fin incluse) |
+| `GET /ministere/eleves?recherche=...` | ministere | nom d'au moins deux caractères, `etablissement_id?`, pagination | liste nominative de recherche journalisée, sans résultat de simulation |
+| `GET /ministere/eleves/{id}/resultats` | ministere | pagination | fiche de résultats en lecture seule; journalise l'accès avant de renvoyer les résultats |
+| `GET /ministere/journal-acces` | ministere | pagination | consultations individuelles enregistrées (recherche et résultats) |
+| `GET /etablissements/{id}/fiche` | ministere | rien | informations et statistiques, classes et enseignants; les élèves sont seulement agrégés |
+| `PATCH /etablissements/{id}` | ministere | `nom?`, `commune?`, `region?`, `nom_complet?`, `email?`, `telephone?` | informations modifiées |
+| `PATCH /etablissements/{id}/etat` | ministere | `{ actif, motif? }` | désactivation/réactivation; jamais de suppression |
+| `POST /etablissements/{id}/reinitialiser-mot-de-passe` | ministere | rien | identifiant et mot de passe provisoire du responsable |
+| `GET /mon-etablissement` | etablissement | rien | informations et coordonnées de son propre compte responsable |
+| `PATCH /mon-etablissement` | etablissement | champs modifiables de son établissement/contact | informations modifiées dans son seul établissement |
+| `GET /etablissement/personnel` | etablissement | rien | élèves et enseignants de son établissement avec classes et état |
+| `GET /utilisateurs/{id}` | etablissement | id d'un élève ou enseignant local | nom, identifiant, état, e-mail réel facultatif et téléphone éventuel; adresse technique jamais renvoyée |
+| `GET /etablissement/tableau-de-bord` | etablissement | rien | effectifs, classes, simulations, scores, activité par classe et élèves actifs |
+| `GET /etablissement/rapports` | etablissement | pagination | résultats des élèves de son établissement `{ statistiques, tentatives, page, taille, total }` |
+| `GET /etablissement/eleves/{id}/resultats` | etablissement | pagination | résultats d'un élève de son établissement |
+| `PATCH /utilisateurs/{id}` | etablissement | `nom_complet?`, `email?`, `telephone?` | compte modifié, dans son établissement |
+| `PATCH /utilisateurs/{id}/etat` | etablissement | `{ actif }` | compte activé/désactivé |
+| `DELETE /utilisateurs/{id}` | etablissement | confirmation côté interface | suppression seulement si aucun historique, classe ou journal d'accès ne s'y rattache |
+| `POST /classes` | etablissement | `{ nom, niveau, enseignant_id }` | classe créée dans son établissement |
+| `PATCH /classes/{id}` | etablissement | `nom?`, `niveau?`, `enseignant_id?` | classe modifiée dans son établissement |
+| `PUT /classes/{id}/eleves` | etablissement | `{ eleve_ids: [uuid] }` | remplace les élèves inscrits dans la classe |
 
 Les connexions par identifiant passent par `POST /connexion/identifiant`. Le
 backend résout l'adresse Auth avec `resoudre_identifiant`, vérifie le mot de
@@ -336,28 +370,36 @@ Réponses : backend ... / front-end ... / simulations ...
 | 0.2 | 2026-11-21 | Ajout du chapitre 10 (pages du tableau de bord ministère, demande « Politiques éducatives ») | A valider |
 | 0.3 | 2026-12-01 | Comptes hiérarchiques et routes de gestion sécurisées | Demandeur |
 | 0.4 | 2026-12-02 | Ministère au sommet de la hiérarchie; identifiants, téléphone et changement initial du mot de passe | Demandeur |
+| 0.5 | 2026-12-02 | Gestion des établissements et comptes, statistiques, recherche élève et journal d'accès | Demandeur |
 
 ---
 
 ## 10. Pages du tableau de bord Ministère (v0.2, A valider)
 
-Le rôle `ministere` ne lit que des indicateurs agrégés pour le suivi des résultats
-(chapitre 2, règles RLS). Les statistiques de la plateforme viennent de
-`GET /stats/ministere` et de la vue `public.vue_stats_ministere`; les listes
-d'établissements viennent de `GET /etablissements`. Ces routes ne renvoient
-aucune donnée nominative d'élève.
+Le rôle `ministere` lit les statistiques agrégées et les listes
+d'établissements. La consultation d'une recherche nominative ou des résultats
+d'un élève passe par le backend et est inscrite dans le journal d'accès.
 
 | Entrée du menu | Statut | Contenu | Données utilisées |
 |---|---|---|---|
-| Tableau de bord | Valide | Nombre d'établissements avec activité et score moyen par matière | `GET /stats/ministere` |
-| Suivi des établissements | Valide | Indicateurs agrégés par établissement et matière; les établissements sans tentative apparaissent avec « Aucune activité enregistrée » | `GET /etablissements`, `GET /stats/ministere` |
-| Établissements | Valide (v0.4) | Liste et création d'un établissement avec son responsable; aucune donnée d'élève | `GET /etablissements`, `POST /etablissements` |
-| Rapports & Analyses | Valide | Indicateurs agrégés par établissement et matière, export CSV sans données nominatives | `GET /stats/ministere` |
+| Tableau de bord | Valide (v0.5) | Établissements actifs/désactivés, comptes actifs, simulations terminées, moyenne des scores, élèves actifs 30 jours, activité hebdomadaire, matières, classement et simulations populaires | `GET /ministere/tableau-de-bord` |
+| Suivi des établissements | Valide (v0.5) | Statistiques agrégées par établissement/matière, fiche en lecture seule et motif d'état | `GET /etablissements`, `GET /etablissements/{id}/fiche`, `GET /stats/ministere` |
+| Établissements | Valide (v0.5) | Liste/création, modification, désactivation avec motif ou réactivation, réinitialisation du compte responsable; aucune suppression | `GET /etablissements`, `POST /etablissements`, `PATCH /etablissements/{id}`, `PATCH /etablissements/{id}/etat` |
+| Élèves (recherche) | Valide (v0.5) | Recherche par nom puis fiche individuelle en lecture seule; consultation journalisée | `GET /ministere/eleves`, `GET /ministere/eleves/{id}/resultats` |
+| Simulations | Valide (v0.5) | Catalogue national, nombre de tentatives et score moyen | `GET /ministere/simulations` |
+| Rapports & Analyses | Valide (v0.5) | Indicateurs nationaux agrégés par établissement/matière; export CSV côté interface | `GET /ministere/rapports` |
+| Journal d'accès | Valide (v0.5) | Date, ministère auteur et élève concerné pour chaque consultation | `GET /ministere/journal-acces` |
 | Paramètres | Valide | Nom et rôle du compte; modification du mot de passe | `GET /moi`, `POST /mot-de-passe/initial` |
 | Notifications | Non disponible | Aucun bouton ni compteur n'est affiché tant qu'une route de notifications n'est pas définie | |
-| Suivi des enseignants | Retiré du menu Ministère | Le ministère ne voit pas les lignes des enseignants (RLS). Cette page existe seulement pour les rôles `etablissement` et `enseignant` | |
-| Suivi des élèves | Retiré du menu Ministère | Le ministère ne voit jamais les données individuelles des élèves (RLS). Même remarque | |
+| Suivi des enseignants | Agrégé | Le ministère voit les enseignants rattachés dans la fiche d'un établissement, sans route de résultats individuels | `GET /etablissements/{id}/fiche` |
+| Suivi des élèves | Recherche journalisée | Recherche nominative puis consultation de résultats; toute ligne nominative renvoyée est journalisée | `GET /ministere/eleves`, `GET /ministere/eleves/{id}/resultats` |
 | Politiques éducatives | Reporté (après la finale) | Voir ci-dessous. Tant que cette demande n'est pas validée, **l'entrée est retirée du menu** : on n'affiche pas de page vide | |
+
+Les statistiques utilisant une table de données absente ne sont jamais estimées.
+Le temps réellement passé dans une simulation n'est pas mesuré par le schéma.
+Le nombre d'établissements actifs/désactivés, les comptes actifs, les tentatives
+terminées, les scores et les dates proviennent des colonnes existantes et de
+l'état ajouté en v0.5. Le code d'établissement n'existe pas dans le schéma.
 
 ### Demande de changement : « Politiques éducatives » (A valider, optionnelle)
 
@@ -381,7 +423,7 @@ Réponses : backend ... / front-end ... / simulations ...
 
 Pour la finale, la page n'est pas nécessaire : le contrat reste utilisable sans elle.
 
-## 11. Gestion hiérarchique des comptes (v0.4, Valide)
+## 11. Gestion hiérarchique des comptes (v0.5, Valide)
 
 Le premier compte `ministere` est créé dans Supabase Auth puis rattaché à `profil`
 par `supabase/seed_ministere.sql`. Les comptes suivants sont créés par un appel
@@ -440,7 +482,7 @@ les élèves et enseignants. Celui des enseignants peut aussi comporter une
 colonne `telephone` facultative. Les champs de classe ne sont pas persistés,
 car le schéma actuel ne définit pas de rattachement de compte à une classe.
 
-### Écarts du schéma pris en charge en v0.4
+### Écarts du schéma pris en charge en v0.5
 
 - La migration `20261201133000_comptes_identifiants.sql` ajoute les identifiants,
   l'état de changement du mot de passe, les téléphones protégés par RLS et la
@@ -450,4 +492,22 @@ car le schéma actuel ne définit pas de rattachement de compte à une classe.
   côté serveur; les règles RLS existantes continuent de protéger les lectures
   ordinaires. Les routes privilégiées vérifient explicitement le rôle et la
   portée avant d'utiliser cette clé.
+- La migration `20261202211300_gestion_etablissements_et_journal.sql` ajoute
+  l'état `profil.actif`, le motif de désactivation et le journal audité.
+- Désactiver un établissement bloque le compte responsable et tous ses comptes
+  dépendants lors de l'authentification par identifiant et de chaque requête API.
+  La réactivation rétablit l'accès des comptes qui sont eux-mêmes actifs.
+- Le ministère ne peut jamais supprimer un établissement ni créer, modifier ou
+  supprimer un élève/enseignant. Les recherches et fiches individuelles
+  d'élèves sont limitées en débit; chaque ligne de recherche ou consultation de
+  résultats est inscrite dans `journal_acces_eleve` avant d'être renvoyée.
+- L'établissement peut désactiver/réactiver ses comptes. Une suppression
+  définitive est refusée dès qu'une tentative, consultation journalisée ou
+  classe est rattachée; la désactivation conserve le profil, les inscriptions
+  et l'historique.
+- Le schéma actuel n'a pas de code d'établissement, de série ou d'année
+  scolaire pour les classes, ni de relation permettant plusieurs enseignants
+  par classe. Les tentatives stockent `debut_le` et `fin_le`, mais aucun temps
+  réellement actif n'est mesuré. `duree_s`, lorsqu'il est renvoyé, est le temps
+  écoulé (`fin_le - debut_le`), pas une mesure du temps actif.
 
