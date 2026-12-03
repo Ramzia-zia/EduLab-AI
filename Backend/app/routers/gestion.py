@@ -2,7 +2,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 import secrets
 from statistics import mean
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Query
@@ -17,6 +17,10 @@ from app.routers.reponses import erreurs
 from app.schemas.classes import ClasseResume
 from app.schemas.gestion import (
     ActiviteClasse,
+    ActiviteClasseUsage,
+    ActiviteDansTemps,
+    ActiviteJourSemaine,
+    ActiviteMatiere,
     ActivitePeriode,
     AffectationEleves,
     ClasseCreation,
@@ -24,6 +28,7 @@ from app.schemas.gestion import (
     ClasseModification,
     ContactCompteEtablissement,
     EleveActif,
+    EleveEtablissement,
     EleveRecherche,
     EtablissementDetail,
     EtatEtablissement,
@@ -33,6 +38,9 @@ from app.schemas.gestion import (
     ModificationEtablissement,
     ModificationUtilisateur,
     PageElevesRecherche,
+    PageElevesEtablissement,
+    PageEnseignantsEtablissement,
+    EnseignantEtablissement,
     PageJournalAcces,
     PersonnelEtablissement,
     RapportEtablissement,
@@ -44,6 +52,7 @@ from app.schemas.gestion import (
     TableauEtablissementComplet,
     TableauMinistereComplet,
     TentativeEleve,
+    UsageEtablissement,
 )
 from app.services.limiteur import LimiteurDebit
 
@@ -147,6 +156,14 @@ def _page(elements: list, page: int, taille: int) -> tuple[list, int]:
     return elements[debut : debut + taille], len(elements)
 
 
+def _instant(valeur: Any) -> datetime:
+    """Instant UTC de `debut_le`. Le Togo (Africa/Lome) est à UTC+0 toute l'année."""
+    instant = datetime.fromisoformat(str(valeur).replace("Z", "+00:00"))
+    if instant.tzinfo is None:
+        return instant.replace(tzinfo=timezone.utc)
+    return instant.astimezone(timezone.utc)
+
+
 async def _contact_compte(
     service_db: SupabaseServiceClient, profil: dict[str, Any]
 ) -> dict[str, Any]:
@@ -175,7 +192,10 @@ def _calculer_stats(
     experience_par_id = {str(item["id"]): item for item in experiences}
     par_matiere: dict[str, list[dict[str, Any]]] = defaultdict(list)
     scores: list[float] = []
+    debuts: list[datetime] = []
     for tentative in tentatives:
+        if tentative.get("debut_le"):
+            debuts.append(_instant(tentative["debut_le"]))
         experience = experience_par_id.get(str(tentative["experience_id"]))
         if experience is None:
             continue
@@ -192,9 +212,8 @@ def _calculer_stats(
             if profil["role"] == "enseignant" and profil.get("actif", True)
         ),
         nombre_classes=len(classes),
-        simulations_realisees=sum(
-            1 for tentative in tentatives if tentative.get("fin_le") is not None
-        ),
+        simulations_realisees=len(debuts),
+        derniere_activite=max(debuts) if debuts else None,
         score_moyen=round(mean(scores), 2) if scores else None,
         par_matiere=[
             StatMatiere(
@@ -360,6 +379,12 @@ async def fiche_etablissement_ministere(
     limiteur: LimiteurDebit = Depends(get_limiteur),
 ):
     _verifier_limite(limiteur, f"fiche-etablissement:{utilisateur.id}")
+    return await _fiche_etablissement(service_db, etablissement_id)
+
+
+async def _fiche_etablissement(
+    service_db: SupabaseServiceClient, etablissement_id: UUID
+) -> EtablissementDetail:
     (
         etablissement,
         profils,
@@ -400,6 +425,393 @@ async def fiche_etablissement_ministere(
             }
             for classe in classes
         ],
+    )
+
+
+async def _eleves_etablissement_detail(
+    service_db: SupabaseServiceClient,
+    etablissement_id: UUID,
+    recherche: str,
+    classe_id: UUID | None,
+    page: int,
+    taille: int,
+    tri: Literal["nom", "simulations", "activite"],
+) -> PageElevesEtablissement:
+    _, profils, classes, inscriptions, tentatives, _ = await _donnees_etablissement(
+        service_db, etablissement_id
+    )
+    noms_classes: dict[str, str] = {
+        str(classe["id"]): str(classe["nom"]) for classe in classes
+    }
+    classes_par_eleve: dict[str, set[str]] = defaultdict(set)
+    inscription_eleve_classe: dict[str, set[str]] = defaultdict(set)
+    for inscription in inscriptions:
+        eid = str(inscription["eleve_id"])
+        cid = str(inscription["classe_id"])
+        inscription_eleve_classe[eid].add(cid)
+        if cid in noms_classes:
+            classes_par_eleve[eid].add(noms_classes[cid])
+    tentatives_par_eleve: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for tentative in tentatives:
+        tentatives_par_eleve[str(tentative["eleve_id"])].append(tentative)
+    nom_recherche = recherche.strip().casefold()
+    lignes: list[EleveEtablissement] = []
+    for profil in profils:
+        if profil["role"] != "eleve":
+            continue
+        eid = str(profil["id"])
+        if nom_recherche and nom_recherche not in str(profil["nom_complet"]).casefold():
+            continue
+        if classe_id is not None and str(classe_id) not in inscription_eleve_classe[eid]:
+            continue
+        essais = tentatives_par_eleve[eid]
+        dates = {_instant(tentative["debut_le"]).date() for tentative in essais}
+        derniers = [_instant(tentative["debut_le"]) for tentative in essais]
+        lignes.append(
+            EleveEtablissement(
+                id=profil["id"],
+                nom_complet=profil["nom_complet"],
+                identifiant=profil["identifiant"],
+                actif=profil.get("actif", True),
+                classes=sorted(classes_par_eleve[eid]),
+                classe_ids=[
+                    UUID(cid) for cid in sorted(inscription_eleve_classe[eid])
+                ],
+                simulations_realisees=len(essais),
+                jours_activite=len(dates),
+                derniere_activite=max(derniers) if derniers else None,
+            )
+        )
+    if tri == "simulations":
+        lignes.sort(
+            key=lambda item: (
+                -item.simulations_realisees,
+                item.nom_complet.casefold(),
+                str(item.id),
+            )
+        )
+    elif tri == "activite":
+        lignes.sort(
+            key=lambda item: (
+                item.derniere_activite is None,
+                -(item.derniere_activite.timestamp()) if item.derniere_activite else 0,
+                item.nom_complet.casefold(),
+                str(item.id),
+            )
+        )
+    else:
+        lignes.sort(key=lambda item: (item.nom_complet.casefold(), str(item.id)))
+    selection, total = _page(lignes, page, taille)
+    return PageElevesEtablissement(
+        elements=selection,
+        page=page,
+        taille=taille,
+        total=total,
+    )
+
+
+@router.get(
+    "/etablissements/{etablissement_id}/eleves",
+    response_model=PageElevesEtablissement,
+    summary="Lister les élèves de l'établissement avec leurs compteurs",
+    responses=erreurs(401, 403, 404, 422, 429, 502, 503),
+)
+async def eleves_etablissement_ministere(
+    etablissement_id: UUID,
+    recherche: str = Query(default="", max_length=100),
+    classe_id: UUID | None = None,
+    tri: Literal["nom", "simulations", "activite"] = Query(default="nom"),
+    page: int = Query(default=1, ge=1),
+    taille: int = Query(default=50, ge=1, le=100),
+    utilisateur: Utilisateur = Depends(exige("ministere")),
+    service_db: SupabaseServiceClient = Depends(get_service_db),
+    limiteur: LimiteurDebit = Depends(get_limiteur),
+):
+    _verifier_limite(limiteur, f"eleves-etablissement:{utilisateur.id}")
+    await _lire_etablissement(service_db, etablissement_id)
+    return await _eleves_etablissement_detail(
+        service_db, etablissement_id, recherche, classe_id, page, taille, tri
+    )
+
+
+@router.get(
+    "/mon-etablissement/eleves",
+    response_model=PageElevesEtablissement,
+    summary="Lister les élèves de son établissement",
+    responses=erreurs(401, 403, 404, 422, 429, 502, 503),
+)
+async def eleves_mon_etablissement(
+    recherche: str = Query(default="", max_length=100),
+    classe_id: UUID | None = None,
+    tri: Literal["nom", "simulations", "activite"] = Query(default="nom"),
+    page: int = Query(default=1, ge=1),
+    taille: int = Query(default=50, ge=1, le=100),
+    utilisateur: Utilisateur = Depends(exige("etablissement")),
+    service_db: SupabaseServiceClient = Depends(get_service_db),
+    limiteur: LimiteurDebit = Depends(get_limiteur),
+):
+    if utilisateur.etablissement_id is None:
+        raise ErreurApi(403, "acces_refuse", "Aucun établissement n'est associé au profil.")
+    _verifier_limite(limiteur, f"eleves-mon-etablissement:{utilisateur.id}")
+    return await _eleves_etablissement_detail(
+        service_db,
+        UUID(utilisateur.etablissement_id),
+        recherche,
+        classe_id,
+        page,
+        taille,
+        tri,
+    )
+
+
+async def _enseignants_etablissement_detail(
+    service_db: SupabaseServiceClient,
+    etablissement_id: UUID,
+    recherche: str,
+    page: int,
+    taille: int,
+) -> PageEnseignantsEtablissement:
+    _, profils, classes, _, _, _ = await _donnees_etablissement(
+        service_db, etablissement_id
+    )
+    nom_recherche = recherche.strip().casefold()
+    lignes: list[EnseignantEtablissement] = []
+    for profil in profils:
+        if profil["role"] != "enseignant":
+            continue
+        if nom_recherche and nom_recherche not in str(profil["nom_complet"]).casefold():
+            continue
+        lignes.append(
+            EnseignantEtablissement(
+                id=profil["id"],
+                nom_complet=profil["nom_complet"],
+                identifiant=profil["identifiant"],
+                actif=profil.get("actif", True),
+                classes=[
+                    str(classe["nom"])
+                    for classe in classes
+                    if str(classe["enseignant_id"]) == str(profil["id"])
+                ],
+                activite=None,
+            )
+        )
+    lignes.sort(key=lambda item: (item.nom_complet.casefold(), str(item.id)))
+    selection, total = _page(lignes, page, taille)
+    return PageEnseignantsEtablissement(
+        elements=selection,
+        page=page,
+        taille=taille,
+        total=total,
+    )
+
+
+@router.get(
+    "/etablissements/{etablissement_id}/enseignants",
+    response_model=PageEnseignantsEtablissement,
+    summary="Lister les enseignants de l'établissement",
+    responses=erreurs(401, 403, 404, 422, 429, 502, 503),
+)
+async def enseignants_etablissement_ministere(
+    etablissement_id: UUID,
+    recherche: str = Query(default="", max_length=100),
+    page: int = Query(default=1, ge=1),
+    taille: int = Query(default=50, ge=1, le=100),
+    utilisateur: Utilisateur = Depends(exige("ministere")),
+    service_db: SupabaseServiceClient = Depends(get_service_db),
+    limiteur: LimiteurDebit = Depends(get_limiteur),
+):
+    _verifier_limite(limiteur, f"enseignants-etablissement:{utilisateur.id}")
+    await _lire_etablissement(service_db, etablissement_id)
+    return await _enseignants_etablissement_detail(
+        service_db, etablissement_id, recherche, page, taille
+    )
+
+
+@router.get(
+    "/mon-etablissement/enseignants",
+    response_model=PageEnseignantsEtablissement,
+    summary="Lister les enseignants de son établissement",
+    responses=erreurs(401, 403, 404, 422, 429, 502, 503),
+)
+async def enseignants_mon_etablissement(
+    recherche: str = Query(default="", max_length=100),
+    page: int = Query(default=1, ge=1),
+    taille: int = Query(default=50, ge=1, le=100),
+    utilisateur: Utilisateur = Depends(exige("etablissement")),
+    service_db: SupabaseServiceClient = Depends(get_service_db),
+    limiteur: LimiteurDebit = Depends(get_limiteur),
+):
+    if utilisateur.etablissement_id is None:
+        raise ErreurApi(403, "acces_refuse", "Aucun établissement n'est associé au profil.")
+    _verifier_limite(limiteur, f"enseignants-mon-etablissement:{utilisateur.id}")
+    return await _enseignants_etablissement_detail(
+        service_db,
+        UUID(utilisateur.etablissement_id),
+        recherche,
+        page,
+        taille,
+    )
+
+
+async def _usage_etablissement_detail(
+    service_db: SupabaseServiceClient,
+    etablissement_id: UUID,
+    granularity: Literal["jour", "semaine", "mois"],
+    jours: int,
+) -> UsageEtablissement:
+    _, profils, classes, _, tentatives, experiences = await _donnees_etablissement(
+        service_db, etablissement_id
+    )
+    eleves = {
+        str(profil["id"])
+        for profil in profils
+        if profil["role"] == "eleve"
+    }
+    maintenant = datetime.now(timezone.utc)
+    debut = maintenant - timedelta(days=int(jours))
+    essais = []
+    for tentative in tentatives:
+        if str(tentative["eleve_id"]) not in eleves:
+            continue
+        debut_tentative = _instant(tentative["debut_le"])
+        if debut_tentative >= debut and debut_tentative <= maintenant:
+            essais.append((tentative, debut_tentative))
+    noms_jours = [
+        "lundi",
+        "mardi",
+        "mercredi",
+        "jeudi",
+        "vendredi",
+        "samedi",
+        "dimanche",
+    ]
+    compte_jours = {jour: 0 for jour in noms_jours}
+    for _, debut_tentative in essais:
+        compte_jours[noms_jours[debut_tentative.weekday()]] += 1
+    compte_temps: dict[str, int] = {}
+    for _, debut_tentative in essais:
+        if granularity == "jour":
+            cle = debut_tentative.date().isoformat()
+        elif granularity == "semaine":
+            lundi = debut_tentative.date() - timedelta(
+                days=debut_tentative.weekday()
+            )
+            cle = lundi.isoformat()
+        else:
+            cle = debut_tentative.strftime("%Y-%m")
+        compte_temps[cle] = compte_temps.get(cle, 0) + 1
+    experiences_par_id = {str(experience["id"]): experience for experience in experiences}
+    compte_matieres: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    compte_experiences: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    compte_classes: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for tentative, _ in essais:
+        experience = experiences_par_id.get(str(tentative["experience_id"]))
+        if experience is not None:
+            compte_matieres[str(experience["matiere"])].append(tentative)
+            compte_experiences[str(experience["id"])].append(tentative)
+        if tentative.get("classe_id") is not None:
+            compte_classes[str(tentative["classe_id"])].append(tentative)
+    derniere = max((debut for _, debut in essais), default=None)
+    return UsageEtablissement(
+        simulations_realisees=len(essais),
+        derniere_activite=derniere,
+        par_jour_semaine=[
+            ActiviteJourSemaine(jour=jour, nombre_tentatives=compte_jours[jour])
+            for jour in noms_jours
+        ],
+        dans_temps=[
+            ActiviteDansTemps(periode=periode, nombre_tentatives=nombre)
+            for periode, nombre in sorted(compte_temps.items())
+        ],
+        par_matiere=[
+            ActiviteMatiere(
+                matiere=matiere,
+                nombre_tentatives=len(lignes),
+                simulations_realisees=len(lignes),
+            )
+            for matiere, lignes in sorted(compte_matieres.items())
+        ],
+        simulations_plus_utilisees=[
+            SimulationPopulaire(
+                experience_id=experience_id,
+                titre=experiences_par_id[experience_id]["titre"],
+                nombre_tentatives=len(lignes),
+                score_moyen=(
+                    round(
+                        mean(
+                            float(ligne["score"])
+                            for ligne in lignes
+                            if ligne.get("score") is not None
+                        ),
+                        2,
+                    )
+                    if any(ligne.get("score") is not None for ligne in lignes)
+                    else None
+                ),
+            )
+            for experience_id, lignes in sorted(
+                compte_experiences.items(),
+                key=lambda item: (-len(item[1]), item[0]),
+            )[:10]
+        ],
+        par_classe=[
+            ActiviteClasseUsage(
+                classe_id=UUID(str(classe["id"])),
+                nom=str(classe["nom"]),
+                nombre_tentatives=len(compte_classes[str(classe["id"])]),
+                simulations_realisees=len(compte_classes[str(classe["id"])]),
+            )
+            for classe in classes
+        ],
+    )
+
+
+@router.get(
+    "/etablissements/{etablissement_id}/usage",
+    response_model=UsageEtablissement,
+    summary="Lire les statistiques d'utilisation de l'établissement",
+    responses=erreurs(401, 403, 404, 422, 429, 502, 503),
+)
+async def usage_etablissement_ministere(
+    etablissement_id: UUID,
+    granularity: Literal["jour", "semaine", "mois"] = Query(default="jour"),
+    jours: int = Query(default=30),
+    utilisateur: Utilisateur = Depends(exige("ministere")),
+    service_db: SupabaseServiceClient = Depends(get_service_db),
+    limiteur: LimiteurDebit = Depends(get_limiteur),
+):
+    _verifier_limite(limiteur, f"usage-etablissement:{utilisateur.id}")
+    if jours not in (7, 30, 90):
+        raise ErreurApi(422, "donnees_invalides", "La période doit valoir 7, 30 ou 90 jours.")
+    await _lire_etablissement(service_db, etablissement_id)
+    return await _usage_etablissement_detail(
+        service_db, etablissement_id, granularity, jours
+    )
+
+
+@router.get(
+    "/mon-etablissement/usage",
+    response_model=UsageEtablissement,
+    summary="Lire les statistiques d'utilisation de son établissement",
+    responses=erreurs(401, 403, 404, 422, 429, 502, 503),
+)
+async def usage_mon_etablissement(
+    granularity: Literal["jour", "semaine", "mois"] = Query(default="jour"),
+    jours: int = Query(default=30),
+    utilisateur: Utilisateur = Depends(exige("etablissement")),
+    service_db: SupabaseServiceClient = Depends(get_service_db),
+    limiteur: LimiteurDebit = Depends(get_limiteur),
+):
+    if utilisateur.etablissement_id is None:
+        raise ErreurApi(403, "acces_refuse", "Aucun établissement n'est associé au profil.")
+    if jours not in (7, 30, 90):
+        raise ErreurApi(422, "donnees_invalides", "La période doit valoir 7, 30 ou 90 jours.")
+    _verifier_limite(limiteur, f"usage-mon-etablissement:{utilisateur.id}")
+    return await _usage_etablissement_detail(
+        service_db,
+        UUID(utilisateur.etablissement_id),
+        granularity,
+        jours,
     )
 
 
@@ -447,45 +859,21 @@ async def _modifier_compte(
 
 @router.get(
     "/mon-etablissement",
-    response_model=dict,
-    summary="Lire les informations de son établissement",
-    responses=erreurs(401, 403, 404, 429, 502, 503),
+    response_model=EtablissementDetail,
+    summary="Lire la fiche de son établissement",
+    responses=erreurs(401, 403, 404, 409, 429, 502, 503),
 )
 async def lire_mon_etablissement(
     utilisateur: Utilisateur = Depends(exige("etablissement")),
-    db: BaseDeDonnees = Depends(get_db),
     service_db: SupabaseServiceClient = Depends(get_service_db),
     limiteur: LimiteurDebit = Depends(get_limiteur),
 ):
     _verifier_limite(limiteur, f"lire-mon-etablissement:{utilisateur.id}")
     if utilisateur.etablissement_id is None:
         raise ErreurApi(403, "acces_refuse", "Aucun établissement n'est associé au profil.")
-    lignes = await db.select(
-        utilisateur.jeton,
-        "etablissement",
-        {
-            "id": f"eq.{utilisateur.etablissement_id}",
-            "select": "id,nom,commune,region,actif,motif_desactivation",
-            "limit": "1",
-        },
+    return await _fiche_etablissement(
+        service_db, UUID(utilisateur.etablissement_id)
     )
-    if not lignes:
-        raise ErreurApi(404, "introuvable", "Établissement introuvable.")
-    profils = await db.select(
-        utilisateur.jeton,
-        "profil",
-        {
-            "id": f"eq.{utilisateur.id}",
-            "select": "id,nom_complet,identifiant,role,actif",
-            "limit": "1",
-        },
-    )
-    if not profils:
-        raise ErreurApi(404, "introuvable", "Compte responsable introuvable.")
-    return {
-        **lignes[0],
-        "responsable": await _contact_compte(service_db, profils[0]),
-    }
 
 
 @router.patch(

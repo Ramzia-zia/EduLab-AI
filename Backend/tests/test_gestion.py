@@ -283,3 +283,182 @@ def test_compte_est_refuse_si_son_etablissement_est_desactive(client, base):
     )
 
     verifier_erreur(reponse, 403, "acces_refuse")
+
+
+def test_liste_eleves_etablissement_isole_les_compteurs(
+    client_comptes, service_db
+):
+    _ajouter_eleve(service_db)
+    autre_eleve = "10000000-0000-4000-8000-000000000099"
+    service_db.tables["profil"].append(
+        {
+            "id": autre_eleve,
+            "role": "eleve",
+            "etablissement_id": ETAB_AUTRE,
+            "nom_complet": "Autre élève",
+            "identifiant": "EDU-AUTRE",
+            "actif": True,
+        }
+    )
+    service_db.tables["classe"] = [
+        {
+            "id": "30000000-0000-4000-8000-000000000099",
+            "etablissement_id": ETAB,
+            "enseignant_id": "10000000-0000-4000-8000-000000000002",
+            "nom": "Terminale D",
+            "niveau": "terminale",
+        }
+    ]
+    service_db.tables["inscription"] = [
+        {"classe_id": "30000000-0000-4000-8000-000000000099", "eleve_id": ELEVE_ID}
+    ]
+    service_db.tables["tentative"] = [
+        {
+            "id": "40000000-0000-4000-8000-000000000001",
+            "eleve_id": ELEVE_ID,
+            "experience_id": "titrage",
+            "classe_id": "30000000-0000-4000-8000-000000000099",
+            "debut_le": "2026-12-03T10:00:00Z",
+            "fin_le": "2026-12-03T10:10:00Z",
+            "score": 80,
+        }
+    ]
+
+    reponse = client_comptes.get(
+        f"/etablissements/{ETAB}/eleves",
+        headers={"Authorization": "Bearer jeton_ministere"},
+    )
+
+    assert reponse.status_code == 200, reponse.text
+    assert reponse.json()["total"] == 1
+    eleve = reponse.json()["elements"][0]
+    assert eleve["nom_complet"] == "Awa Test"
+    assert eleve["classes"] == ["Terminale D"]
+    assert eleve["simulations_realisees"] == 1
+    assert eleve["jours_activite"] == 1
+    assert not any(
+        appel[0] == "insert" and appel[1] == "journal_acces_eleve"
+        for appel in service_db.appels
+    )
+
+
+def test_usage_etablissement_compte_les_tentatives_par_jour(
+    client_comptes, service_db
+):
+    _ajouter_eleve(service_db)
+    service_db.tables["classe"] = [
+        {
+            "id": "30000000-0000-4000-8000-000000000099",
+            "etablissement_id": ETAB,
+            "enseignant_id": "10000000-0000-4000-8000-000000000002",
+            "nom": "Terminale D",
+            "niveau": "terminale",
+        }
+    ]
+    service_db.tables["tentative"] = [
+        {
+            "id": "40000000-0000-4000-8000-000000000001",
+            "eleve_id": ELEVE_ID,
+            "experience_id": "titrage",
+            "classe_id": "30000000-0000-4000-8000-000000000099",
+            "debut_le": datetime.now(timezone.utc).isoformat(),
+            "fin_le": datetime.now(timezone.utc).isoformat(),
+            "score": 75,
+        }
+    ]
+
+    reponse = client_comptes.get(
+        f"/etablissements/{ETAB}/usage",
+        params={"granularity": "jour", "jours": 30},
+        headers={"Authorization": "Bearer jeton_ministere"},
+    )
+
+    assert reponse.status_code == 200, reponse.text
+    corps = reponse.json()
+    assert corps["simulations_realisees"] == 1
+    assert sum(jour["nombre_tentatives"] for jour in corps["par_jour_semaine"]) == 1
+    assert len(corps["par_classe"]) == 1
+    assert corps["par_classe"][0]["simulations_realisees"] == 1
+
+
+def test_route_detail_refuse_eleve_et_enseignant(client_comptes):
+    reponse_eleve = client_comptes.get(
+        f"/etablissements/{ETAB}/eleves",
+        headers={"Authorization": "Bearer jeton_eleve"},
+    )
+    reponse_enseignant = client_comptes.get(
+        f"/etablissements/{ETAB}/usage",
+        headers={"Authorization": "Bearer jeton_enseignant"},
+    )
+    reponse_etablissement = client_comptes.get(
+        f"/etablissements/{ETAB}/enseignants",
+        headers={"Authorization": "Bearer jeton_etablissement"},
+    )
+    verifier_erreur(reponse_eleve, 403, "acces_refuse")
+    verifier_erreur(reponse_enseignant, 403, "acces_refuse")
+    verifier_erreur(reponse_etablissement, 403, "acces_refuse")
+
+
+def test_etablissement_ne_voit_que_ses_eleves(client_comptes, service_db):
+    _ajouter_eleve(service_db)
+    service_db.tables["profil"].append(
+        {
+            "id": "10000000-0000-4000-8000-000000000099",
+            "role": "eleve",
+            "etablissement_id": ETAB_AUTRE,
+            "nom_complet": "Kofi Autre",
+            "identifiant": "EDU-AUTRE",
+            "actif": True,
+        }
+    )
+
+    reponse = client_comptes.get(
+        "/mon-etablissement/eleves",
+        headers={"Authorization": "Bearer jeton_etablissement"},
+    )
+
+    assert reponse.status_code == 200, reponse.text
+    noms = [item["nom_complet"] for item in reponse.json()["elements"]]
+    assert noms == ["Awa Test"]
+
+
+def test_tentative_sans_fin_compte_comme_simulation(client_comptes, service_db):
+    _ajouter_eleve(service_db)
+    maintenant = datetime.now(timezone.utc).isoformat()
+    service_db.tables["tentative"] = [
+        {
+            "id": "40000000-0000-4000-8000-000000000001",
+            "eleve_id": ELEVE_ID,
+            "experience_id": "titrage",
+            "classe_id": None,
+            "debut_le": maintenant,
+            "fin_le": None,
+            "score": None,
+        },
+        {
+            "id": "40000000-0000-4000-8000-000000000002",
+            "eleve_id": ELEVE_ID,
+            "experience_id": "titrage",
+            "classe_id": None,
+            "debut_le": maintenant,
+            "fin_le": maintenant,
+            "score": 40,
+        },
+    ]
+
+    reponse = client_comptes.get(
+        f"/etablissements/{ETAB}/eleves",
+        headers={"Authorization": "Bearer jeton_ministere"},
+    )
+    assert reponse.status_code == 200, reponse.text
+    assert reponse.json()["elements"][0]["simulations_realisees"] == 2
+
+    usage = client_comptes.get(
+        f"/etablissements/{ETAB}/usage",
+        params={"granularity": "jour", "jours": 7},
+        headers={"Authorization": "Bearer jeton_ministere"},
+    )
+    assert usage.status_code == 200, usage.text
+    corps = usage.json()
+    assert corps["simulations_realisees"] == 2
+    assert sum(jour["nombre_tentatives"] for jour in corps["par_jour_semaine"]) == 2

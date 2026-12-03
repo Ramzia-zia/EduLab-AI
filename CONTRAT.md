@@ -206,10 +206,16 @@ qu'après écriture de sa consultation dans `journal_acces_eleve`.
 | `GET /ministere/eleves/{id}/resultats` | ministere | pagination | fiche de résultats en lecture seule; journalise l'accès avant de renvoyer les résultats |
 | `GET /ministere/journal-acces` | ministere | pagination | consultations individuelles enregistrées (recherche et résultats) |
 | `GET /etablissements/{id}/fiche` | ministere | rien | informations et statistiques, classes et enseignants; les élèves sont seulement agrégés |
+| `GET /etablissements/{id}/eleves` | ministere | `recherche?`, `classe_id?`, `tri?` (`nom`, `simulations`, `activite`), pagination | élèves de cet établissement avec compteurs de tentatives; pas de journal d'accès |
+| `GET /etablissements/{id}/enseignants` | ministere | `recherche?`, pagination | enseignants de cet établissement; l'activité individuelle est nulle si elle n'est pas mesurée |
+| `GET /etablissements/{id}/usage` | ministere | `granularity` (`jour`, `semaine`, `mois`), `jours` (`7`, `30` ou `90`) | tentatives par jour de semaine (UTC), dans le temps, par matière, par classe et simulations les plus commencées |
 | `PATCH /etablissements/{id}` | ministere | `nom?`, `commune?`, `region?`, `nom_complet?`, `email?`, `telephone?` | informations modifiées |
 | `PATCH /etablissements/{id}/etat` | ministere | `{ actif, motif? }` | désactivation/réactivation; jamais de suppression |
 | `POST /etablissements/{id}/reinitialiser-mot-de-passe` | ministere | rien | identifiant et mot de passe provisoire du responsable |
-| `GET /mon-etablissement` | etablissement | rien | informations et coordonnées de son propre compte responsable |
+| `GET /mon-etablissement` | etablissement | rien | même fiche que `GET /etablissements/{id}/fiche`, limitée à l'établissement du profil |
+| `GET /mon-etablissement/eleves` | etablissement | mêmes filtres que la liste ministère | élèves de son établissement uniquement |
+| `GET /mon-etablissement/enseignants` | etablissement | `recherche?`, pagination | enseignants de son établissement uniquement |
+| `GET /mon-etablissement/usage` | etablissement | mêmes paramètres que l'usage ministère | statistiques de son établissement uniquement |
 | `PATCH /mon-etablissement` | etablissement | champs modifiables de son établissement/contact | informations modifiées dans son seul établissement |
 | `GET /etablissement/personnel` | etablissement | rien | élèves et enseignants de son établissement avec classes et état |
 | `GET /utilisateurs/{id}` | etablissement | id d'un élève ou enseignant local | nom, identifiant, état, e-mail réel facultatif et téléphone éventuel; adresse technique jamais renvoyée |
@@ -371,6 +377,7 @@ Réponses : backend ... / front-end ... / simulations ...
 | 0.3 | 2026-12-01 | Comptes hiérarchiques et routes de gestion sécurisées | Demandeur |
 | 0.4 | 2026-12-02 | Ministère au sommet de la hiérarchie; identifiants, téléphone et changement initial du mot de passe | Demandeur |
 | 0.5 | 2026-12-02 | Gestion des établissements et comptes, statistiques, recherche élève et journal d'accès | Demandeur |
+| 0.6 | 2026-12-03 | Fiche d'établissement (élèves, enseignants, usage) pour le ministère et pour l'établissement sur le sien; la liste à compteurs n'est pas journalisée | Demandeur |
 
 ---
 
@@ -382,10 +389,8 @@ d'un élève passe par le backend et est inscrite dans le journal d'accès.
 
 | Entrée du menu | Statut | Contenu | Données utilisées |
 |---|---|---|---|
-| Tableau de bord | Valide (v0.5) | Établissements actifs/désactivés, comptes actifs, simulations terminées, moyenne des scores, élèves actifs 30 jours, activité hebdomadaire, matières, classement et simulations populaires | `GET /ministere/tableau-de-bord` |
-| Suivi des établissements | Valide (v0.5) | Statistiques agrégées par établissement/matière, fiche en lecture seule et motif d'état | `GET /etablissements`, `GET /etablissements/{id}/fiche`, `GET /stats/ministere` |
-| Établissements | Valide (v0.5) | Liste/création, modification, désactivation avec motif ou réactivation, réinitialisation du compte responsable; aucune suppression | `GET /etablissements`, `POST /etablissements`, `PATCH /etablissements/{id}`, `PATCH /etablissements/{id}/etat` |
-| Élèves (recherche) | Valide (v0.5) | Recherche par nom puis fiche individuelle en lecture seule; consultation journalisée | `GET /ministere/eleves`, `GET /ministere/eleves/{id}/resultats` |
+| Tableau de bord | Valide (v0.6) | Établissements actifs/désactivés, comptes actifs, simulations terminées, moyenne des scores, élèves actifs 30 jours, activité hebdomadaire, matières, classement et simulations populaires | `GET /ministere/tableau-de-bord` |
+| Établissements | Valide (v0.6) | Un seul onglet: liste cliquable, fiche dédiée (modification, état, réinitialisation du responsable, élèves, enseignants, usage). Aucune suppression. Le suivi agrégé et la recherche d'élèves ne sont plus des onglets | `GET /etablissements`, `GET /etablissements/{id}/fiche`, `GET /etablissements/{id}/eleves`, `GET /etablissements/{id}/enseignants`, `GET /etablissements/{id}/usage`, `PATCH /etablissements/{id}`, `PATCH /etablissements/{id}/etat` |
 | Simulations | Valide (v0.5) | Catalogue national, nombre de tentatives et score moyen | `GET /ministere/simulations` |
 | Rapports & Analyses | Valide (v0.5) | Indicateurs nationaux agrégés par établissement/matière; export CSV côté interface | `GET /ministere/rapports` |
 | Journal d'accès | Valide (v0.5) | Date, ministère auteur et élève concerné pour chaque consultation | `GET /ministere/journal-acces` |
@@ -498,9 +503,18 @@ car le schéma actuel ne définit pas de rattachement de compte à une classe.
   dépendants lors de l'authentification par identifiant et de chaque requête API.
   La réactivation rétablit l'accès des comptes qui sont eux-mêmes actifs.
 - Le ministère ne peut jamais supprimer un établissement ni créer, modifier ou
-  supprimer un élève/enseignant. Les recherches et fiches individuelles
-  d'élèves sont limitées en débit; chaque ligne de recherche ou consultation de
-  résultats est inscrite dans `journal_acces_eleve` avant d'être renvoyée.
+  supprimer un élève/enseignant. Les recherches `GET /ministere/eleves` et les
+  fiches `GET /ministere/eleves/{id}/resultats` sont limitées en débit; chaque
+  ligne de cette recherche ou consultation de résultats est inscrite dans
+  `journal_acces_eleve` avant d'être renvoyée. La liste
+  `GET /etablissements/{id}/eleves` (compteurs seulement) n'est pas journalisée.
+  Une simulation comptée est une tentative qui a un `debut_le`. Le jour de la
+  semaine est le jour civil UTC de cet instant, identique au jour au Togo
+  (Africa/Lome, UTC+0, sans heure d'été). Le tableau de bord national continue
+  de compter les simulations terminées (`fin_le` renseigné). Aucune table ne
+  enregistre les ouvertures de l'application ni les connexions: ces chiffres
+  ne sont pas présentés comme des visites. L'activité individuelle d'un
+  enseignant n'est pas enregistrée.
 - L'établissement peut désactiver/réactiver ses comptes. Une suppression
   définitive est refusée dès qu'une tentative, consultation journalisée ou
   classe est rattachée; la désactivation conserve le profil, les inscriptions

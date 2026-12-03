@@ -1,6 +1,7 @@
 // Routes de gestion des établissements : GET et POST /etablissements.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/donnees/depot.dart';
 import '../../core/donnees/modeles_provisoires.dart';
@@ -106,7 +107,7 @@ class _Ligne extends ConsumerWidget {
         style: TextStyle(
             fontWeight: FontWeight.w700,
             color: e.actif ? Couleurs.vertGraphique : Couleurs.texteDiscret));
-    return ConstrainedBox(
+    final contenu = ConstrainedBox(
       constraints:
           const BoxConstraints(minHeight: Taille.zoneTactile + Espace.xs),
       child: compact
@@ -116,7 +117,7 @@ class _Ligne extends ConsumerWidget {
                 Text(e.nom,
                     style: const TextStyle(fontWeight: FontWeight.w700)),
                 Text(
-                    '${e.commune} · ${e.region} · ${e.nb_eleves?.toString() ?? '—'} élèves'),
+                    '${e.commune} · ${e.region} · ${e.nb_eleves?.toString() ?? 'Non disponible'} élèves'),
                 etat,
                 Align(
                   alignment: Alignment.centerRight,
@@ -137,7 +138,8 @@ class _Ligne extends ConsumerWidget {
                 Expanded(flex: 2, child: Text(e.region)),
                 Expanded(
                     flex: 2,
-                    child: Text('${e.nb_eleves?.toString() ?? '—'} élèves')),
+                    child: Text(
+                        '${e.nb_eleves?.toString() ?? 'Non disponible'} élèves')),
                 SizedBox(
                     width: 180,
                     child: Wrap(
@@ -154,6 +156,14 @@ class _Ligne extends ConsumerWidget {
                     )),
               ],
             ),
+    );
+    return InkWell(
+      onTap: () => context.go('/ministere/etablissements/${e.id}'),
+      borderRadius: BorderRadius.circular(Rayon.carte),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Espace.xs),
+        child: contenu,
+      ),
     );
   }
 

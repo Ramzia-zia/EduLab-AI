@@ -33,6 +33,53 @@ abstract class DepotDonnees {
   Future<List<StatEtablissement>> rapportsMinistere();
   Future<Map<String, dynamic>> rapportsEtablissement();
   Future<List<SimulationPopulaire>> simulationsMinistere();
+  Future<Map<String, dynamic>> ficheEtablissement(String id);
+  Future<Map<String, dynamic>> elevesEtablissement(
+    String id, {
+    String recherche = '',
+    String? classeId,
+    String tri = 'nom',
+    int page = 1,
+    int taille = 50,
+  });
+  Future<Map<String, dynamic>> enseignantsEtablissement(
+    String id, {
+    String recherche = '',
+    int page = 1,
+    int taille = 50,
+  });
+  Future<Map<String, dynamic>> usageEtablissement(
+    String id, {
+    String granularity = 'jour',
+    int jours = 30,
+  });
+  Future<Map<String, dynamic>> ficheMonEtablissement();
+  Future<Map<String, dynamic>> elevesMonEtablissement({
+    String recherche = '',
+    String? classeId,
+    String tri = 'nom',
+    int page = 1,
+    int taille = 50,
+  });
+  Future<Map<String, dynamic>> enseignantsMonEtablissement({
+    String recherche = '',
+    int page = 1,
+    int taille = 50,
+  });
+  Future<Map<String, dynamic>> usageMonEtablissement({
+    String granularity = 'jour',
+    int jours = 30,
+  });
+  Future<void> modifierEtablissement(String id, Map<String, dynamic> champs);
+  Future<void> modifierMonEtablissement(Map<String, dynamic> champs);
+  Future<Map<String, dynamic>> reinitialiserEtablissement(String id);
+  Future<Map<String, dynamic>> resultatsEleveEtablissement(String id);
+  Future<Map<String, dynamic>> creerClasse({
+    required String nom,
+    required String niveau,
+    required String enseignantId,
+  });
+  Future<void> affecterElevesClasse(String classeId, List<String> eleveIds);
 }
 
 class DepotDemo implements DepotDonnees {
@@ -242,6 +289,114 @@ class DepotDemo implements DepotDonnees {
   @override
   Future<List<SimulationPopulaire>> simulationsMinistere() =>
       Future.error(StateError('Connecte-toi pour consulter les simulations.'));
+  @override
+  Future<Map<String, dynamic>> ficheEtablissement(String id) => Future.error(
+      StateError('Connecte-toi pour consulter cet établissement.'));
+  @override
+  Future<Map<String, dynamic>> elevesEtablissement(
+    String id, {
+    String recherche = '',
+    String? classeId,
+    String tri = 'nom',
+    int page = 1,
+    int taille = 50,
+  }) =>
+      Future.error(StateError('Connecte-toi pour consulter les élèves.'));
+  @override
+  Future<Map<String, dynamic>> enseignantsEtablissement(
+    String id, {
+    String recherche = '',
+    int page = 1,
+    int taille = 50,
+  }) =>
+      Future.error(StateError('Connecte-toi pour consulter les enseignants.'));
+  @override
+  Future<Map<String, dynamic>> usageEtablissement(
+    String id, {
+    String granularity = 'jour',
+    int jours = 30,
+  }) =>
+      Future.error(StateError('Connecte-toi pour consulter les statistiques.'));
+  @override
+  Future<Map<String, dynamic>> ficheMonEtablissement() => _attendre({
+        'id': 'demo',
+        'nom': 'Lycée Moderne de Lomé',
+        'commune': 'Lomé',
+        'region': 'Maritime',
+        'actif': true,
+        'statistiques': const {
+          'nombre_eleves': null,
+          'nombre_enseignants': null,
+          'nombre_classes': null,
+          'simulations_realisees': null,
+          'score_moyen': null,
+          'derniere_activite': null,
+        },
+        'responsable': const <String, dynamic>{},
+        'enseignants': const <Map<String, dynamic>>[],
+        'classes': const <Map<String, dynamic>>[],
+      });
+  @override
+  Future<Map<String, dynamic>> elevesMonEtablissement({
+    String recherche = '',
+    String? classeId,
+    String tri = 'nom',
+    int page = 1,
+    int taille = 50,
+  }) =>
+      _attendre({
+        'elements': const <Map<String, dynamic>>[],
+        'page': page,
+        'taille': taille,
+        'total': 0,
+      });
+  @override
+  Future<Map<String, dynamic>> enseignantsMonEtablissement({
+    String recherche = '',
+    int page = 1,
+    int taille = 50,
+  }) =>
+      _attendre({
+        'elements': const <Map<String, dynamic>>[],
+        'page': page,
+        'taille': taille,
+        'total': 0,
+      });
+  @override
+  Future<Map<String, dynamic>> usageMonEtablissement({
+    String granularity = 'jour',
+    int jours = 30,
+  }) =>
+      _attendre(const {
+        'par_jour_semaine': <Map<String, dynamic>>[],
+        'dans_temps': <Map<String, dynamic>>[],
+        'par_matiere': <Map<String, dynamic>>[],
+        'par_classe': <Map<String, dynamic>>[],
+        'simulations_plus_utilisees': <Map<String, dynamic>>[],
+      });
+  @override
+  Future<void> modifierEtablissement(String id, Map<String, dynamic> champs) =>
+      Future.error(StateError('Connecte-toi pour modifier cet établissement.'));
+  @override
+  Future<void> modifierMonEtablissement(Map<String, dynamic> champs) =>
+      Future.error(StateError('Connecte-toi pour modifier cet établissement.'));
+  @override
+  Future<Map<String, dynamic>> reinitialiserEtablissement(String id) =>
+      Future.error(
+          StateError('Connecte-toi pour réinitialiser le mot de passe.'));
+  @override
+  Future<Map<String, dynamic>> resultatsEleveEtablissement(String id) =>
+      Future.error(StateError('Connecte-toi pour consulter cet élève.'));
+  @override
+  Future<Map<String, dynamic>> creerClasse({
+    required String nom,
+    required String niveau,
+    required String enseignantId,
+  }) =>
+      Future.error(StateError('Connecte-toi pour créer une classe.'));
+  @override
+  Future<void> affecterElevesClasse(String classeId, List<String> eleveIds) =>
+      Future.error(StateError('Connecte-toi pour affecter les élèves.'));
 }
 
 final depotProvider = Provider<DepotDonnees>((ref) {
@@ -793,6 +948,194 @@ class DepotConnecte extends DepotDemo {
   }
 
   @override
+  Future<Map<String, dynamic>> ficheEtablissement(String id) async {
+    if (_session.role != Role.ministere) {
+      throw StateError('Cette route est réservée au ministère.');
+    }
+    return _objet(await _get('/etablissements/$id/fiche'));
+  }
+
+  @override
+  Future<Map<String, dynamic>> elevesEtablissement(
+    String id, {
+    String recherche = '',
+    String? classeId,
+    String tri = 'nom',
+    int page = 1,
+    int taille = 50,
+  }) async {
+    if (_session.role != Role.ministere) {
+      throw StateError('Cette route est réservée au ministère.');
+    }
+    final params = <String>[
+      'page=$page',
+      'taille=$taille',
+      'tri=$tri',
+      'recherche=${Uri.encodeQueryComponent(recherche)}',
+      if (classeId != null) 'classe_id=$classeId',
+    ];
+    return _objet(await _get(
+      '/etablissements/$id/eleves?${params.join('&')}',
+    ));
+  }
+
+  @override
+  Future<Map<String, dynamic>> enseignantsEtablissement(
+    String id, {
+    String recherche = '',
+    int page = 1,
+    int taille = 50,
+  }) async {
+    if (_session.role != Role.ministere) {
+      throw StateError('Cette route est réservée au ministère.');
+    }
+    return _objet(await _get(
+      '/etablissements/$id/enseignants'
+      '?recherche=${Uri.encodeQueryComponent(recherche)}'
+      '&page=$page&taille=$taille',
+    ));
+  }
+
+  @override
+  Future<Map<String, dynamic>> usageEtablissement(
+    String id, {
+    String granularity = 'jour',
+    int jours = 30,
+  }) async {
+    if (_session.role != Role.ministere) {
+      throw StateError('Cette route est réservée au ministère.');
+    }
+    return _objet(await _get(
+      '/etablissements/$id/usage'
+      '?granularity=$granularity&jours=$jours',
+    ));
+  }
+
+  @override
+  Future<Map<String, dynamic>> ficheMonEtablissement() async {
+    if (_session.role != Role.etablissement) {
+      throw StateError('Cette route est réservée à un établissement.');
+    }
+    return _objet(await _get('/mon-etablissement'));
+  }
+
+  @override
+  Future<Map<String, dynamic>> elevesMonEtablissement({
+    String recherche = '',
+    String? classeId,
+    String tri = 'nom',
+    int page = 1,
+    int taille = 50,
+  }) async {
+    if (_session.role != Role.etablissement) {
+      throw StateError('Cette route est réservée à un établissement.');
+    }
+    final params = <String>[
+      'page=$page',
+      'taille=$taille',
+      'tri=$tri',
+      'recherche=${Uri.encodeQueryComponent(recherche)}',
+      if (classeId != null) 'classe_id=$classeId',
+    ];
+    return _objet(await _get(
+      '/mon-etablissement/eleves?${params.join('&')}',
+    ));
+  }
+
+  @override
+  Future<Map<String, dynamic>> enseignantsMonEtablissement({
+    String recherche = '',
+    int page = 1,
+    int taille = 50,
+  }) async {
+    if (_session.role != Role.etablissement) {
+      throw StateError('Cette route est réservée à un établissement.');
+    }
+    return _objet(await _get(
+      '/mon-etablissement/enseignants'
+      '?recherche=${Uri.encodeQueryComponent(recherche)}'
+      '&page=$page&taille=$taille',
+    ));
+  }
+
+  @override
+  Future<Map<String, dynamic>> usageMonEtablissement({
+    String granularity = 'jour',
+    int jours = 30,
+  }) async {
+    if (_session.role != Role.etablissement) {
+      throw StateError('Cette route est réservée à un établissement.');
+    }
+    return _objet(await _get(
+      '/mon-etablissement/usage'
+      '?granularity=$granularity&jours=$jours',
+    ));
+  }
+
+  @override
+  Future<void> modifierEtablissement(
+      String id, Map<String, dynamic> champs) async {
+    await _patch('/etablissements/$id', champs);
+  }
+
+  @override
+  Future<void> modifierMonEtablissement(Map<String, dynamic> champs) async {
+    if (_session.role != Role.etablissement) {
+      throw StateError('Cette route est réservée à un établissement.');
+    }
+    await _patch('/mon-etablissement', champs);
+  }
+
+  @override
+  Future<Map<String, dynamic>> resultatsEleveEtablissement(String id) async {
+    if (_session.role != Role.etablissement) {
+      throw StateError('Cette route est réservée à un établissement.');
+    }
+    return _objet(await _get(
+      '/etablissement/eleves/$id/resultats?page=1&taille=100',
+    ));
+  }
+
+  @override
+  Future<Map<String, dynamic>> creerClasse({
+    required String nom,
+    required String niveau,
+    required String enseignantId,
+  }) async {
+    if (_session.role != Role.etablissement) {
+      throw StateError('Cette route est réservée à un établissement.');
+    }
+    return _objet(await _post('/classes', {
+      'nom': nom,
+      'niveau': niveau,
+      'enseignant_id': enseignantId,
+    }));
+  }
+
+  @override
+  Future<void> affecterElevesClasse(
+    String classeId,
+    List<String> eleveIds,
+  ) async {
+    if (_session.role != Role.etablissement) {
+      throw StateError('Cette route est réservée à un établissement.');
+    }
+    await _requete('PUT', '/classes/$classeId/eleves', corps: {
+      'eleve_ids': eleveIds,
+    });
+  }
+
+  @override
+  Future<Map<String, dynamic>> reinitialiserEtablissement(
+    String id,
+  ) async {
+    return _objet(await _post(
+      '/etablissements/$id/reinitialiser-mot-de-passe',
+      {},
+    ));
+  }
+
+  @override
   Future<void> changerEtatEtablissement(
     String id,
     bool actif, {
@@ -845,6 +1188,14 @@ final rechercheElevesMinistereProvider =
 );
 final journalAccesMinistereProvider =
     FutureProvider((ref) => ref.watch(depotProvider).journalAcces());
+
+final ficheEtablissementProvider =
+    FutureProvider.family<Map<String, dynamic>, String>(
+  (ref, id) => ref.watch(depotProvider).ficheEtablissement(id),
+);
+final ficheMonEtablissementProvider = FutureProvider<Map<String, dynamic>>(
+  (ref) => ref.watch(depotProvider).ficheMonEtablissement(),
+);
 
 /// Liste des comptes de l'etablissement, avec creation, modification et suppression.
 class ComptesNotifier extends AsyncNotifier<List<Compte>> {

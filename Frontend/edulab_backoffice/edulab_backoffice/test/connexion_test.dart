@@ -34,7 +34,37 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
     expect(find.text('Mon établissement'), findsWidgets);
-    expect(find.text('Gestion des comptes'), findsOneWidget);
+    expect(find.text('Lycée Moderne de Lomé'), findsOneWidget);
+    expect(find.text('Simulations réalisées'), findsOneWidget);
+    expect(find.text('Désactiver'), findsNothing);
+    expect(find.text('Réinitialiser le mot de passe'), findsNothing);
+  });
+
+  testWidgets('premiere connexion ne boucle pas sur le mot de passe',
+      (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authentificationProvider.overrideWithValue(
+            _FausseAuthentification(Role.etablissement, true),
+          ),
+          depotProvider.overrideWithValue(DepotDemo()),
+        ],
+        child: const EduLabApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'lycee.01');
+    await tester.enterText(find.byType(TextFormField).at(1), 'secret');
+    await tester.tap(find.text('Se connecter'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    expect(find.text('Changez votre mot de passe'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('les pages ministère rapports et paramètres sont raccordées',
@@ -76,9 +106,13 @@ void main() {
 }
 
 class _FausseAuthentification extends AuthentificationEdulab {
-  _FausseAuthentification([this.role = Role.etablissement]);
+  _FausseAuthentification([
+    this.role = Role.etablissement,
+    this.doitChangerMotDePasse = false,
+  ]);
 
   final Role role;
+  final bool doitChangerMotDePasse;
 
   @override
   Future<Session> connecter(
@@ -90,5 +124,6 @@ class _FausseAuthentification extends AuthentificationEdulab {
         email: identifiant,
         role: role,
         jeton: 'test',
+        doitChangerMotDePasse: doitChangerMotDePasse,
       );
 }

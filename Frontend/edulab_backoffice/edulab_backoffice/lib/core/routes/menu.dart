@@ -32,14 +32,10 @@ List<ItemMenu> menuPour(Role role) {
             '/ministere/tableau_de_bord'),
         ItemMenu('Établissements', Icons.add_business_outlined,
             '/ministere/etablissements'),
-        ItemMenu('Suivi des établissements', Icons.apartment_outlined,
-            '/ministere/suivi-etablissements'),
-        ItemMenu('Recherche d’élèves', Icons.person_search_outlined,
-            '/ministere/eleves'),
-        ItemMenu('Rapports & Analyses', Icons.bar_chart_outlined,
-            '/ministere/rapports'),
         ItemMenu(
             'Simulations', Icons.science_outlined, '/ministere/simulations'),
+        ItemMenu('Rapports & Analyses', Icons.bar_chart_outlined,
+            '/ministere/rapports'),
         ItemMenu('Journal d’accès', Icons.history, '/ministere/journal-acces'),
         ItemMenu(
             'Paramètres', Icons.settings_outlined, '/ministere/parametres'),

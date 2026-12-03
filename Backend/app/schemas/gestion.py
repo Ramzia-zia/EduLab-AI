@@ -41,6 +41,64 @@ class EtatUtilisateur(BaseModel):
     actif: bool
 
 
+class EleveEtablissement(BaseModel):
+    id: UUID
+    nom_complet: str
+    identifiant: str
+    actif: bool
+    classes: list[str]
+    classe_ids: list[UUID] = []
+    simulations_realisees: int
+    jours_activite: int
+    derniere_activite: datetime | None = None
+
+
+class PageElevesEtablissement(BaseModel):
+    elements: list[EleveEtablissement]
+    page: int
+    taille: int
+    total: int
+
+
+class EnseignantEtablissement(BaseModel):
+    id: UUID
+    nom_complet: str
+    identifiant: str
+    actif: bool
+    classes: list[str]
+    activite: str | None = None
+
+
+class PageEnseignantsEtablissement(BaseModel):
+    elements: list[EnseignantEtablissement]
+    page: int
+    taille: int
+    total: int
+
+
+class ActiviteJourSemaine(BaseModel):
+    jour: Literal["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+    nombre_tentatives: int
+
+
+class ActiviteDansTemps(BaseModel):
+    periode: str
+    nombre_tentatives: int
+
+
+class ActiviteMatiere(BaseModel):
+    matiere: str
+    nombre_tentatives: int
+    simulations_realisees: int
+
+
+class ActiviteClasseUsage(BaseModel):
+    classe_id: UUID
+    nom: str
+    nombre_tentatives: int
+    simulations_realisees: int
+
+
 class ClasseCreation(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -147,6 +205,16 @@ class SimulationPopulaire(BaseModel):
     score_moyen: float | None = None
 
 
+class UsageEtablissement(BaseModel):
+    simulations_realisees: int
+    derniere_activite: datetime | None = None
+    par_jour_semaine: list[ActiviteJourSemaine]
+    dans_temps: list[ActiviteDansTemps]
+    par_matiere: list[ActiviteMatiere]
+    simulations_plus_utilisees: list[SimulationPopulaire]
+    par_classe: list[ActiviteClasseUsage]
+
+
 class TableauMinistereComplet(BaseModel):
     etablissements_actifs: int
     etablissements_desactives: int
@@ -168,6 +236,7 @@ class StatistiquesEtablissement(BaseModel):
     nombre_classes: int
     simulations_realisees: int
     score_moyen: float | None = None
+    derniere_activite: datetime | None = None
     par_matiere: list[StatMatiere]
 
 
