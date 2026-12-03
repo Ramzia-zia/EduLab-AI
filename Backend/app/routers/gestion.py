@@ -267,6 +267,7 @@ async def _donnees_etablissement(
         if classes
         else {"classe_id": "eq.00000000-0000-4000-8000-000000000000"},
         colonnes="classe_id,eleve_id",
+        ordre="classe_id.asc,eleve_id.asc",
     )
     eleve_ids = [
         str(profil["id"]) for profil in profils if profil["role"] == "eleve"
@@ -1224,6 +1225,7 @@ async def affecter_eleves_classe(
         "inscription",
         {"classe_id": f"eq.{classe_id}"},
         colonnes="eleve_id",
+        ordre="classe_id.asc,eleve_id.asc",
     )
     ids_voulus = {str(item) for item in corps.eleve_ids}
     for ancienne in anciennes:
@@ -1366,6 +1368,7 @@ async def rechercher_eleves_ministere(
         if classe_ids
         else {"eleve_id": "eq.00000000-0000-4000-8000-000000000000"},
         colonnes="eleve_id,classe_id",
+        ordre="classe_id.asc,eleve_id.asc",
     )
     classe_ids = sorted({str(item["classe_id"]) for item in inscriptions})
     classes = await _lire_lignes(

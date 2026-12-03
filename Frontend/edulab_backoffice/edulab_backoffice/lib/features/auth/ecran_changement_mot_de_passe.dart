@@ -36,12 +36,10 @@ class _EtatChangementMotDePasse
       _erreur = null;
     });
     try {
-      await ref
-          .read(authentificationProvider)
-          .changerMotDePasseInitial(_motDePasse.text);
-      if (mounted) {
-        ref.read(sessionProvider.notifier).terminerChangementMotDePasse();
-      }
+      await ref.read(sessionProvider.notifier).changerMotDePasseInitial(
+            _motDePasse.text,
+            ref.read(authentificationProvider),
+          );
     } on AuthentificationException catch (erreur) {
       if (mounted) {
         setState(() {

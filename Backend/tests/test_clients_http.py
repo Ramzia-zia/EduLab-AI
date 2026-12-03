@@ -132,6 +132,81 @@ async def test_erreurs_de_la_base_traduites(reponse, statut, code):
 
 
 @pytest.mark.anyio
+async def test_changement_de_mot_de_passe_utilise_la_session_courante():
+    vu = {}
+
+    def gestionnaire(requete: httpx.Request) -> httpx.Response:
+        vu["url"] = str(requete.url)
+        vu["authorization"] = requete.headers["authorization"]
+        vu["corps"] = json.loads(requete.read())
+        return httpx.Response(200, json={"id": "utilisateur"})
+
+    await client_supabase(gestionnaire).changer_mot_de_passe(
+        "jeton-courant", "nouveau-mot-de-passe-123"
+    )
+    assert vu["url"] == f"{URL}/auth/v1/user"
+    assert vu["authorization"] == "Bearer jeton-courant"
+    assert vu["corps"] == {"password": "nouveau-mot-de-passe-123"}
+    assert "/admin/" not in vu["url"]
+
+
+@pytest.mark.anyio
+async def test_lever_obligation_ne_change_pas_le_mot_de_passe():
+    vu = {}
+
+    def gestionnaire(requete: httpx.Request) -> httpx.Response:
+        vu["url"] = str(requete.url)
+        vu["corps"] = json.loads(requete.read())
+        return httpx.Response(200, json={"id": "utilisateur"})
+
+    http = httpx.AsyncClient(transport=httpx.MockTransport(gestionnaire))
+    client = SupabaseServiceClient(http, URL, "cle_service_secrete")
+    await client.lever_obligation_mot_de_passe("utilisateur-1")
+    assert vu["url"] == f"{URL}/auth/v1/admin/users/utilisateur-1"
+    assert vu["corps"] == {"app_metadata": {"doit_changer_mot_de_passe": False}}
+    assert "password" not in vu["corps"]
+
+
+@pytest.mark.anyio
+async def test_erreur_502_expose_le_code_postgres_sans_secret(caplog):
+    import logging
+
+    caplog.set_level(logging.WARNING)
+    reponse = httpx.Response(
+        400,
+        json={
+            "code": "42703",
+            "message": "column inscription.id does not exist",
+            "details": "Bearer jeton-secret password=chasse",
+        },
+    )
+    with pytest.raises(ErreurApi) as erreur:
+        await client_supabase(lambda r: reponse).select("j", "inscription", {})
+    assert erreur.value.details["code_base"] == "42703"
+    assert erreur.value.details["message_base"] == "column inscription.id does not exist"
+    assert erreur.value.details["statut_base"] == 400
+    assert "jeton-secret" not in str(erreur.value.details)
+    assert "chasse" not in str(erreur.value.details)
+    assert "42703" in caplog.text
+    assert "jeton-secret" not in caplog.text
+    assert "chasse" not in caplog.text
+
+
+@pytest.mark.anyio
+async def test_erreur_502_masque_un_message_qui_contient_un_secret():
+    reponse = httpx.Response(
+        500,
+        json={"code": "PGRST000", "message": "password=chasse Bearer jeton-secret"},
+    )
+    with pytest.raises(ErreurApi) as erreur:
+        await client_supabase(lambda r: reponse).select("j", "profil", {})
+    assert erreur.value.details["code_base"] == "PGRST000"
+    assert erreur.value.details["message_base"] == "message masqué"
+    assert "chasse" not in str(erreur.value.details)
+    assert "jeton-secret" not in str(erreur.value.details)
+
+
+@pytest.mark.anyio
 async def test_base_injoignable_503():
     def gestionnaire(requete):
         raise httpx.ConnectError("coupé")

@@ -39,11 +39,11 @@ journal = logging.getLogger("edulab.comptes")
 async def changer_mot_de_passe_initial(
     corps: ChangementMotDePasse,
     utilisateur: Utilisateur = Depends(exige("ministere", "etablissement", "enseignant", "eleve")),
+    db: BaseDeDonnees = Depends(get_db),
     service_db: SupabaseServiceClient = Depends(get_service_db),
 ):
-    await service_db.changer_mot_de_passe_initial(
-        utilisateur.id, corps.nouveau_mot_de_passe
-    )
+    await db.changer_mot_de_passe(utilisateur.jeton, corps.nouveau_mot_de_passe)
+    await service_db.lever_obligation_mot_de_passe(utilisateur.id)
     await service_db.mettre_a_jour_profil(
         utilisateur.id, {"doit_changer_mot_de_passe": False}
     )

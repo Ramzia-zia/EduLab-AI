@@ -33,10 +33,10 @@ class _EtatEcranParametresEtablissement
     if (!(_form.currentState?.validate() ?? false)) return;
     setState(() => _enCours = true);
     try {
-      await ref
-          .read(authentificationProvider)
-          .changerMotDePasseInitial(_motDePasse.text);
-      ref.read(sessionProvider.notifier).terminerChangementMotDePasse();
+      await ref.read(sessionProvider.notifier).changerMotDePasseInitial(
+            _motDePasse.text,
+            ref.read(authentificationProvider),
+          );
       _motDePasse.clear();
       _confirmation.clear();
       if (mounted) {

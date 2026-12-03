@@ -62,6 +62,11 @@ class FausseBase:
         self.authentifications.append((email, mot_de_passe))
         return self.sessions_auth.get((email, mot_de_passe))
 
+    async def changer_mot_de_passe(self, jeton: str, mot_de_passe: str) -> None:
+        self.appels.append(("changer_mot_de_passe", jeton, mot_de_passe))
+        if jeton not in self.jetons:
+            raise ErreurApi(401, "non_authentifie", "Jeton invalide ou expiré.")
+
     @staticmethod
     def _correspond(ligne: dict[str, Any], params: dict[str, str]) -> bool:
         for champ, filtre in params.items():
@@ -165,11 +170,11 @@ class FausseSupabaseService:
             "doit_changer_mot_de_passe"
         ] = True
 
-    async def changer_mot_de_passe_initial(self, utilisateur_id: str, mot_de_passe: str):
-        self.utilisateurs[utilisateur_id]["mot_de_passe"] = mot_de_passe
-        self.utilisateurs[utilisateur_id]["app_metadata"][
-            "doit_changer_mot_de_passe"
-        ] = False
+    async def lever_obligation_mot_de_passe(self, utilisateur_id: str):
+        self.appels.append(("lever_obligation_mot_de_passe", utilisateur_id, None))
+        self.utilisateurs.setdefault(utilisateur_id, {}).setdefault(
+            "app_metadata", {}
+        )["doit_changer_mot_de_passe"] = False
 
     async def supprimer_utilisateur_auth(self, utilisateur_id: str):
         self.utilisateurs.pop(utilisateur_id, None)

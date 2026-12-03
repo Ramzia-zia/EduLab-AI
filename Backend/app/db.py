@@ -2,11 +2,19 @@
 
 Aucune clé service_role ici. La clé « anon » est la clé publique du projet.
 """
+import logging
+import re
 from typing import Any, Protocol
 
 import httpx
 
 from app.erreurs import ErreurApi
+
+journal = logging.getLogger("edulab.db")
+_SECRET = re.compile(
+    r"(bearer\s+\S+|apikey|service_role|password|mot_de_passe|eyJ[A-Za-z0-9_\-]{10,})",
+    re.IGNORECASE,
+)
 
 TAILLE_PAGE = 1000  # limite par défaut de PostgREST (Supabase)
 
@@ -15,6 +23,8 @@ class BaseDeDonnees(Protocol):
     async def utilisateur(self, jeton: str) -> dict[str, Any] | None: ...
 
     async def select(self, jeton: str, table: str, params: dict[str, str]) -> list[dict[str, Any]]: ...
+
+    async def changer_mot_de_passe(self, jeton: str, mot_de_passe: str) -> None: ...
 
     async def insert(
         self,
@@ -27,6 +37,21 @@ class BaseDeDonnees(Protocol):
     ) -> list[dict[str, Any]]: ...
 
 
+def _corps_json(reponse: httpx.Response) -> dict[str, Any]:
+    try:
+        corps = reponse.json()
+    except ValueError:
+        return {}
+    return corps if isinstance(corps, dict) else {}
+
+
+def _assainir(texte: str) -> str:
+    texte = " ".join(texte.split())
+    if _SECRET.search(texte):
+        return "message masqué"
+    return texte[:180]
+
+
 def _verifier(reponse: httpx.Response) -> None:
     if reponse.is_success:
         return
@@ -34,13 +59,11 @@ def _verifier(reponse: httpx.Response) -> None:
         raise ErreurApi(401, "non_authentifie", "Jeton invalide ou expiré.")
     if reponse.status_code == 403:
         raise ErreurApi(403, "acces_refuse", "Accès refusé par les règles de sécurité.")
-    code_pg = None
-    try:
-        corps = reponse.json()
-        if isinstance(corps, dict):
-            code_pg = corps.get("code")
-    except ValueError:
-        pass
+    corps = _corps_json(reponse)
+    code_pg = corps.get("error_code") or corps.get("code")
+    code_pg = str(code_pg).strip() if code_pg is not None else None
+    if code_pg == "":
+        code_pg = None
     if code_pg == "42501":
         raise ErreurApi(403, "acces_refuse", "Accès refusé par les règles de sécurité.")
     if code_pg == "23503":
@@ -55,8 +78,27 @@ def _verifier(reponse: httpx.Response) -> None:
             "donnees_invalides",
             "Le numéro doit être au format +228 suivi de 8 chiffres et ne peut pas être associé à un élève.",
         )
+    message = next(
+        (
+            str(corps[cle]).strip()
+            for cle in ("message", "msg", "error_description", "error")
+            if isinstance(corps.get(cle), str) and str(corps[cle]).strip()
+        ),
+        None,
+    )
+    details: dict[str, Any] = {"statut_base": reponse.status_code}
+    if code_pg and len(code_pg) <= 40 and not _SECRET.search(code_pg):
+        details["code_base"] = code_pg
+    if message:
+        details["message_base"] = _assainir(message)
+    journal.warning(
+        "Réponse base refusée statut=%s code=%s message=%s",
+        reponse.status_code,
+        details.get("code_base"),
+        details.get("message_base"),
+    )
     raise ErreurApi(
-        502, "base_indisponible", "La base de données a répondu avec une erreur.", {"statut_base": reponse.status_code}
+        502, "base_indisponible", "La base de données a répondu avec une erreur.", details
     )
 
 
@@ -101,6 +143,20 @@ class SupabaseClient:
         if not isinstance(jeton, str) or not jeton:
             raise ErreurApi(502, "base_indisponible", "Réponse de connexion invalide.")
         return jeton
+
+    async def changer_mot_de_passe(self, jeton: str, mot_de_passe: str) -> None:
+        """Change le mot de passe avec le jeton de la session courante.
+
+        L'API admin révoque toutes les sessions. L'API utilisateur conserve
+        celle qui présente ce jeton.
+        """
+        reponse = await self._envoyer(
+            "PUT",
+            "/auth/v1/user",
+            jeton,
+            json={"password": mot_de_passe},
+        )
+        _verifier(reponse)
 
     async def select(self, jeton: str, table: str, params: dict[str, str]) -> list[dict[str, Any]]:
         reponse = await self._envoyer("GET", f"/rest/v1/{table}", jeton, params=params)
@@ -230,16 +286,15 @@ class SupabaseServiceClient:
         )
         _verifier(reponse)
 
-    async def changer_mot_de_passe_initial(
-        self, utilisateur_id: str, mot_de_passe: str
-    ) -> None:
+    async def lever_obligation_mot_de_passe(self, utilisateur_id: str) -> None:
+        """Lève le drapeau provisoire sans toucher au mot de passe.
+
+        Un mot de passe envoyé à l'API admin révoque toutes les sessions.
+        """
         reponse = await self._envoyer(
             "PUT",
             f"/auth/v1/admin/users/{utilisateur_id}",
-            json={
-                "password": mot_de_passe,
-                "app_metadata": {"doit_changer_mot_de_passe": False},
-            },
+            json={"app_metadata": {"doit_changer_mot_de_passe": False}},
         )
         _verifier(reponse)
 

@@ -32,11 +32,11 @@ class _EcranParametresMinistereState
     if (!(_form.currentState?.validate() ?? false)) return;
     setState(() => _enCours = true);
     try {
-      await ref
-          .read(authentificationProvider)
-          .changerMotDePasseInitial(_motDePasse.text);
+      await ref.read(sessionProvider.notifier).changerMotDePasseInitial(
+            _motDePasse.text,
+            ref.read(authentificationProvider),
+          );
       if (!mounted) return;
-      ref.read(sessionProvider.notifier).terminerChangementMotDePasse();
       _motDePasse.clear();
       _confirmation.clear();
       ScaffoldMessenger.of(context).showSnackBar(

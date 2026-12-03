@@ -34,6 +34,7 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
     expect(find.text('Mon établissement'), findsWidgets);
+    expect(find.text('Contenus pédagogiques'), findsNothing);
     expect(find.text('Lycée Moderne de Lomé'), findsOneWidget);
     expect(find.text('Simulations réalisées'), findsOneWidget);
     expect(find.text('Désactiver'), findsNothing);
@@ -103,6 +104,72 @@ void main() {
     expect(find.textContaining('Aucune route de paramètres'), findsNothing);
     expect(find.byTooltip('Notifications'), findsNothing);
   });
+
+  testWidgets('le changement obligatoire remplace le jeton avant l accueil',
+      (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final authentification = _AuthQuiRenouvelle();
+    final container = ProviderContainer(
+      overrides: [
+        authentificationProvider.overrideWithValue(authentification),
+        depotProvider.overrideWithValue(DepotDemo()),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const EduLabApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'lycee.01');
+    await tester.enterText(find.byType(TextFormField).at(1), 'secret');
+    await tester.tap(find.text('Se connecter'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    expect(find.text('Changez votre mot de passe'), findsOneWidget);
+    await tester.enterText(
+        find.byType(TextFormField).first, 'mot-de-passe-solide');
+    await tester.enterText(
+        find.byType(TextFormField).at(1), 'mot-de-passe-solide');
+    await tester.tap(find.text('Enregistrer le nouveau mot de passe'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    expect(find.text('Changez votre mot de passe'), findsNothing);
+    expect(find.text('Mon établissement'), findsWidgets);
+    expect(authentification.identifiantRecu, 'lycee.01');
+    expect(authentification.motDePasseRecu, 'mot-de-passe-solide');
+    expect(container.read(sessionProvider)?.jeton, 'jeton-neuf');
+    expect(container.read(sessionProvider)?.doitChangerMotDePasse, isFalse);
+  });
+}
+
+class _AuthQuiRenouvelle extends _FausseAuthentification {
+  _AuthQuiRenouvelle() : super(Role.etablissement, true);
+
+  String? identifiantRecu;
+  String? motDePasseRecu;
+
+  @override
+  Future<Session> changerMotDePasseInitial(
+    String identifiant,
+    String nouveauMotDePasse,
+  ) async {
+    identifiantRecu = identifiant;
+    motDePasseRecu = nouveauMotDePasse;
+    return Session(
+      nom: 'Lycée Moderne',
+      email: identifiant,
+      role: role,
+      jeton: 'jeton-neuf',
+      identifiantSaisi: identifiant,
+    );
+  }
 }
 
 class _FausseAuthentification extends AuthentificationEdulab {
@@ -124,6 +191,7 @@ class _FausseAuthentification extends AuthentificationEdulab {
         email: identifiant,
         role: role,
         jeton: 'test',
+        identifiantSaisi: identifiant,
         doitChangerMotDePasse: doitChangerMotDePasse,
       );
 }

@@ -46,7 +46,14 @@ async def bilan_classe(
     if not classes:
         raise ErreurApi(404, "introuvable", "Classe introuvable.")
     inscriptions = await select_tout(
-        db, utilisateur.jeton, "inscription", {"classe_id": f"eq.{classe_id}", "select": "eleve_id", "order": "eleve_id.asc"}
+        db,
+        utilisateur.jeton,
+        "inscription",
+        {
+            "classe_id": f"eq.{classe_id}",
+            "select": "eleve_id",
+            "order": "classe_id.asc,eleve_id.asc",
+        },
     )
     tentatives = await select_tout(
         db,

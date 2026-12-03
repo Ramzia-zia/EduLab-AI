@@ -38,6 +38,7 @@ class Session {
     required this.email,
     required this.role,
     required this.jeton,
+    required this.identifiantSaisi,
     this.etablissementNom,
     this.etablissementActif,
     this.doitChangerMotDePasse = false,
@@ -46,19 +47,10 @@ class Session {
   final String email;
   final Role role;
   final String jeton;
+  final String identifiantSaisi;
   final String? etablissementNom;
   final bool? etablissementActif;
   final bool doitChangerMotDePasse;
-
-  Session apresChangementMotDePasse() => Session(
-        nom: nom,
-        email: email,
-        role: role,
-        jeton: jeton,
-        etablissementNom: etablissementNom,
-        etablissementActif: etablissementActif,
-        doitChangerMotDePasse: false,
-      );
 
   String get initiales {
     final mots = nom.split(' ').where((m) => m.isNotEmpty).toList();
@@ -77,9 +69,25 @@ class SessionNotifier extends Notifier<Session?> {
   Session? build() => null;
 
   void connecter(Session session) => state = session;
-  void terminerChangementMotDePasse() {
+
+  /// Remplace le jeton courant après un mot de passe accepté.
+  ///
+  /// Le nouveau mot de passe peut invalider l'ancien jeton : on ouvre donc
+  /// une session neuve avant de quitter l'écran.
+  Future<void> changerMotDePasseInitial(
+    String nouveauMotDePasse,
+    AuthentificationEdulab authentification,
+  ) async {
     final session = state;
-    if (session != null) state = session.apresChangementMotDePasse();
+    if (session == null || session.identifiantSaisi.isEmpty) {
+      throw const AuthentificationException(
+        'La session a expiré. Reconnectez-vous.',
+      );
+    }
+    state = await authentification.changerMotDePasseInitial(
+      session.identifiantSaisi,
+      nouveauMotDePasse,
+    );
   }
 
   Future<void> deconnecter() async {
@@ -99,14 +107,20 @@ class AuthentificationEdulab {
     http.Client? client,
     ConnexionSupabase? connexion,
     ConnexionParIdentifiant? connexionParIdentifiant,
+    String? Function()? lireJeton,
+    String? urlApi,
   })  : _client = client ?? http.Client(),
-        _connexion = connexion ?? _connexionReelle {
+        _connexion = connexion ?? _connexionReelle,
+        _lireJeton = lireJeton ?? _jetonSessionCourante,
+        _urlApi = urlApi ?? _urlApiEnvironnement {
     _connexionParIdentifiant =
         connexionParIdentifiant ?? _connexionParIdentifiantReelle;
   }
 
   final http.Client _client;
   final ConnexionSupabase _connexion;
+  final String? Function() _lireJeton;
+  final String _urlApi;
   late final ConnexionParIdentifiant _connexionParIdentifiant;
 
   Future<Session> connecter(String identifiant, String motDePasse) async {
@@ -177,6 +191,7 @@ class AuthentificationEdulab {
         email: reponseConnexion.user?.email ?? saisie,
         role: role.single,
         jeton: jeton,
+        identifiantSaisi: saisie,
         etablissementNom: body['etablissement_nom'] as String?,
         etablissementActif: body['etablissement_actif'] as bool?,
         doitChangerMotDePasse: doitChangerMotDePasse,
@@ -201,13 +216,17 @@ class AuthentificationEdulab {
 
   Future<void> deconnecter() => Supabase.instance.client.auth.signOut();
 
-  Future<void> changerMotDePasseInitial(String nouveauMotDePasse) async {
+  Future<Session> changerMotDePasseInitial(
+    String identifiant,
+    String nouveauMotDePasse,
+  ) async {
     if (_urlApi.trim().isEmpty) {
       throw const AuthentificationException('URL_API n’est pas configurée.');
     }
-    final jeton = Supabase.instance.client.auth.currentSession?.accessToken;
+    final jeton = _lireJeton();
     if (jeton == null) {
-      throw const AuthentificationException('La session a expiré. Reconnectez-vous.');
+      throw const AuthentificationException(
+          'La session a expiré. Reconnectez-vous.');
     }
     try {
       final response = await _client
@@ -242,9 +261,13 @@ class AuthentificationEdulab {
       throw const AuthentificationException(
           'Le serveur EduLab a renvoyé une réponse invalide.');
     }
+    return connecter(identifiant, nouveauMotDePasse);
   }
 
-  static const _urlApi = String.fromEnvironment('URL_API');
+  static const _urlApiEnvironnement = String.fromEnvironment('URL_API');
+
+  static String? _jetonSessionCourante() =>
+      Supabase.instance.client.auth.currentSession?.accessToken;
 
   static final _telephoneE164 = RegExp(r'^\+228[0-9]{8}$');
 

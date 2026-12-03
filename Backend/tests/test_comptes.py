@@ -259,7 +259,7 @@ def test_etablissement_ne_peut_reinitialiser_un_compte_d_un_autre_etablissement(
     assert "mot_de_passe" not in service_db.utilisateurs[profil_id]
 
 
-def test_changement_mot_de_passe_initial(client_comptes, service_db):
+def test_changement_mot_de_passe_initial(client_comptes, base, service_db):
     service_db.utilisateurs[UTILISATEURS["eleve"]] = {
         "id": UTILISATEURS["eleve"],
         "email": "eleve@example.tg",
@@ -272,9 +272,18 @@ def test_changement_mot_de_passe_initial(client_comptes, service_db):
     )
     assert reponse.status_code == 200
     assert reponse.json() == {"etat": "ok"}
+    assert ("changer_mot_de_passe", "jeton_eleve", "mot-de-passe-solide-123") in base.appels
+    assert (
+        "lever_obligation_mot_de_passe",
+        UTILISATEURS["eleve"],
+        None,
+    ) in service_db.appels
+    assert "mot-de-passe-solide-123" not in str(service_db.appels)
     assert service_db.utilisateurs[UTILISATEURS["eleve"]]["app_metadata"][
         "doit_changer_mot_de_passe"
     ] is False
+    moi = client_comptes.get("/moi", headers=entetes("eleve"))
+    assert moi.status_code == 200
     verifier_erreur(
         client_comptes.post(
             "/mot-de-passe/initial",

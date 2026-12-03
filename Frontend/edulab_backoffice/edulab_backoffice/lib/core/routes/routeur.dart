@@ -159,10 +159,6 @@ final routeurProvider = Provider<GoRouter>((ref) {
                   titre: 'Gestion des élèves')),
           _page('/etablissement/rapports',
               (_) => const EcranRapportsEtablissement()),
-          _page(
-              '/etablissement/contenus',
-              (_) => _aVenir('Contenus pédagogiques',
-                  'Aucune route de contenus dans le contrat v0.1.')),
           _page('/etablissement/parametres',
               (_) => const EcranParametresEtablissement()),
         ],

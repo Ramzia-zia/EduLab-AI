@@ -50,8 +50,6 @@ List<ItemMenu> menuPour(Role role) {
             '/etablissement/eleves'),
         ItemMenu(
             'Rapports', Icons.bar_chart_outlined, '/etablissement/rapports'),
-        ItemMenu('Contenus pédagogiques', Icons.fact_check_outlined,
-            '/etablissement/contenus'),
         ItemMenu(
             'Paramètres', Icons.settings_outlined, '/etablissement/parametres'),
       ];

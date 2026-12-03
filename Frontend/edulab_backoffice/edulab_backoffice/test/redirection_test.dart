@@ -7,6 +7,7 @@ Session _session(Role role, {bool changer = false}) => Session(
       email: 'compte@exemple.tg',
       role: role,
       jeton: 'test',
+      identifiantSaisi: 'compte',
       doitChangerMotDePasse: changer,
     );
 
