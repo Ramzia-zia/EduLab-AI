@@ -80,6 +80,101 @@ abstract class DepotDonnees {
     required String enseignantId,
   });
   Future<void> affecterElevesClasse(String classeId, List<String> eleveIds);
+
+  // Profil, eleves, ressources, experiences et messagerie (v0.7)
+  Future<ProfilDetail> profilCourant();
+  Future<List<EleveClasse>> elevesClasse(String classeId);
+  Future<QuotaStockage> quotaStockage();
+  Future<List<DossierPedagogique>> dossiers();
+  Future<DossierPedagogique> creerDossier({
+    required String nom,
+    String? parentId,
+    int ordre = 0,
+  });
+  Future<DossierPedagogique> modifierDossier(
+    String dossierId, {
+    String? nom,
+    String? parentId,
+    bool effacerParent = false,
+  });
+  Future<void> supprimerDossier(String dossierId);
+  Future<PageRessourcesResultat> ressources({
+    String? type,
+    String? dossierId,
+    String? classeId,
+    int page = 1,
+    int taille = 50,
+  });
+  Future<RessourcePedagogique> creerRessource({
+    required String type,
+    required String titre,
+    String? consigne,
+    DateTime? dateLimite,
+    String? dossierId,
+    String? experienceId,
+    required List<String> classeIds,
+  });
+  Future<RessourcePedagogique> modifierRessource(
+    String ressourceId, {
+    String? titre,
+    String? consigne,
+    bool effacerConsigne = false,
+    DateTime? dateLimite,
+    bool effacerDateLimite = false,
+    String? dossierId,
+    bool effacerDossier = false,
+    String? experienceId,
+    bool effacerExperience = false,
+    List<String>? classeIds,
+  });
+  Future<void> supprimerRessource(String ressourceId);
+  Future<FichierRessource> televerserFichier(
+    String ressourceId, {
+    required String nomFichier,
+    required List<int> octets,
+  });
+  Future<UrlSignee> urlSigneeFichier(String fichierId);
+  Future<void> supprimerFichier(String fichierId);
+  Future<List<ExperienceCatalogue>> catalogueExperiences();
+  Future<List<ExperienceOuverte>> experiencesOuvertes({String? classeId});
+  Future<ExperienceOuverte> ouvrirExperience({
+    required String experienceId,
+    required String classeId,
+  });
+  Future<void> fermerExperience({
+    required String classeId,
+    required String experienceId,
+  });
+  Future<int> nonLusMessages();
+  Future<List<Conversation>> conversations({int page = 1, int taille = 50});
+  Future<Conversation> creerConversation({
+    required String destinataireType,
+    String? classeId,
+    String? eleveId,
+    String? titre,
+    String? messageInitial,
+  });
+  Future<FilConversation> lireConversation(
+    String conversationId, {
+    int page = 1,
+    int taille = 50,
+  });
+  Future<MessageItem> envoyerMessage(String conversationId, String contenu);
+  Future<List<Conversation>> conversationsEtablissement({
+    String? enseignantId,
+    String? eleveId,
+    int page = 1,
+    int taille = 50,
+  });
+  Future<FilConversation> consulterConversationEtablissement(
+    String conversationId, {
+    int page = 1,
+    int taille = 50,
+  });
+  Future<List<JournalConsultationMessage>> journalMessagesEtablissement({
+    int page = 1,
+    int taille = 50,
+  });
 }
 
 class DepotDemo implements DepotDonnees {
@@ -397,6 +492,159 @@ class DepotDemo implements DepotDonnees {
   @override
   Future<void> affecterElevesClasse(String classeId, List<String> eleveIds) =>
       Future.error(StateError('Connecte-toi pour affecter les élèves.'));
+
+  @override
+  Future<ProfilDetail> profilCourant() => _attendre(const ProfilDetail(
+        id: 'demo-prof',
+        nom: 'Enseignant démonstration',
+        role: 'enseignant',
+        identifiant: 'EDU-DEMO',
+        etablissementNom: 'Lycée Moderne de Lomé',
+        etablissementActif: true,
+      ));
+  @override
+  Future<List<EleveClasse>> elevesClasse(String classeId) => _attendre(const []);
+  @override
+  Future<QuotaStockage> quotaStockage() => _attendre(const QuotaStockage(
+        utiliseEnseignantOctets: 0,
+        quotaEnseignantOctets: 100 * 1024 * 1024,
+        utiliseEtablissementOctets: 0,
+        quotaEtablissementOctets: 250 * 1024 * 1024,
+        tailleMaxFichierOctets: 10 * 1024 * 1024,
+      ));
+  @override
+  Future<List<DossierPedagogique>> dossiers() => _attendre(const []);
+  @override
+  Future<DossierPedagogique> creerDossier({
+    required String nom,
+    String? parentId,
+    int ordre = 0,
+  }) =>
+      Future.error(StateError('Connecte-toi pour créer un dossier.'));
+  @override
+  Future<DossierPedagogique> modifierDossier(
+    String dossierId, {
+    String? nom,
+    String? parentId,
+    bool effacerParent = false,
+  }) =>
+      Future.error(StateError('Connecte-toi pour modifier ce dossier.'));
+  @override
+  Future<void> supprimerDossier(String dossierId) =>
+      Future.error(StateError('Connecte-toi pour supprimer ce dossier.'));
+  @override
+  Future<PageRessourcesResultat> ressources({
+    String? type,
+    String? dossierId,
+    String? classeId,
+    int page = 1,
+    int taille = 50,
+  }) =>
+      _attendre(const PageRessourcesResultat(elements: [], total: 0));
+  @override
+  Future<RessourcePedagogique> creerRessource({
+    required String type,
+    required String titre,
+    String? consigne,
+    DateTime? dateLimite,
+    String? dossierId,
+    String? experienceId,
+    required List<String> classeIds,
+  }) =>
+      Future.error(StateError('Connecte-toi pour créer une ressource.'));
+  @override
+  Future<RessourcePedagogique> modifierRessource(
+    String ressourceId, {
+    String? titre,
+    String? consigne,
+    bool effacerConsigne = false,
+    DateTime? dateLimite,
+    bool effacerDateLimite = false,
+    String? dossierId,
+    bool effacerDossier = false,
+    String? experienceId,
+    bool effacerExperience = false,
+    List<String>? classeIds,
+  }) =>
+      Future.error(StateError('Connecte-toi pour modifier une ressource.'));
+  @override
+  Future<void> supprimerRessource(String ressourceId) =>
+      Future.error(StateError('Connecte-toi pour supprimer une ressource.'));
+  @override
+  Future<FichierRessource> televerserFichier(
+    String ressourceId, {
+    required String nomFichier,
+    required List<int> octets,
+  }) =>
+      Future.error(StateError('Connecte-toi pour téléverser un fichier.'));
+  @override
+  Future<UrlSignee> urlSigneeFichier(String fichierId) =>
+      Future.error(StateError('Connecte-toi pour ouvrir ce fichier.'));
+  @override
+  Future<void> supprimerFichier(String fichierId) =>
+      Future.error(StateError('Connecte-toi pour supprimer ce fichier.'));
+  @override
+  Future<List<ExperienceCatalogue>> catalogueExperiences() => _attendre(const []);
+  @override
+  Future<List<ExperienceOuverte>> experiencesOuvertes({String? classeId}) =>
+      _attendre(const []);
+  @override
+  Future<ExperienceOuverte> ouvrirExperience({
+    required String experienceId,
+    required String classeId,
+  }) =>
+      Future.error(StateError('Connecte-toi pour ouvrir une expérience.'));
+  @override
+  Future<void> fermerExperience({
+    required String classeId,
+    required String experienceId,
+  }) =>
+      Future.error(StateError('Connecte-toi pour fermer une expérience.'));
+  @override
+  Future<int> nonLusMessages() => _attendre(0);
+  @override
+  Future<List<Conversation>> conversations({int page = 1, int taille = 50}) =>
+      _attendre(const []);
+  @override
+  Future<Conversation> creerConversation({
+    required String destinataireType,
+    String? classeId,
+    String? eleveId,
+    String? titre,
+    String? messageInitial,
+  }) =>
+      Future.error(StateError('Connecte-toi pour envoyer un message.'));
+  @override
+  Future<FilConversation> lireConversation(
+    String conversationId, {
+    int page = 1,
+    int taille = 50,
+  }) =>
+      Future.error(StateError('Connecte-toi pour lire cette conversation.'));
+  @override
+  Future<MessageItem> envoyerMessage(String conversationId, String contenu) =>
+      Future.error(StateError('Connecte-toi pour envoyer un message.'));
+  @override
+  Future<List<Conversation>> conversationsEtablissement({
+    String? enseignantId,
+    String? eleveId,
+    int page = 1,
+    int taille = 50,
+  }) =>
+      Future.error(StateError('Connecte-toi pour consulter les échanges.'));
+  @override
+  Future<FilConversation> consulterConversationEtablissement(
+    String conversationId, {
+    int page = 1,
+    int taille = 50,
+  }) =>
+      Future.error(StateError('Connecte-toi pour consulter cette conversation.'));
+  @override
+  Future<List<JournalConsultationMessage>> journalMessagesEtablissement({
+    int page = 1,
+    int taille = 50,
+  }) =>
+      Future.error(StateError('Connecte-toi pour consulter le journal.'));
 }
 
 final depotProvider = Provider<DepotDonnees>((ref) {
@@ -405,11 +653,13 @@ final depotProvider = Provider<DepotDonnees>((ref) {
 });
 
 class DepotConnecte extends DepotDemo {
-  DepotConnecte(this._session, {http.Client? client})
-      : _client = client ?? http.Client();
+  DepotConnecte(this._session, {http.Client? client, String? urlApi})
+      : _client = client ?? http.Client(),
+        _urlApiEffective = urlApi ?? _urlApi;
 
   final Session _session;
   final http.Client _client;
+  final String _urlApiEffective;
   static const _urlApi = String.fromEnvironment('URL_API');
 
   Future<dynamic> _requete(
@@ -417,10 +667,11 @@ class DepotConnecte extends DepotDemo {
     String chemin, {
     Map<String, dynamic>? corps,
   }) async {
-    if (_urlApi.trim().isEmpty) {
+    if (_urlApiEffective.trim().isEmpty) {
       throw StateError('URL_API n’est pas configurée.');
     }
-    final uri = Uri.parse('${_urlApi.replaceFirst(RegExp(r'/+$'), '')}$chemin');
+    final uri =
+        Uri.parse('${_urlApiEffective.replaceFirst(RegExp(r'/+$'), '')}$chemin');
     final http.Response response;
     try {
       final requete = http.Request(methode, uri)
@@ -447,10 +698,66 @@ class DepotConnecte extends DepotDemo {
       throw StateError('Le serveur EduLab a renvoyé une réponse invalide.');
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final message = body is Map<String, dynamic>
-          ? body['message'] as String? ?? 'Erreur du serveur EduLab.'
-          : 'Erreur du serveur EduLab.';
-      throw StateError(message);
+      throw StateError(_messageErreurHttp(response.statusCode, body));
+    }
+    return body;
+  }
+
+  String _messageErreurHttp(int statut, Object? body) {
+    final serveur =
+        body is Map<String, dynamic> ? body['message'] as String? : null;
+    if (statut == 401) {
+      return 'Votre session a expiré. Reconnectez-vous.';
+    }
+    if (statut == 403) {
+      return serveur ?? 'Accès refusé pour cette ressource.';
+    }
+    if (statut == 502 || statut == 503) {
+      return serveur ??
+          'La base de données ou le serveur EduLab est temporairement indisponible.';
+    }
+    if (statut == 413) {
+      return serveur ?? 'Le fichier dépasse la taille maximale autorisée.';
+    }
+    return serveur ?? 'Erreur du serveur EduLab ($statut).';
+  }
+
+  Future<dynamic> _requeteBinaire(
+    String chemin,
+    List<int> octets,
+  ) async {
+    if (_urlApiEffective.trim().isEmpty) {
+      throw StateError('URL_API n’est pas configurée.');
+    }
+    final uri =
+        Uri.parse('${_urlApiEffective.replaceFirst(RegExp(r'/+$'), '')}$chemin');
+    final http.Response response;
+    try {
+      final requete = http.Request('POST', uri)
+        ..headers.addAll({
+          'Accept': 'application/json',
+          'Authorization': 'Bearer ${_session.jeton}',
+          'Content-Type': 'application/octet-stream',
+        })
+        ..bodyBytes = octets;
+      final reponseFlux =
+          await _client.send(requete).timeout(const Duration(seconds: 60));
+      response = await http.Response.fromStream(reponseFlux)
+          .timeout(const Duration(seconds: 60));
+    } on http.ClientException {
+      throw StateError('Impossible de joindre le serveur EduLab.');
+    } on TimeoutException {
+      throw StateError(
+          'Le serveur se réveille ou le téléversement a expiré, réessaie.');
+    }
+    final Object? body;
+    try {
+      body = response.body.isEmpty ? null : jsonDecode(response.body);
+    } on FormatException {
+      throw StateError('Le serveur EduLab a renvoyé une réponse invalide.');
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw StateError(_messageErreurHttp(response.statusCode, body));
     }
     return body;
   }
@@ -498,6 +805,38 @@ class DepotConnecte extends DepotDemo {
   Future<TableauEnseignant> tableauEnseignant() async {
     final liste = await classes();
     final bilans = await Future.wait([for (final c in liste) _bilan(c.id)]);
+    int? nbCours;
+    final activites = <Activite>[];
+    try {
+      final res = await ressources(taille: 5);
+      nbCours = res.total;
+      for (final r in res.elements) {
+        final quand = _formaterDateCourte(r.creeLe);
+        final prefixe = r.type == 'exercice' ? 'Exercice' : 'Cours';
+        activites.add(Activite(
+          texte: '$prefixe « ${r.titre} » publié',
+          il_y_a: quand,
+          icone: r.type == 'exercice'
+              ? Icons.assignment_outlined
+              : Icons.menu_book_outlined,
+        ));
+      }
+    } on Object {
+      nbCours = null;
+    }
+    try {
+      final ouvertes = await experiencesOuvertes();
+      for (final exp in ouvertes.take(3)) {
+        activites.add(Activite(
+          texte:
+              'Expérience « ${exp.titre ?? exp.experienceId} » ouverte (${exp.classeNom ?? 'classe'})',
+          il_y_a: _formaterDateCourte(exp.ouvertLe),
+          icone: Icons.science_outlined,
+        ));
+      }
+    } on Object {
+      // L'absence de données d'ouverture ne bloque pas le tableau de bord.
+    }
     final scores = [
       for (final bilan in bilans)
         if (bilan['score_moyen'] != null)
@@ -505,13 +844,13 @@ class DepotConnecte extends DepotDemo {
     ];
     return TableauEnseignant(
       nb_classes: liste.length,
-      nb_cours: null,
+      nb_cours: nbCours,
       nb_eleves: bilans.fold(
         0,
         (total, bilan) => total + (bilan['nombre_eleves'] as int),
       ),
       taux_reussite:
-          scores.isEmpty ? 0 : scores.reduce((a, b) => a + b) / scores.length,
+          scores.isEmpty ? null : scores.reduce((a, b) => a + b) / scores.length,
       classes: [
         for (var i = 0; i < liste.length; i++)
           ClasseResume(
@@ -522,19 +861,49 @@ class DepotConnecte extends DepotDemo {
             nb_eleves: bilans[i]['nombre_eleves'] as int,
           ),
       ],
-      activites: const [],
+      activites: activites,
     );
+  }
+
+  String _formaterDateCourte(DateTime? date) {
+    if (date == null) return 'Non disponible';
+    final d = date.toLocal();
+    return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
   }
 
   @override
   Future<ResultatsClasse> resultatsClasse(String id) async {
     final classes = await this.classes();
-    final bilan = await _bilan(id);
+    final sorties = await Future.wait([
+      _objetFuture('/classes/$id/resultats'),
+      _bilan(id),
+    ]);
+    final res = sorties[0];
+    final bilan = sorties[1];
     final correspondantes = classes.where((classe) => classe.id == id);
+    final classeMap = res['classe'] as Map<String, dynamic>?;
     return ResultatsClasse(
-      classe_nom: correspondantes.isEmpty ? id : correspondantes.first.nom,
-      eleves: const [],
-      erreurs_frequentes: const [],
+      classe_nom: classeMap?['nom'] as String? ??
+          (correspondantes.isEmpty ? id : correspondantes.first.nom),
+      eleves: [
+        for (final row in _lignes(res['eleves']))
+          ResultatEleve(
+            profil_id: row['profil_id'] as String? ?? '',
+            nom: row['nom'] as String? ?? 'Élève',
+            experiences_faites: row['experiences_faites'] as int? ?? 0,
+            score_moyen: (row['score_moyen'] as num?)?.toDouble(),
+            derniere_activite: row['derniere_activite'] != null
+                ? DateTime.tryParse(row['derniere_activite'] as String)
+                : null,
+          ),
+      ],
+      erreurs_frequentes: [
+        for (final row in _lignes(res['erreurs_frequentes']))
+          ErreurFrequente(
+            code: row['code'] as String,
+            nb: row['nb'] as int,
+          ),
+      ],
       synthese: true,
       nb_eleves: bilan['nombre_eleves'] as int,
       nb_tentatives: bilan['nombre_tentatives'] as int,
@@ -553,6 +922,9 @@ class DepotConnecte extends DepotDemo {
       ],
     );
   }
+
+  Future<Map<String, dynamic>> _objetFuture(String chemin) async =>
+      _objet(await _get(chemin));
 
   @override
   Future<List<StatEtablissement>> statsEtablissements() async {
@@ -1156,6 +1528,482 @@ class DepotConnecte extends DepotDemo {
   Future<void> supprimerCompte(String id) async {
     await _delete('/utilisateurs/$id');
   }
+
+  @override
+  Future<ProfilDetail> profilCourant() async {
+    final row = _objet(await _get('/moi'));
+    return ProfilDetail(
+      id: row['id'] as String,
+      nom: row['nom'] as String,
+      role: row['role'] as String,
+      identifiant: row['identifiant'] as String? ?? '',
+      etablissementId: row['etablissement_id'] as String?,
+      etablissementNom: row['etablissement_nom'] as String?,
+      etablissementActif: row['etablissement_actif'] as bool?,
+    );
+  }
+
+  @override
+  Future<List<EleveClasse>> elevesClasse(String classeId) async => [
+        for (final row in _lignes(await _get('/classes/$classeId/eleves')))
+          EleveClasse(
+            id: row['id'] as String,
+            nomComplet: row['nom_complet'] as String,
+            identifiant: row['identifiant'] as String? ?? '',
+          ),
+      ];
+
+  @override
+  Future<QuotaStockage> quotaStockage() async {
+    final row = _objet(await _get('/ressources/quota'));
+    return QuotaStockage(
+      utiliseEnseignantOctets: row['utilise_enseignant_octets'] as int,
+      quotaEnseignantOctets: row['quota_enseignant_octets'] as int,
+      utiliseEtablissementOctets: row['utilise_etablissement_octets'] as int,
+      quotaEtablissementOctets: row['quota_etablissement_octets'] as int,
+      tailleMaxFichierOctets: row['taille_max_fichier_octets'] as int,
+    );
+  }
+
+  DossierPedagogique _dossierDepuisJson(Map<String, dynamic> row) =>
+      DossierPedagogique(
+        id: row['id'] as String,
+        nom: row['nom'] as String,
+        parentId: row['parent_id'] as String?,
+        ordre: row['ordre'] as int? ?? 0,
+        creeLe: row['cree_le'] != null
+            ? DateTime.tryParse(row['cree_le'] as String)
+            : null,
+      );
+
+  @override
+  Future<List<DossierPedagogique>> dossiers() async {
+    final res = _objet(await _get('/ressources/dossiers?page=1&taille=100'));
+    return [for (final row in _lignes(res['elements'])) _dossierDepuisJson(row)];
+  }
+
+  @override
+  Future<DossierPedagogique> creerDossier({
+    required String nom,
+    String? parentId,
+    int ordre = 0,
+  }) async {
+    final row = _objet(await _post('/ressources/dossiers', {
+      'nom': nom,
+      if (parentId != null) 'parent_id': parentId,
+      'ordre': ordre,
+    }));
+    return _dossierDepuisJson(row);
+  }
+
+  @override
+  Future<DossierPedagogique> modifierDossier(
+    String dossierId, {
+    String? nom,
+    String? parentId,
+    bool effacerParent = false,
+  }) async {
+    final row = _objet(await _patch('/ressources/dossiers/$dossierId', {
+      if (nom != null) 'nom': nom,
+      if (effacerParent) 'parent_id': null else if (parentId != null) 'parent_id': parentId,
+    }));
+    return _dossierDepuisJson(row);
+  }
+
+  @override
+  Future<void> supprimerDossier(String dossierId) async {
+    await _delete('/ressources/dossiers/$dossierId');
+  }
+
+  FichierRessource _fichierDepuisJson(Map<String, dynamic> row) =>
+      FichierRessource(
+        id: row['id'] as String,
+        ressourceId: row['ressource_id'] as String,
+        nomOriginal: row['nom_original'] as String,
+        typeMime: row['type_mime'] as String,
+        tailleOctets: row['taille_octets'] as int,
+        creeLe: row['cree_le'] != null
+            ? DateTime.tryParse(row['cree_le'] as String)
+            : null,
+      );
+
+  RessourcePedagogique _ressourceDepuisJson(Map<String, dynamic> row) =>
+      RessourcePedagogique(
+        id: row['id'] as String,
+        type: row['type'] as String,
+        titre: row['titre'] as String,
+        consigne: row['consigne'] as String?,
+        dateLimite: row['date_limite'] != null
+            ? DateTime.tryParse(row['date_limite'] as String)
+            : null,
+        dossierId: row['dossier_id'] as String?,
+        dossierNom: row['dossier_nom'] as String?,
+        experienceId: row['experience_id'] as String?,
+        classes: [
+          for (final c in _lignes(row['classes'] ?? const []))
+            ClasseResume(
+              id: c['id'] as String,
+              nom: c['nom'] as String,
+              abreviation: (c['nom'] as String)
+                  .split(RegExp(r'\s+'))
+                  .take(2)
+                  .map((p) => p.isEmpty ? '' : p[0])
+                  .join()
+                  .toUpperCase(),
+              niveau: c['niveau'] as String? ?? '',
+            ),
+        ],
+        fichiers: [
+          for (final f in _lignes(row['fichiers'] ?? const []))
+            _fichierDepuisJson(f),
+        ],
+        creeLe: row['cree_le'] != null
+            ? DateTime.tryParse(row['cree_le'] as String)
+            : null,
+        modifieLe: row['modifie_le'] != null
+            ? DateTime.tryParse(row['modifie_le'] as String)
+            : null,
+      );
+
+  @override
+  Future<PageRessourcesResultat> ressources({
+    String? type,
+    String? dossierId,
+    String? classeId,
+    int page = 1,
+    int taille = 50,
+  }) async {
+    final params = <String>[
+      'page=$page',
+      'taille=$taille',
+      if (type != null) 'type=${Uri.encodeQueryComponent(type)}',
+      if (dossierId != null)
+        'dossier_id=${Uri.encodeQueryComponent(dossierId)}',
+      if (classeId != null) 'classe_id=${Uri.encodeQueryComponent(classeId)}',
+    ];
+    final res = _objet(await _get('/ressources?${params.join('&')}'));
+    return PageRessourcesResultat(
+      elements: [
+        for (final row in _lignes(res['elements'])) _ressourceDepuisJson(row),
+      ],
+      total: res['total'] as int? ?? 0,
+    );
+  }
+
+  @override
+  Future<RessourcePedagogique> creerRessource({
+    required String type,
+    required String titre,
+    String? consigne,
+    DateTime? dateLimite,
+    String? dossierId,
+    String? experienceId,
+    required List<String> classeIds,
+  }) async {
+    final row = _objet(await _post('/ressources', {
+      'type': type,
+      'titre': titre,
+      if (consigne != null && consigne.trim().isNotEmpty)
+        'consigne': consigne.trim(),
+      if (dateLimite != null) 'date_limite': dateLimite.toUtc().toIso8601String(),
+      if (dossierId != null) 'dossier_id': dossierId,
+      if (experienceId != null) 'experience_id': experienceId,
+      'classe_ids': classeIds,
+    }));
+    return _ressourceDepuisJson(row);
+  }
+
+  @override
+  Future<RessourcePedagogique> modifierRessource(
+    String ressourceId, {
+    String? titre,
+    String? consigne,
+    bool effacerConsigne = false,
+    DateTime? dateLimite,
+    bool effacerDateLimite = false,
+    String? dossierId,
+    bool effacerDossier = false,
+    String? experienceId,
+    bool effacerExperience = false,
+    List<String>? classeIds,
+  }) async {
+    final corps = <String, dynamic>{
+      if (titre != null) 'titre': titre,
+      if (effacerConsigne)
+        'consigne': null
+      else if (consigne != null)
+        'consigne': consigne,
+      if (effacerDateLimite)
+        'date_limite': null
+      else if (dateLimite != null)
+        'date_limite': dateLimite.toUtc().toIso8601String(),
+      if (effacerDossier)
+        'dossier_id': null
+      else if (dossierId != null)
+        'dossier_id': dossierId,
+      if (effacerExperience)
+        'experience_id': null
+      else if (experienceId != null)
+        'experience_id': experienceId,
+      if (classeIds != null) 'classe_ids': classeIds,
+    };
+    final row = _objet(await _patch('/ressources/$ressourceId', corps));
+    return _ressourceDepuisJson(row);
+  }
+
+  @override
+  Future<void> supprimerRessource(String ressourceId) async {
+    await _delete('/ressources/$ressourceId');
+  }
+
+  @override
+  Future<FichierRessource> televerserFichier(
+    String ressourceId, {
+    required String nomFichier,
+    required List<int> octets,
+  }) async {
+    final nom = Uri.encodeQueryComponent(nomFichier);
+    final row = _objet(await _requeteBinaire(
+      '/ressources/$ressourceId/fichiers?nom_fichier=$nom',
+      octets,
+    ));
+    return _fichierDepuisJson(row);
+  }
+
+  @override
+  Future<UrlSignee> urlSigneeFichier(String fichierId) async {
+    final row = _objet(await _get('/ressources/fichiers/$fichierId/url'));
+    return UrlSignee(
+      url: row['url'] as String,
+      expireDansS: row['expire_dans_s'] as int,
+      nomOriginal: row['nom_original'] as String,
+      typeMime: row['type_mime'] as String,
+    );
+  }
+
+  @override
+  Future<void> supprimerFichier(String fichierId) async {
+    await _delete('/ressources/fichiers/$fichierId');
+  }
+
+  @override
+  Future<List<ExperienceCatalogue>> catalogueExperiences() async => [
+        for (final row in _lignes(await _get('/experiences')))
+          ExperienceCatalogue(
+            id: row['id'] as String,
+            matiere: row['matiere'] as String,
+            titre: row['titre'] as String,
+            niveau: row['niveau'] as String? ?? '',
+            version: row['version'] as int? ?? 1,
+          ),
+      ];
+
+  ExperienceOuverte _experienceOuverteDepuisJson(Map<String, dynamic> row) =>
+      ExperienceOuverte(
+        id: row['id'] as String,
+        experienceId: row['experience_id'] as String,
+        classeId: row['classe_id'] as String,
+        classeNom: row['classe_nom'] as String?,
+        titre: row['titre'] as String?,
+        matiere: row['matiere'] as String?,
+        ouvertLe: row['ouvert_le'] != null
+            ? DateTime.tryParse(row['ouvert_le'] as String)
+            : null,
+      );
+
+  @override
+  Future<List<ExperienceOuverte>> experiencesOuvertes({
+    String? classeId,
+  }) async {
+    final chemin = classeId == null
+        ? '/experiences/ouvertes'
+        : '/experiences/ouvertes?classe_id=${Uri.encodeQueryComponent(classeId)}';
+    return [
+      for (final row in _lignes(await _get(chemin)))
+        _experienceOuverteDepuisJson(row),
+    ];
+  }
+
+  @override
+  Future<ExperienceOuverte> ouvrirExperience({
+    required String experienceId,
+    required String classeId,
+  }) async {
+    final row = _objet(await _post('/experiences/ouvertes', {
+      'experience_id': experienceId,
+      'classe_id': classeId,
+    }));
+    return _experienceOuverteDepuisJson(row);
+  }
+
+  @override
+  Future<void> fermerExperience({
+    required String classeId,
+    required String experienceId,
+  }) async {
+    await _delete('/experiences/ouvertes/$classeId/$experienceId');
+  }
+
+  Conversation _conversationDepuisJson(Map<String, dynamic> row) => Conversation(
+        id: row['id'] as String,
+        enseignantId: row['enseignant_id'] as String,
+        enseignantNom: row['enseignant_nom'] as String?,
+        destinataireType: row['destinataire_type'] as String,
+        classeId: row['classe_id'] as String?,
+        classeNom: row['classe_nom'] as String?,
+        eleveId: row['eleve_id'] as String?,
+        eleveNom: row['eleve_nom'] as String?,
+        titre: row['titre'] as String?,
+        dernierMessage: row['dernier_message'] as String?,
+        dernierMessageLe: row['dernier_message_le'] != null
+            ? DateTime.tryParse(row['dernier_message_le'] as String)
+            : null,
+        nonLus: row['non_lus'] as int? ?? 0,
+        creeLe: row['cree_le'] != null
+            ? DateTime.tryParse(row['cree_le'] as String)
+            : null,
+        modifieLe: row['modifie_le'] != null
+            ? DateTime.tryParse(row['modifie_le'] as String)
+            : null,
+      );
+
+  MessageItem _messageDepuisJson(Map<String, dynamic> row) => MessageItem(
+        id: row['id'] as String,
+        conversationId: row['conversation_id'] as String,
+        auteurId: row['auteur_id'] as String,
+        auteurNom: row['auteur_nom'] as String?,
+        auteurRole: row['auteur_role'] as String,
+        contenu: row['contenu'] as String,
+        creeLe: row['cree_le'] != null
+            ? DateTime.tryParse(row['cree_le'] as String)
+            : null,
+      );
+
+  @override
+  Future<int> nonLusMessages() async {
+    final row = _objet(await _get('/messages/non-lus'));
+    return row['total_non_lus'] as int? ?? 0;
+  }
+
+  @override
+  Future<List<Conversation>> conversations({
+    int page = 1,
+    int taille = 50,
+  }) async {
+    final res =
+        _objet(await _get('/messages/conversations?page=$page&taille=$taille'));
+    return [
+      for (final row in _lignes(res['elements'])) _conversationDepuisJson(row),
+    ];
+  }
+
+  @override
+  Future<Conversation> creerConversation({
+    required String destinataireType,
+    String? classeId,
+    String? eleveId,
+    String? titre,
+    String? messageInitial,
+  }) async {
+    final row = _objet(await _post('/messages/conversations', {
+      'destinataire_type': destinataireType,
+      if (classeId != null) 'classe_id': classeId,
+      if (eleveId != null) 'eleve_id': eleveId,
+      if (titre != null && titre.trim().isNotEmpty) 'titre': titre.trim(),
+      if (messageInitial != null && messageInitial.trim().isNotEmpty)
+        'message_initial': messageInitial.trim(),
+    }));
+    return _conversationDepuisJson(row);
+  }
+
+  @override
+  Future<FilConversation> lireConversation(
+    String conversationId, {
+    int page = 1,
+    int taille = 50,
+  }) async {
+    final res = _objet(await _get(
+      '/messages/conversations/$conversationId?page=$page&taille=$taille',
+    ));
+    return FilConversation(
+      conversation: _conversationDepuisJson(_objet(res['conversation'])),
+      messages: [
+        for (final row in _lignes(res['elements'])) _messageDepuisJson(row),
+      ],
+      total: res['total'] as int? ?? 0,
+    );
+  }
+
+  @override
+  Future<MessageItem> envoyerMessage(
+      String conversationId, String contenu) async {
+    final row = _objet(
+        await _post('/messages/conversations/$conversationId/messages', {
+      'contenu': contenu,
+    }));
+    return _messageDepuisJson(row);
+  }
+
+  @override
+  Future<List<Conversation>> conversationsEtablissement({
+    String? enseignantId,
+    String? eleveId,
+    int page = 1,
+    int taille = 50,
+  }) async {
+    final params = <String>[
+      'page=$page',
+      'taille=$taille',
+      if (enseignantId != null)
+        'enseignant_id=${Uri.encodeQueryComponent(enseignantId)}',
+      if (eleveId != null) 'eleve_id=${Uri.encodeQueryComponent(eleveId)}',
+    ];
+    final res = _objet(
+      await _get('/etablissement/messages/conversations?${params.join('&')}'),
+    );
+    return [
+      for (final row in _lignes(res['elements'])) _conversationDepuisJson(row),
+    ];
+  }
+
+  @override
+  Future<FilConversation> consulterConversationEtablissement(
+    String conversationId, {
+    int page = 1,
+    int taille = 50,
+  }) async {
+    final res = _objet(await _get(
+      '/etablissement/messages/conversations/$conversationId?page=$page&taille=$taille',
+    ));
+    return FilConversation(
+      conversation: _conversationDepuisJson(_objet(res['conversation'])),
+      messages: [
+        for (final row in _lignes(res['elements'])) _messageDepuisJson(row),
+      ],
+      total: res['total'] as int? ?? 0,
+    );
+  }
+
+  @override
+  Future<List<JournalConsultationMessage>> journalMessagesEtablissement({
+    int page = 1,
+    int taille = 50,
+  }) async {
+    final res = _objet(await _get(
+      '/etablissement/messages/journal?page=$page&taille=$taille',
+    ));
+    return [
+      for (final row in _lignes(res['elements']))
+        JournalConsultationMessage(
+          id: row['id'] as int,
+          conversationId: row['conversation_id'] as String,
+          conversationTitre: row['conversation_titre'] as String?,
+          consultePar: row['consulte_par'] as String,
+          consulteParNom: row['consulte_par_nom'] as String?,
+          consulteLe: DateTime.parse(row['consulte_le'] as String),
+        ),
+    ];
+  }
 }
 
 final tableauMinistereHistoriqueProvider = FutureProvider(
@@ -1217,3 +2065,30 @@ class ComptesNotifier extends AsyncNotifier<List<Compte>> {
 
 final comptesProvider =
     AsyncNotifierProvider<ComptesNotifier, List<Compte>>(ComptesNotifier.new);
+
+final profilCourantProvider = FutureProvider<ProfilDetail>(
+    (ref) => ref.watch(depotProvider).profilCourant());
+final quotaStockageProvider = FutureProvider<QuotaStockage>(
+    (ref) => ref.watch(depotProvider).quotaStockage());
+final dossiersProvider = FutureProvider<List<DossierPedagogique>>(
+    (ref) => ref.watch(depotProvider).dossiers());
+final ressourcesProvider = FutureProvider<PageRessourcesResultat>(
+    (ref) => ref.watch(depotProvider).ressources(taille: 100));
+final catalogueExperiencesProvider = FutureProvider<List<ExperienceCatalogue>>(
+    (ref) => ref.watch(depotProvider).catalogueExperiences());
+final experiencesOuvertesProvider = FutureProvider<List<ExperienceOuverte>>(
+    (ref) => ref.watch(depotProvider).experiencesOuvertes());
+final conversationsProvider = FutureProvider<List<Conversation>>(
+    (ref) => ref.watch(depotProvider).conversations(taille: 100));
+final nonLusMessagesProvider = FutureProvider<int>((ref) {
+  final session = ref.watch(sessionProvider);
+  if (session == null || session.role != Role.enseignant) {
+    return 0;
+  }
+  return ref.watch(depotProvider).nonLusMessages();
+});
+final conversationsEtablissementProvider = FutureProvider<List<Conversation>>(
+    (ref) => ref.watch(depotProvider).conversationsEtablissement(taille: 100));
+final journalMessagesEtablissementProvider =
+    FutureProvider<List<JournalConsultationMessage>>(
+        (ref) => ref.watch(depotProvider).journalMessagesEtablissement());

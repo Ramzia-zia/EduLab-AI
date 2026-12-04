@@ -46,14 +46,14 @@ class TableauEnseignant {
     required this.nb_classes,
     required this.nb_cours,
     required this.nb_eleves,
-    required this.taux_reussite,
+    this.taux_reussite,
     required this.classes,
     required this.activites,
   });
   final int nb_classes;
   final int? nb_cours;
   final int nb_eleves;
-  final double taux_reussite;
+  final double? taux_reussite;
   final List<ClasseResume> classes;
   final List<Activite> activites;
 }
@@ -380,21 +380,265 @@ class BilanExperience {
 
 class ResultatEleve {
   const ResultatEleve({
+    this.profil_id = '',
     required this.nom,
     required this.experiences_faites,
     required this.score_moyen,
     required this.derniere_activite,
   });
+  final String profil_id;
   final String nom;
   final int experiences_faites;
-  final int score_moyen;
-  final DateTime derniere_activite;
+  final double? score_moyen;
+  final DateTime? derniere_activite;
 }
 
 class ErreurFrequente {
   const ErreurFrequente({required this.code, required this.nb});
   final String code;
   final int nb;
+}
+
+class ProfilDetail {
+  const ProfilDetail({
+    required this.id,
+    required this.nom,
+    required this.role,
+    required this.identifiant,
+    this.etablissementId,
+    this.etablissementNom,
+    this.etablissementActif,
+  });
+  final String id;
+  final String nom;
+  final String role;
+  final String identifiant;
+  final String? etablissementId;
+  final String? etablissementNom;
+  final bool? etablissementActif;
+}
+
+class EleveClasse {
+  const EleveClasse({
+    required this.id,
+    required this.nomComplet,
+    required this.identifiant,
+  });
+  final String id;
+  final String nomComplet;
+  final String identifiant;
+}
+
+class DossierPedagogique {
+  const DossierPedagogique({
+    required this.id,
+    required this.nom,
+    this.parentId,
+    this.ordre = 0,
+    this.creeLe,
+  });
+  final String id;
+  final String nom;
+  final String? parentId;
+  final int ordre;
+  final DateTime? creeLe;
+}
+
+class FichierRessource {
+  const FichierRessource({
+    required this.id,
+    required this.ressourceId,
+    required this.nomOriginal,
+    required this.typeMime,
+    required this.tailleOctets,
+    this.creeLe,
+  });
+  final String id;
+  final String ressourceId;
+  final String nomOriginal;
+  final String typeMime;
+  final int tailleOctets;
+  final DateTime? creeLe;
+}
+
+class RessourcePedagogique {
+  const RessourcePedagogique({
+    required this.id,
+    required this.type,
+    required this.titre,
+    this.consigne,
+    this.dateLimite,
+    this.dossierId,
+    this.dossierNom,
+    this.experienceId,
+    this.classes = const [],
+    this.fichiers = const [],
+    this.creeLe,
+    this.modifieLe,
+  });
+  final String id;
+  final String type;
+  final String titre;
+  final String? consigne;
+  final DateTime? dateLimite;
+  final String? dossierId;
+  final String? dossierNom;
+  final String? experienceId;
+  final List<ClasseResume> classes;
+  final List<FichierRessource> fichiers;
+  final DateTime? creeLe;
+  final DateTime? modifieLe;
+}
+
+class PageRessourcesResultat {
+  const PageRessourcesResultat({
+    required this.elements,
+    required this.total,
+  });
+  final List<RessourcePedagogique> elements;
+  final int total;
+}
+
+class QuotaStockage {
+  const QuotaStockage({
+    required this.utiliseEnseignantOctets,
+    required this.quotaEnseignantOctets,
+    required this.utiliseEtablissementOctets,
+    required this.quotaEtablissementOctets,
+    required this.tailleMaxFichierOctets,
+  });
+  final int utiliseEnseignantOctets;
+  final int quotaEnseignantOctets;
+  final int utiliseEtablissementOctets;
+  final int quotaEtablissementOctets;
+  final int tailleMaxFichierOctets;
+}
+
+class UrlSignee {
+  const UrlSignee({
+    required this.url,
+    required this.expireDansS,
+    required this.nomOriginal,
+    required this.typeMime,
+  });
+  final String url;
+  final int expireDansS;
+  final String nomOriginal;
+  final String typeMime;
+}
+
+class ExperienceCatalogue {
+  const ExperienceCatalogue({
+    required this.id,
+    required this.matiere,
+    required this.titre,
+    required this.niveau,
+    required this.version,
+  });
+  final String id;
+  final String matiere;
+  final String titre;
+  final String niveau;
+  final int version;
+}
+
+class ExperienceOuverte {
+  const ExperienceOuverte({
+    required this.id,
+    required this.experienceId,
+    required this.classeId,
+    this.classeNom,
+    this.titre,
+    this.matiere,
+    this.ouvertLe,
+  });
+  final String id;
+  final String experienceId;
+  final String classeId;
+  final String? classeNom;
+  final String? titre;
+  final String? matiere;
+  final DateTime? ouvertLe;
+}
+
+class Conversation {
+  const Conversation({
+    required this.id,
+    required this.enseignantId,
+    this.enseignantNom,
+    required this.destinataireType,
+    this.classeId,
+    this.classeNom,
+    this.eleveId,
+    this.eleveNom,
+    this.titre,
+    this.dernierMessage,
+    this.dernierMessageLe,
+    this.nonLus = 0,
+    this.creeLe,
+    this.modifieLe,
+  });
+  final String id;
+  final String enseignantId;
+  final String? enseignantNom;
+  final String destinataireType;
+  final String? classeId;
+  final String? classeNom;
+  final String? eleveId;
+  final String? eleveNom;
+  final String? titre;
+  final String? dernierMessage;
+  final DateTime? dernierMessageLe;
+  final int nonLus;
+  final DateTime? creeLe;
+  final DateTime? modifieLe;
+}
+
+class MessageItem {
+  const MessageItem({
+    required this.id,
+    required this.conversationId,
+    required this.auteurId,
+    this.auteurNom,
+    required this.auteurRole,
+    required this.contenu,
+    this.creeLe,
+  });
+  final String id;
+  final String conversationId;
+  final String auteurId;
+  final String? auteurNom;
+  final String auteurRole;
+  final String contenu;
+  final DateTime? creeLe;
+}
+
+class FilConversation {
+  const FilConversation({
+    required this.conversation,
+    required this.messages,
+    required this.total,
+  });
+  final Conversation conversation;
+  final List<MessageItem> messages;
+  final int total;
+}
+
+class JournalConsultationMessage {
+  const JournalConsultationMessage({
+    required this.id,
+    required this.conversationId,
+    this.conversationTitre,
+    required this.consultePar,
+    this.consulteParNom,
+    required this.consulteLe,
+  });
+  final int id;
+  final String conversationId;
+  final String? conversationTitre;
+  final String consultePar;
+  final String? consulteParNom;
+  final DateTime consulteLe;
 }
 
 /// Contrat : modele StatEtablissement (GET /stats/etablissements).

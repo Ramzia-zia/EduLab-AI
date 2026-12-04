@@ -17,8 +17,6 @@ List<ItemMenu> menuPour(Role role) {
             '/enseignant/tableau_de_bord'),
         ItemMenu('Mes classes', Icons.groups_outlined, '/enseignant/classes'),
         ItemMenu('Mes cours', Icons.menu_book_outlined, '/enseignant/cours'),
-        ItemMenu(
-            'Mes exercices', Icons.edit_note_outlined, '/enseignant/exercices'),
         ItemMenu('Mes expériences', Icons.science_outlined,
             '/enseignant/experiences'),
         ItemMenu('Résultats des élèves', Icons.insights_outlined,
@@ -50,6 +48,8 @@ List<ItemMenu> menuPour(Role role) {
             '/etablissement/eleves'),
         ItemMenu(
             'Rapports', Icons.bar_chart_outlined, '/etablissement/rapports'),
+        ItemMenu('Messages', Icons.chat_bubble_outline,
+            '/etablissement/messages'),
         ItemMenu(
             'Paramètres', Icons.settings_outlined, '/etablissement/parametres'),
       ];

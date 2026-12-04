@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/session.dart';
+import '../donnees/depot.dart';
 import '../routes/menu.dart';
 import '../theme/theme.dart';
 import 'graphiques.dart';
@@ -29,9 +30,13 @@ class _EtatCoquille extends ConsumerState<Coquille> {
     if (session == null) return const SizedBox.shrink();
     final large = MediaQuery.sizeOf(context).width > Largeur.large;
 
+    final nonLus = session.role == Role.enseignant
+        ? (ref.watch(nonLusMessagesProvider).valueOrNull ?? 0)
+        : 0;
     final menu = MenuLateral(
       items: menuPour(session.role),
       chemin: widget.chemin,
+      badges: {if (nonLus > 0) '/enseignant/messages': nonLus},
       sur_choix: (chemin) {
         if (!large) _cle.currentState?.closeDrawer();
         context.go(chemin);
@@ -73,11 +78,13 @@ class MenuLateral extends StatelessWidget {
     required this.chemin,
     required this.sur_choix,
     required this.sur_deconnexion,
+    this.badges = const {},
   });
   final List<ItemMenu> items;
   final String chemin;
   final ValueChanged<String> sur_choix;
   final VoidCallback sur_deconnexion;
+  final Map<String, int> badges;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +107,7 @@ class MenuLateral extends StatelessWidget {
                       libelle: item.libelle,
                       icone: item.icone,
                       actif: chemin.startsWith(item.chemin),
+                      badge: badges[item.chemin] ?? 0,
                       sur_appui: () => sur_choix(item.chemin),
                     ),
                 ],
@@ -128,11 +136,13 @@ class _LigneMenu extends StatelessWidget {
     required this.icone,
     required this.actif,
     required this.sur_appui,
+    this.badge = 0,
   });
   final String libelle;
   final IconData icone;
   final bool actif;
   final VoidCallback sur_appui;
+  final int badge;
 
   @override
   Widget build(BuildContext context) {
@@ -167,6 +177,22 @@ class _LigneMenu extends StatelessWidget {
                                 color: couleur)),
                       ),
                     ),
+                    if (badge > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Couleurs.rouge,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          '$badge',
+                          style: const TextStyle(
+                              color: Couleurs.blanc,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700),
+                        ),
+                      ),
                   ],
                 ),
               ),

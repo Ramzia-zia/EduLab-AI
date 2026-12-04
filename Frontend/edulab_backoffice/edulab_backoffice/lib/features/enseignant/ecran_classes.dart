@@ -29,24 +29,27 @@ class EcranClasses extends ConsumerWidget {
             children: [
               for (var i = 0; i < classes.length; i++) ...[
                 if (i > 0) const Divider(height: 1),
-                ListTile(
-                  minTileHeight: Taille.zoneTactile + Espace.xs,
-                  contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(
-                    backgroundColor: Couleurs.menu,
-                    child: Text(classes[i].abreviation,
-                        style: const TextStyle(
-                            color: Couleurs.blanc,
-                            fontWeight: FontWeight.w800)),
+                Material(
+                  color: Colors.transparent,
+                  child: ListTile(
+                    minTileHeight: Taille.zoneTactile + Espace.xs,
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: Couleurs.menu,
+                      child: Text(classes[i].abreviation,
+                          style: const TextStyle(
+                              color: Couleurs.blanc,
+                              fontWeight: FontWeight.w800)),
+                    ),
+                    title: Text(classes[i].nom,
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(classes[i].nb_eleves == null
+                        ? 'Niveau ${classes[i].niveau}'
+                        : '${classes[i].nb_eleves} élèves'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () =>
+                        context.go('/enseignant/classes/${classes[i].id}'),
                   ),
-                  title: Text(classes[i].nom,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text(classes[i].nb_eleves == null
-                      ? 'Niveau ${classes[i].niveau}'
-                      : '${classes[i].nb_eleves} élèves'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () =>
-                      context.go('/enseignant/classes/${classes[i].id}'),
                 ),
               ],
             ],

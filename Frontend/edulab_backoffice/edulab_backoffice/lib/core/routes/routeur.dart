@@ -6,21 +6,25 @@ import '../../features/auth/ecran_changement_mot_de_passe.dart';
 import '../../features/auth/ecran_connexion.dart';
 import '../../features/comptes/ecran_comptes.dart';
 import '../../features/enseignant/ecran_classes.dart';
+import '../../features/enseignant/ecran_cours.dart';
+import '../../features/enseignant/ecran_experiences.dart';
+import '../../features/enseignant/ecran_messages.dart';
+import '../../features/enseignant/ecran_profil.dart';
 import '../../features/enseignant/ecran_resultats_classe.dart';
 import '../../features/enseignant/ecran_tableau_enseignant.dart';
+import '../../features/etablissement/ecran_messages_etablissement.dart';
 import '../../features/etablissement/ecran_parametres.dart';
 import '../../features/etablissement/ecran_rapports.dart';
-import '../../features/ministere/ecran_etablissements.dart';
-import '../../features/ministere/ecran_parametres.dart';
-import '../../features/ministere/ecran_eleves.dart';
-import '../../features/ministere/ecran_journal_acces.dart';
-import '../../features/ministere/ecran_simulations.dart';
 import '../../features/ministere/ecran_detail_etablissement.dart';
+import '../../features/ministere/ecran_eleves.dart';
+import '../../features/ministere/ecran_etablissements.dart';
+import '../../features/ministere/ecran_journal_acces.dart';
+import '../../features/ministere/ecran_parametres.dart';
 import '../../features/ministere/ecran_rapports.dart';
+import '../../features/ministere/ecran_simulations.dart';
 import '../../features/ministere/ecran_tableau_ministere.dart';
 import '../auth/session.dart';
 import '../widgets/coquille.dart';
-import '../widgets/ecran_a_venir.dart';
 
 GoRoute _page(String chemin, Widget Function(GoRouterState) construire) =>
     GoRoute(
@@ -51,9 +55,6 @@ String? redirectionSession(Session? session, String lieu) {
   if (!horsEspace) return null;
   return lieu == accueil ? null : accueil;
 }
-
-Widget _aVenir(String titre, String note) =>
-    EcranAVenir(titre: titre, note: note);
 
 final routeurProvider = Provider<GoRouter>((ref) {
   final ecoute = ValueNotifier<Session?>(ref.read(sessionProvider));
@@ -88,39 +89,21 @@ final routeurProvider = Provider<GoRouter>((ref) {
                   sous_titre: 'Choisis une classe pour voir ses résultats.')),
           _page('/enseignant/classes/:id',
               (s) => EcranResultatsClasse(classe_id: s.pathParameters['id']!)),
-          _page(
-              '/enseignant/cours',
-              (_) => _aVenir(
-                  'Mes cours', 'Route des cours à ajouter au contrat.')),
-          _page(
-              '/enseignant/exercices',
-              (_) => _aVenir('Mes exercices',
-                  'Route des exercices à ajouter au contrat.')),
-          _page(
-              '/enseignant/experiences',
-              (_) => _aVenir('Mes expériences',
-                  'Choix des expériences ouvertes à une classe : route à ajouter.')),
+          _page('/enseignant/cours', (_) => const EcranCoursEnseignant()),
+          _page('/enseignant/experiences',
+              (_) => const EcranExperiencesEnseignant()),
           _page(
               '/enseignant/resultats',
               (_) => const EcranClasses(
                   titre: 'Résultats des élèves',
                   sous_titre: 'Choisis une classe pour voir les résultats.')),
           _page(
-              '/enseignant/messages',
-              (_) => _aVenir(
-                  'Messages', 'Route de messagerie à ajouter au contrat.')),
-          _page(
-              '/enseignant/profil',
-              (_) => _aVenir('Profil',
-                  'Le profil vient de GET /moi, écran détaillé à prévoir.')),
+              '/enseignant/messages', (_) => const EcranMessagesEnseignant()),
+          _page('/enseignant/profil', (_) => const EcranProfilEnseignant()),
 
-          // Ministere (jamais de noms d'eleves)
+          // Ministère (jamais de noms d'élèves ni de contenu de messages)
           _page('/ministere/tableau_de_bord',
               (_) => const EcranTableauMinistere()),
-          _page(
-              '/ministere/politiques',
-              (_) => _aVenir('Politiques éducatives',
-                  'Aucune route de politiques dans le contrat v0.1.')),
           _page(
               '/ministere/etablissements', (_) => const EcranEtablissements()),
           _page(
@@ -128,10 +111,6 @@ final routeurProvider = Provider<GoRouter>((ref) {
               (state) => EcranDetailEtablissement(
                     etablissementId: state.pathParameters['id']!,
                   )),
-          _page(
-              '/ministere/enseignants',
-              (_) => _aVenir('Suivi des enseignants',
-                  'Indicateurs agrégés par enseignant : route à ajouter, sans données nominatives.')),
           _page('/ministere/eleves', (_) => const EcranElevesMinistere()),
           _page('/ministere/journal-acces',
               (_) => const EcranJournalAccesMinistere()),
@@ -141,7 +120,7 @@ final routeurProvider = Provider<GoRouter>((ref) {
           _page(
               '/ministere/parametres', (_) => const EcranParametresMinistere()),
 
-          // Etablissement : c'est lui qui cree les comptes des enseignants et des eleves
+          // Établissement : gestion des comptes, rapports, supervision des messages
           _page(
               '/etablissement/mon_etablissement',
               (_) => const EcranDetailEtablissement(pourSoi: true)),
@@ -159,6 +138,8 @@ final routeurProvider = Provider<GoRouter>((ref) {
                   titre: 'Gestion des élèves')),
           _page('/etablissement/rapports',
               (_) => const EcranRapportsEtablissement()),
+          _page('/etablissement/messages',
+              (_) => const EcranMessagesEtablissement()),
           _page('/etablissement/parametres',
               (_) => const EcranParametresEtablissement()),
         ],

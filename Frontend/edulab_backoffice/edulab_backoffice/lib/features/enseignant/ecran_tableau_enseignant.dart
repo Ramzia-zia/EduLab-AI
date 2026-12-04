@@ -1,9 +1,7 @@
-// Route : [AJOUT] GET /enseignant/tableau_de_bord (absente du contrat v0.1)
-// Les classes viennent de GET /classes (contrat).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/auth/session.dart';
 import '../../core/donnees/depot.dart';
@@ -32,7 +30,7 @@ class EcranTableauEnseignant extends ConsumerWidget {
           titre: 'Bonjour ${session?.nom ?? ''}',
           avec_salut: true,
           sous_titre:
-              'Gérez vos classes et suivez la progression de vos élèves.',
+              'Gérez vos classes, vos cours et suivez la progression de vos élèves.',
         ),
         GrilleStats(enfants: [
           TuileStat(
@@ -41,8 +39,8 @@ class EcranTableauEnseignant extends ConsumerWidget {
               valeur: '${d.nb_classes}'),
           TuileStat(
               icone: Icons.menu_book_outlined,
-              libelle: 'Mes cours',
-              valeur: d.nb_cours?.toString() ?? '—'),
+              libelle: 'Cours et exercices',
+              valeur: d.nb_cours?.toString() ?? 'Non disponible'),
           TuileStat(
               icone: Icons.person_outline,
               libelle: 'Mes élèves',
@@ -50,7 +48,9 @@ class EcranTableauEnseignant extends ConsumerWidget {
           TuileStat(
               icone: Icons.emoji_events_outlined,
               libelle: 'Score moyen',
-              valeur: '${d.taux_reussite.round()}%',
+              valeur: d.taux_reussite == null
+                  ? 'Non disponible'
+                  : '${d.taux_reussite!.round()}%',
               couleur: Couleurs.jaune),
         ]),
         Rangee2(
@@ -60,16 +60,22 @@ class EcranTableauEnseignant extends ConsumerWidget {
             titre: 'Mes classes',
             libelle_lien: 'Voir toutes',
             sur_lien: () => context.go('/enseignant/classes'),
-            enfant: Column(
-              children: [
-                for (var i = 0; i < d.classes.length; i++) ...[
-                  if (i > 0) const Divider(height: 1),
-                  _LigneClasse(
-                      classe: d.classes[i],
-                      couleur: _couleursClasses[i % _couleursClasses.length]),
-                ],
-              ],
-            ),
+            enfant: d.classes.isEmpty
+                ? const Text(
+                    'Aucune classe ne vous est encore rattachée.',
+                    style: TextStyle(color: Couleurs.texteDiscret),
+                  )
+                : Column(
+                    children: [
+                      for (var i = 0; i < d.classes.length; i++) ...[
+                        if (i > 0) const Divider(height: 1),
+                        _LigneClasse(
+                            classe: d.classes[i],
+                            couleur:
+                                _couleursClasses[i % _couleursClasses.length]),
+                      ],
+                    ],
+                  ),
           ),
           droite: Panneau(
             enfant: Column(
@@ -81,7 +87,7 @@ class EcranTableauEnseignant extends ConsumerWidget {
                 ),
                 const SizedBox(height: Espace.xs),
                 const Text(
-                    'Créez des expériences interactives pour rendre vos cours plus vivants !',
+                    'Publiez vos cours, exercices et simulations pour accompagner vos classes.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: Espace.s),
@@ -96,10 +102,15 @@ class EcranTableauEnseignant extends ConsumerWidget {
           titre: 'Activités récentes',
           libelle_lien: 'Voir tout',
           sur_lien: () => context.go('/enseignant/resultats'),
-          enfant: ListeActivites(lignes: [
-            for (final a in d.activites)
-              (icone: a.icone, texte: a.texte, quand: a.il_y_a),
-          ]),
+          enfant: d.activites.isEmpty
+              ? const Text(
+                  'Aucune activité récente enregistrée.',
+                  style: TextStyle(color: Couleurs.texteDiscret),
+                )
+              : ListeActivites(lignes: [
+                  for (final a in d.activites)
+                    (icone: a.icone, texte: a.texte, quand: a.il_y_a),
+                ]),
         ),
       ]),
     );

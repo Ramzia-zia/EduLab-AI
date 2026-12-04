@@ -1,4 +1,3 @@
-// Route : GET /classes/{id}/resultats (contrat v0.1, modele ResultatsClasse)
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +8,7 @@ import '../../core/theme/theme.dart';
 import '../../core/widgets/cartes.dart';
 import '../../core/widgets/etat.dart';
 
-/// Libelles lisibles pour les codes d'erreur du bilan (CONTRAT.md chapitre 5).
+/// Libellés lisibles pour les codes d'erreur du bilan (CONTRAT.md chapitre 5).
 const libelles_erreurs = {
   'depassement_equivalence': 'Équivalence dépassée',
   'erreur_volume_acide': 'Volume d\'acide incorrect',
@@ -57,12 +56,64 @@ class EcranResultatsClasse extends ConsumerWidget {
                 _Indicateur(
                   label: 'Score moyen',
                   value: r.score_moyen == null
-                      ? '—'
+                      ? 'Non disponible'
                       : '${r.score_moyen!.toStringAsFixed(1)}%',
                 ),
               ],
             ),
           ),
+        Panneau(
+          titre: 'Élèves de la classe',
+          enfant: r.eleves.isEmpty
+              ? const Text('Aucun élève inscrit dans cette classe.')
+              : LayoutBuilder(builder: (context, contraintes) {
+                  final compact = contraintes.maxWidth < Largeur.compact;
+                  return Column(
+                    children: [
+                      if (!compact)
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: Espace.xs),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: Text('Élève',
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: Couleurs.texteDiscret)),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Text('Expériences terminées',
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: Couleurs.texteDiscret)),
+                              ),
+                              Expanded(
+                                flex: 1,
+                                child: Text('Score moyen',
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: Couleurs.texteDiscret)),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Text('Dernière activité',
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: Couleurs.texteDiscret)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      for (var i = 0; i < r.eleves.length; i++) ...[
+                        if (i > 0 || !compact) const Divider(height: 1),
+                        _LigneEleve(eleve: r.eleves[i], compact: compact),
+                      ],
+                    ],
+                  );
+                }),
+        ),
         if (r.synthese)
           Panneau(
             titre: 'Résultats par expérience',
@@ -80,41 +131,32 @@ class EcranResultatsClasse extends ConsumerWidget {
                           ].join(' · ')),
                           trailing: Text(
                             bilan.score_moyen == null
-                                ? '—'
+                                ? 'Non disponible'
                                 : '${bilan.score_moyen!.toStringAsFixed(1)}%',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
                     ],
                   ),
           ),
-        if (!r.synthese) ...[
-          Panneau(
-            titre: 'Élèves',
-            enfant: Column(
-              children: [
-                for (var i = 0; i < r.eleves.length; i++) ...[
-                  if (i > 0) const Divider(height: 1),
-                  _LigneEleve(eleve: r.eleves[i]),
-                ],
-              ],
-            ),
-          ),
-          Panneau(
-            titre: 'Erreurs fréquentes',
-            enfant: Column(
-              children: [
-                for (final e in r.erreurs_frequentes)
-                  ListTile(
-                    minTileHeight: Taille.zoneTactile,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(libelles_erreurs[e.code] ?? e.code),
-                    trailing: Text('${e.nb}',
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
-                  ),
-              ],
-            ),
-          ),
-        ],
+        Panneau(
+          titre: 'Erreurs fréquentes',
+          enfant: r.erreurs_frequentes.isEmpty
+              ? const Text('Aucune erreur enregistrée pour cette classe.')
+              : Column(
+                  children: [
+                    for (final e in r.erreurs_frequentes)
+                      ListTile(
+                        minTileHeight: Taille.zoneTactile,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(libelles_erreurs[e.code] ?? e.code),
+                        trailing: Text('${e.nb}',
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                  ],
+                ),
+        ),
       ]),
     );
   }
@@ -139,14 +181,47 @@ class _Indicateur extends StatelessWidget {
 }
 
 class _LigneEleve extends StatelessWidget {
-  const _LigneEleve({required this.eleve});
+  const _LigneEleve({required this.eleve, required this.compact});
   final ResultatEleve eleve;
+  final bool compact;
+
+  String _dateTexte(DateTime? d) {
+    if (d == null) return 'Aucune activité';
+    final local = d.toLocal();
+    return '${local.day.toString().padLeft(2, '0')}/${local.month.toString().padLeft(2, '0')}/${local.year}';
+  }
 
   @override
   Widget build(BuildContext context) {
-    final d = eleve.derniere_activite;
-    final date =
-        '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+    final score = eleve.score_moyen == null
+        ? 'Non disponible'
+        : '${eleve.score_moyen!.toStringAsFixed(1)}%';
+    final date = _dateTexte(eleve.derniere_activite);
+    if (compact) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: Espace.xs),
+        child: Container(
+          padding: const EdgeInsets.all(Espace.s),
+          decoration: BoxDecoration(
+            color: Couleurs.carte,
+            borderRadius: BorderRadius.circular(Rayon.carte),
+            border: Border.all(color: Couleurs.bordure),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(eleve.nom,
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: Espace.xs / 2),
+              Text('${eleve.experiences_faites} expériences terminées'),
+              Text('Score moyen : $score'),
+              Text('Dernière activité : $date',
+                  style: const TextStyle(color: Couleurs.texteDiscret)),
+            ],
+          ),
+        ),
+      );
+    }
     return ConstrainedBox(
       constraints:
           const BoxConstraints(minHeight: Taille.zoneTactile + Espace.xs),
@@ -157,11 +232,9 @@ class _LigneEleve extends StatelessWidget {
             child: Text(eleve.nom,
                 style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
-          Expanded(
-              flex: 2, child: Text('${eleve.experiences_faites} expériences')),
-          Expanded(flex: 1, child: Text('${eleve.score_moyen}/100')),
-          if (MediaQuery.sizeOf(context).width >= Largeur.compact)
-            Expanded(flex: 2, child: Text(date)),
+          Expanded(flex: 2, child: Text('${eleve.experiences_faites}')),
+          Expanded(flex: 1, child: Text(score)),
+          Expanded(flex: 2, child: Text(date)),
         ],
       ),
     );
