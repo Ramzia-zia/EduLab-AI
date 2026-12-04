@@ -1,7 +1,37 @@
-// Doublures de test : dépôt en mémoire et faux serveur.
 import 'package:edulab_mobile/core/api_provisoire/api.dart';
 import 'package:edulab_mobile/core/api_provisoire/modeles.dart';
+import 'package:edulab_mobile/features/connexion/depot_session.dart';
 import 'package:edulab_mobile/features/horsligne/depot_local.dart';
+
+class DepotSessionMemoire implements DepotSession {
+  DepotSessionMemoire({
+    this.jetonInitial,
+    this.doitChanger = false,
+  }) : _jeton = jetonInitial;
+
+  final String? jetonInitial;
+  String? _jeton;
+  bool doitChanger;
+  int appelsDeconnexion = 0;
+
+  @override
+  String? get jeton => _jeton;
+
+  @override
+  bool get doitChangerMotDePasse => doitChanger;
+
+  @override
+  Future<void> connecter(String identifiant, String motDePasse) async {
+    _jeton = 'jeton-test';
+  }
+
+  @override
+  Future<void> deconnecter() async {
+    appelsDeconnexion++;
+    _jeton = null;
+    doitChanger = false;
+  }
+}
 
 class DepotMemoire implements DepotLocal {
   final tentatives = <String, Tentative>{};
@@ -69,12 +99,12 @@ class DepotMemoire implements DepotLocal {
 
   @override
   Future<int> appliquer(List<ResultatSync> resultats) async {
-    var n = 0;
+    var comptes = 0;
     for (final r in resultats) {
-      if (envoyes.add(r.id)) n++;
+      if (envoyes.add(r.id)) comptes++;
       if (r.statut == 'refuse') refuses[r.id] = r.code ?? 'refuse';
     }
-    return n;
+    return comptes;
   }
 
   @override
@@ -106,6 +136,25 @@ class FauxServeur implements ApiEdulab {
   final refuses = <String, String>{};
   bool horsLigne = false;
   int? coupureApresLots;
+
+  Profil? profilCourant;
+  List<ExperienceResume> catalogueExperiences = const [];
+  List<Tentative> tentativesListe = const [];
+  List<RessourceEleve> ressourcesListe = const [];
+  List<ExperienceOuverteEleve> ouvertesListe = const [];
+  List<EnseignantEleve> enseignantsListe = const [];
+  int totalNonLus = 0;
+  List<ConversationEleve> conversationsListe = const [];
+  final Map<String, FilConversationEleve> filsParId = {};
+  final List<String> urlsSigneesDemandees = [];
+  final List<(String convId, String contenu)> messagesEnvoyes = [];
+
+  Object? erreurRessources;
+  Object? erreurOuvertes;
+  Object? erreurNonLus;
+  Object? erreurConversations;
+  Object? erreurEnvoiMessage;
+  UrlSigneeEleve? urlSigneeReponse;
 
   @override
   Future<String> connecterParIdentifiant(
@@ -145,17 +194,191 @@ class FauxServeur implements ApiEdulab {
           source: 'ia');
 
   @override
-  Future<Profil> moi() async => throw UnimplementedError();
+  Future<Profil> moi() async {
+    if (profilCourant != null) return profilCourant!;
+    throw UnimplementedError();
+  }
+
   @override
   Future<List<ExperienceResume>> experiences(
-          {String? matiere, String? niveau}) async =>
-      throw UnimplementedError();
+      {String? matiere, String? niveau}) async {
+    return [
+      for (final e in catalogueExperiences)
+        if ((matiere == null || e.matiere == matiere) &&
+            (niveau == null || e.niveau == niveau))
+          e,
+    ];
+  }
+
   @override
   Future<ExperiencePack> pack(String id) async => throw UnimplementedError();
+
   @override
   Future<PageListe<Tentative>> tentatives(
           {int page = 1, int taille = 50}) async =>
-      throw UnimplementedError();
+      PageListe(
+        elements: tentativesListe,
+        page: page,
+        taille: taille,
+        total: tentativesListe.length,
+      );
+
+  @override
+  Future<PageListe<RessourceEleve>> ressourcesEleve({
+    String? type,
+    String? dossierId,
+    int page = 1,
+    int taille = 50,
+  }) async {
+    if (erreurRessources != null) throw erreurRessources!;
+    final filtrees = [
+      for (final r in ressourcesListe)
+        if ((type == null || r.type == type) &&
+            (dossierId == null || r.dossierId == dossierId))
+          r,
+    ];
+    final debut = (page - 1) * taille;
+    final tranche = filtrees.skip(debut).take(taille).toList();
+    return PageListe(
+      elements: tranche,
+      page: page,
+      taille: taille,
+      total: filtrees.length,
+    );
+  }
+
+  @override
+  Future<UrlSigneeEleve> urlSigneeFichier(String fichierId) async {
+    urlsSigneesDemandees.add(fichierId);
+    if (urlSigneeReponse != null) return urlSigneeReponse!;
+    return const UrlSigneeEleve(
+      url: 'https://storage.example.test/sign/doc.pdf',
+      expireDansS: 300,
+      nomOriginal: 'doc.pdf',
+      typeMime: 'application/pdf',
+    );
+  }
+
+  @override
+  Future<List<ExperienceOuverteEleve>> experiencesOuvertes(
+      {String? classeId}) async {
+    if (erreurOuvertes != null) throw erreurOuvertes!;
+    return [
+      for (final o in ouvertesListe)
+        if (classeId == null || o.classeId == classeId) o,
+    ];
+  }
+
+  @override
+  Future<List<EnseignantEleve>> enseignantsEleve() async => enseignantsListe;
+
+  @override
+  Future<int> nonLusMessages() async {
+    if (erreurNonLus != null) throw erreurNonLus!;
+    return totalNonLus;
+  }
+
+  @override
+  Future<PageListe<ConversationEleve>> conversations(
+      {int page = 1, int taille = 50}) async {
+    if (erreurConversations != null) throw erreurConversations!;
+    final debut = (page - 1) * taille;
+    final tranche = conversationsListe.skip(debut).take(taille).toList();
+    return PageListe(
+      elements: tranche,
+      page: page,
+      taille: taille,
+      total: conversationsListe.length,
+    );
+  }
+
+  @override
+  Future<ConversationEleve> creerConversation({
+    required String enseignantId,
+    String? titre,
+    String? messageInitial,
+  }) async {
+    final ens = enseignantsListe.firstWhere((e) => e.id == enseignantId);
+    final conv = ConversationEleve(
+      id: 'conv-creee-${conversationsListe.length + 1}',
+      etablissementId: 'etab-1',
+      enseignantId: enseignantId,
+      enseignantNom: ens.nomComplet,
+      destinataireType: 'eleve',
+      eleveId: 'eleve-1',
+      titre: titre,
+      dernierMessage: messageInitial,
+      dernierMessageLe: DateTime.utc(2026, 12, 4, 12),
+      nonLus: 0,
+    );
+    conversationsListe = [conv, ...conversationsListe];
+    filsParId[conv.id] = FilConversationEleve(
+      conversation: conv,
+      elements: [
+        if (messageInitial != null)
+          MessageEleve(
+            id: 'msg-init',
+            conversationId: conv.id,
+            auteurId: 'eleve-1',
+            auteurNom: 'Moi',
+            auteurRole: 'eleve',
+            contenu: messageInitial,
+            creeLe: DateTime.utc(2026, 12, 4, 12),
+          ),
+      ],
+      page: 1,
+      taille: 50,
+      total: messageInitial != null ? 1 : 0,
+    );
+    return conv;
+  }
+
+  @override
+  Future<FilConversationEleve> lireConversation(
+    String conversationId, {
+    int page = 1,
+    int taille = 50,
+  }) async {
+    final fil = filsParId[conversationId];
+    if (fil == null) {
+      throw const ErreurApi(
+        code: 'introuvable',
+        message: 'Conversation introuvable.',
+        statutHttp: 404,
+      );
+    }
+    if (fil.conversation.nonLus > 0 && totalNonLus >= fil.conversation.nonLus) {
+      totalNonLus -= fil.conversation.nonLus;
+    }
+    return fil;
+  }
+
+  @override
+  Future<MessageEleve> envoyerMessage(
+      String conversationId, String contenu) async {
+    if (erreurEnvoiMessage != null) throw erreurEnvoiMessage!;
+    messagesEnvoyes.add((conversationId, contenu));
+    final msg = MessageEleve(
+      id: 'msg-${messagesEnvoyes.length}',
+      conversationId: conversationId,
+      auteurId: 'eleve-1',
+      auteurNom: 'Moi',
+      auteurRole: 'eleve',
+      contenu: contenu,
+      creeLe: DateTime.utc(2026, 12, 4, 12, 5),
+    );
+    final existant = filsParId[conversationId];
+    if (existant != null) {
+      filsParId[conversationId] = FilConversationEleve(
+        conversation: existant.conversation,
+        elements: [...existant.elements, msg],
+        page: 1,
+        taille: 50,
+        total: existant.total + 1,
+      );
+    }
+    return msg;
+  }
 }
 
 Tentative tentativeTerminee(String id, DateTime debut) => Tentative(

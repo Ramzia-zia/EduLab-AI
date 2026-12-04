@@ -54,3 +54,19 @@ String libelleMateriel(String id) {
   final texte = id.replaceAll('_', ' ');
   return texte.isEmpty ? id : texte[0].toUpperCase() + texte.substring(1);
 }
+
+
+String formaterDateJour(DateTime date) {
+  final d = date.toLocal();
+  String deux(int n) => n.toString().padLeft(2, '0');
+  return '${deux(d.day)}/${deux(d.month)}/${d.year}';
+}
+
+String formaterTailleFichier(int octets) {
+  if (octets < 0) return 'Non disponible';
+  if (octets < 1024) return '$octets o';
+  if (octets < 1024 * 1024) {
+    return '${formaterNombre(octets / 1024, 1)} Ko';
+  }
+  return '${formaterNombre(octets / (1024 * 1024), 1)} Mo';
+}

@@ -3,14 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/accueil/ecran_accueil.dart';
-import '../../features/connexion/ecran_connexion.dart';
 import '../../features/connexion/ecran_changement_mot_de_passe.dart';
+import '../../features/connexion/ecran_connexion.dart';
 import '../../features/connexion/etat_session.dart';
+import '../../features/cours/ecran_cours.dart';
 import '../../features/experiences/ecran_experiences.dart';
 import '../../features/laboratoire/ecran_laboratoire.dart';
 import '../../features/matieres/ecran_matieres.dart';
+import '../../features/messages/ecran_messages.dart';
 import '../../features/profil/ecran_profil.dart';
-import '../../features/quiz/ecran_quiz.dart';
 import '../../features/resultat/ecran_resultat.dart';
 import '../widgets/coquille.dart';
 import '../widgets/vue_async.dart';
@@ -19,9 +20,10 @@ abstract final class Routes {
   static const demarrage = '/demarrage';
   static const connexion = '/connexion';
   static const accueil = '/accueil';
+  static const cours = '/cours';
   static const matieres = '/matieres';
   static const experiences = '/experiences';
-  static const quiz = '/quiz';
+  static const messages = '/messages';
   static const profil = '/profil';
   static String laboratoire(String experienceId) => '/laboratoire/$experienceId';
   static String resultat(String tentativeId) => '/resultat/$tentativeId';
@@ -73,10 +75,16 @@ final routeurProvider = Provider<GoRouter>((ref) {
         builder: (_, __, shell) => Coquille(shell: shell),
         branches: [
           StatefulShellBranch(routes: [
-            GoRoute(path: Routes.accueil, builder: (_, __) => const EcranAccueil()),
+            GoRoute(
+              path: Routes.accueil,
+              builder: (_, __) => const EcranAccueil(),
+            ),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: Routes.matieres, builder: (_, __) => const EcranMatieres()),
+            GoRoute(
+              path: Routes.cours,
+              builder: (_, __) => const EcranCours(),
+            ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
@@ -87,12 +95,22 @@ final routeurProvider = Provider<GoRouter>((ref) {
             ),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: Routes.quiz, builder: (_, __) => const EcranQuiz()),
+            GoRoute(
+              path: Routes.messages,
+              builder: (_, __) => const EcranMessages(),
+            ),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: Routes.profil, builder: (_, __) => const EcranProfil()),
+            GoRoute(
+              path: Routes.profil,
+              builder: (_, __) => const EcranProfil(),
+            ),
           ]),
         ],
+      ),
+      GoRoute(
+        path: Routes.matieres,
+        builder: (_, __) => const EcranMatieres(),
       ),
       GoRoute(
         path: '/laboratoire/:experienceId',

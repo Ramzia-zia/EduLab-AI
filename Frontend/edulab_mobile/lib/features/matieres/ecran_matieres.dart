@@ -1,6 +1,5 @@
 // Écran : lib/features/matieres/ecran_matieres.dart
 // Route appelée : GET /experiences (la progression est calculée avec le champ `etat`).
-// Il n'existe pas de route « matières » dans le contrat : proposition à valider.
 // États : chargement (cercle), vide (« Aucune matière »), erreur (message + réessayer).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,35 +17,47 @@ class EcranMatieres extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return VueAsync<List<ExperienceResume>>(
-      valeur: ref.watch(resumesProvider),
-      estVide: (l) => l.isEmpty,
-      messageVide: 'Aucune matière disponible pour le moment.',
-      iconeVide: Icons.menu_book_outlined,
-      onReessayer: () => ref.invalidate(resumesProvider),
-      donnees: (experiences) {
-        final matieres = {for (final e in experiences) e.matiere}.toList()..sort();
-        return ListView(
-          padding: const EdgeInsets.all(Espace.x3),
-          children: [
-            Semantics(
-              header: true,
-              child: Text('Matières',
-                  style: Theme.of(context).textTheme.headlineMedium),
-            ),
-            const SizedBox(height: Espace.x2),
-            for (final m in matieres)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Espace.x2),
-                child: _CarteMatiere(
-                  matiere: m,
-                  experiences:
-                      experiences.where((e) => e.matiere == m).toList(),
-                ),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Matières'),
+        leading: IconButton(
+          tooltip: 'Retour à l\'accueil',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go(Routes.accueil),
+        ),
+      ),
+      body: VueAsync<List<ExperienceResume>>(
+        valeur: ref.watch(resumesProvider),
+        estVide: (l) => l.isEmpty,
+        messageVide: 'Aucune matière disponible pour le moment.',
+        iconeVide: Icons.menu_book_outlined,
+        onReessayer: () => ref.invalidate(resumesProvider),
+        donnees: (experiences) {
+          final matieres = {for (final e in experiences) e.matiere}.toList()
+            ..sort();
+          return Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints:
+                  const BoxConstraints(maxWidth: Tailles.largeurContenu),
+              child: ListView(
+                padding: const EdgeInsets.all(Espace.x3),
+                children: [
+                  for (final m in matieres)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Espace.x2),
+                      child: _CarteMatiere(
+                        matiere: m,
+                        experiences:
+                            experiences.where((e) => e.matiere == m).toList(),
+                      ),
+                    ),
+                ],
               ),
-          ],
-        );
-      },
+            ),
+          );
+        },
+      ),
     );
   }
 }

@@ -1,5 +1,5 @@
 // COUCHE PROVISOIRE (voir modeles.dart) : implémente à la main les routes de
-// CONTRAT.md v0.1 chapitre 3. À remplacer par un adaptateur sur le client généré.
+// CONTRAT.md. À remplacer par un adaptateur sur le client généré.
 import 'dart:async';
 import 'dart:convert';
 
@@ -20,6 +20,34 @@ abstract interface class ApiEdulab {
   Future<PageListe<Tentative>> tentatives({int page = 1, int taille = 50});
   Future<AssistantReponse> assistant(
       AssistantDemande demande); // POST /assistant/question
+  Future<PageListe<RessourceEleve>> ressourcesEleve({
+    String? type,
+    String? dossierId,
+    int page = 1,
+    int taille = 50,
+  }); // GET /eleve/ressources
+  Future<UrlSigneeEleve> urlSigneeFichier(
+      String fichierId); // GET /ressources/fichiers/{fichier_id}/url
+  Future<List<ExperienceOuverteEleve>> experiencesOuvertes(
+      {String? classeId}); // GET /experiences/ouvertes
+  Future<List<EnseignantEleve>> enseignantsEleve(); // GET /eleve/enseignants
+  Future<int> nonLusMessages(); // GET /messages/non-lus
+  Future<PageListe<ConversationEleve>> conversations(
+      {int page = 1, int taille = 50}); // GET /messages/conversations
+  Future<ConversationEleve> creerConversation({
+    required String enseignantId,
+    String? titre,
+    String? messageInitial,
+  }); // POST /messages/conversations
+  Future<FilConversationEleve> lireConversation(
+    String conversationId, {
+    int page = 1,
+    int taille = 50,
+  }); // GET /messages/conversations/{id}
+  Future<MessageEleve> envoyerMessage(
+    String conversationId,
+    String contenu,
+  ); // POST /messages/conversations/{id}/messages
 }
 
 class ClientApiProvisoire implements ApiEdulab {
@@ -27,7 +55,7 @@ class ClientApiProvisoire implements ApiEdulab {
     required this.urlBase,
     required this.jeton,
     http.Client? client,
-    this.delai = const Duration(seconds: 45),
+    this.delai = const Duration(seconds: 65),
   }) : _client = client ?? http.Client();
 
   final String urlBase;
@@ -84,6 +112,23 @@ class ClientApiProvisoire implements ApiEdulab {
   // « liste d'X » : le contrat montre aussi l'enveloppe {elements,...} pour les listes.
   List<dynamic> _elements(dynamic json) =>
       json is List ? json : (json as Map<String, dynamic>)['elements'] as List;
+
+  PageListe<T> _pageListe<T>(
+    dynamic json,
+    T Function(Map<String, dynamic>) parseur, {
+    required int pageDefaut,
+    required int tailleDefaut,
+  }) {
+    final liste = _elements(json);
+    final enveloppe =
+        json is Map<String, dynamic> ? json : const <String, dynamic>{};
+    return PageListe(
+      elements: [for (final item in liste) parseur(item as Map<String, dynamic>)],
+      page: (enveloppe['page'] as num?)?.toInt() ?? pageDefaut,
+      taille: (enveloppe['taille'] as num?)?.toInt() ?? tailleDefaut,
+      total: (enveloppe['total'] as num?)?.toInt() ?? liste.length,
+    );
+  }
 
   @override
   Future<String> connecterParIdentifiant(
@@ -198,16 +243,11 @@ class ClientApiProvisoire implements ApiEdulab {
       {int page = 1, int taille = 50}) async {
     final json = await _appeler('GET', '/tentatives',
         requete: {'page': '$page', 'taille': '$taille'});
-    final liste = _elements(json);
-    final enveloppe =
-        json is Map<String, dynamic> ? json : const <String, dynamic>{};
-    return PageListe(
-      elements: [
-        for (final t in liste) Tentative.fromJson(t as Map<String, dynamic>)
-      ],
-      page: enveloppe['page'] as int? ?? page,
-      taille: enveloppe['taille'] as int? ?? taille,
-      total: enveloppe['total'] as int? ?? liste.length,
+    return _pageListe(
+      json,
+      Tentative.fromJson,
+      pageDefaut: page,
+      tailleDefaut: taille,
     );
   }
 
@@ -217,4 +257,118 @@ class ClientApiProvisoire implements ApiEdulab {
         await _appeler('POST', '/assistant/question', corps: demande.toJson())
             as Map<String, dynamic>,
       );
+
+  @override
+  Future<PageListe<RessourceEleve>> ressourcesEleve({
+    String? type,
+    String? dossierId,
+    int page = 1,
+    int taille = 50,
+  }) async {
+    final json = await _appeler('GET', '/eleve/ressources', requete: {
+      if (type != null) 'type': type,
+      if (dossierId != null) 'dossier_id': dossierId,
+      'page': '$page',
+      'taille': '$taille',
+    });
+    return _pageListe(
+      json,
+      RessourceEleve.fromJson,
+      pageDefaut: page,
+      tailleDefaut: taille,
+    );
+  }
+
+  @override
+  Future<UrlSigneeEleve> urlSigneeFichier(String fichierId) async =>
+      UrlSigneeEleve.fromJson(
+        await _appeler('GET', '/ressources/fichiers/$fichierId/url')
+            as Map<String, dynamic>,
+      );
+
+  @override
+  Future<List<ExperienceOuverteEleve>> experiencesOuvertes(
+      {String? classeId}) async {
+    final json = await _appeler('GET', '/experiences/ouvertes', requete: {
+      if (classeId != null) 'classe_id': classeId,
+    });
+    return [
+      for (final item in _elements(json))
+        ExperienceOuverteEleve.fromJson(item as Map<String, dynamic>),
+    ];
+  }
+
+  @override
+  Future<List<EnseignantEleve>> enseignantsEleve() async {
+    final json = await _appeler('GET', '/eleve/enseignants');
+    return [
+      for (final item in _elements(json))
+        EnseignantEleve.fromJson(item as Map<String, dynamic>),
+    ];
+  }
+
+  @override
+  Future<int> nonLusMessages() async {
+    final json =
+        await _appeler('GET', '/messages/non-lus') as Map<String, dynamic>;
+    return (json['total_non_lus'] as num?)?.toInt() ?? 0;
+  }
+
+  @override
+  Future<PageListe<ConversationEleve>> conversations(
+      {int page = 1, int taille = 50}) async {
+    final json = await _appeler('GET', '/messages/conversations',
+        requete: {'page': '$page', 'taille': '$taille'});
+    return _pageListe(
+      json,
+      ConversationEleve.fromJson,
+      pageDefaut: page,
+      tailleDefaut: taille,
+    );
+  }
+
+  @override
+  Future<ConversationEleve> creerConversation({
+    required String enseignantId,
+    String? titre,
+    String? messageInitial,
+  }) async {
+    final json = await _appeler(
+      'POST',
+      '/messages/conversations',
+      corps: {
+        'destinataire_type': 'eleve',
+        'enseignant_id': enseignantId,
+        if (titre != null && titre.trim().isNotEmpty) 'titre': titre.trim(),
+        if (messageInitial != null && messageInitial.trim().isNotEmpty)
+          'message_initial': messageInitial.trim(),
+      },
+    ) as Map<String, dynamic>;
+    return ConversationEleve.fromJson(json);
+  }
+
+  @override
+  Future<FilConversationEleve> lireConversation(
+    String conversationId, {
+    int page = 1,
+    int taille = 50,
+  }) async {
+    final json = await _appeler(
+      'GET',
+      '/messages/conversations/$conversationId',
+      requete: {'page': '$page', 'taille': '$taille'},
+    ) as Map<String, dynamic>;
+    return FilConversationEleve.fromJson(json);
+  }
+
+  @override
+  Future<MessageEleve> envoyerMessage(
+      String conversationId, String contenu) async {
+    final json = await _appeler(
+      'POST',
+      '/messages/conversations/$conversationId/messages',
+      corps: {'contenu': contenu},
+    ) as Map<String, dynamic>;
+    return MessageEleve.fromJson(json);
+  }
 }

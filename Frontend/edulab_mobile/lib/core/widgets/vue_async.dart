@@ -4,10 +4,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api_provisoire/modeles.dart';
 import '../theme/theme.dart';
 
+bool estErreurSessionExpiree(Object erreur) =>
+    erreur is ErreurApi &&
+    (erreur.statutHttp == 401 || erreur.code == 'non_authentifie');
+
 String messageErreur(Object erreur) => switch (erreur) {
-      ErreurApi(:final message) => message,
+      ErreurApi(:final message, :final code, :final statutHttp)
+          when statutHttp == 401 || code == 'non_authentifie' =>
+        message.contains('incorrect')
+            ? message
+            : 'Ta session a expiré. Reconnecte-toi.',
+      ErreurApi(:final statutHttp, :final code, :final message)
+          when statutHttp == 403 || code == 'acces_refuse' || code == 'interdit' =>
+        message.isNotEmpty
+            ? message
+            : 'Accès refusé. Tu n\'as pas accès à ce contenu.',
+      ErreurApi(:final statutHttp) when statutHttp != null && statutHttp >= 500 =>
+        'Le serveur rencontre un problème. Réessaie dans un instant.',
+      ErreurApi(:final message) when message.isNotEmpty => message,
+      ErreurApi() => 'Impossible de traiter la demande. Réessaie.',
       ErreurReseau(:final message) =>
-        message ?? 'Pas de connexion. Réessaie quand tu as du réseau.',
+        message ?? 'Tu es hors connexion. Vérifie ton réseau puis réessaie.',
       _ => 'Une erreur est survenue. Réessaie.',
     };
 
@@ -55,10 +72,16 @@ class EtatVide extends StatelessWidget {
 }
 
 class EtatErreur extends StatelessWidget {
-  const EtatErreur({super.key, required this.message, this.onReessayer});
+  const EtatErreur({
+    super.key,
+    required this.message,
+    this.onReessayer,
+    this.actionSecondaire,
+  });
 
   final String message;
   final VoidCallback? onReessayer;
+  final Widget? actionSecondaire;
 
   @override
   Widget build(BuildContext context) {
@@ -77,11 +100,20 @@ class EtatErreur extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyLarge),
             ),
-            if (onReessayer != null) ...[
+            if (onReessayer != null || actionSecondaire != null) ...[
               const SizedBox(height: Espace.x2),
-              OutlinedButton(
-                onPressed: onReessayer,
-                child: const Text('Réessayer'),
+              Wrap(
+                spacing: Espace.x2,
+                runSpacing: Espace.x1,
+                alignment: WrapAlignment.center,
+                children: [
+                  if (onReessayer != null)
+                    OutlinedButton(
+                      onPressed: onReessayer,
+                      child: const Text('Réessayer'),
+                    ),
+                  if (actionSecondaire != null) actionSecondaire!,
+                ],
               ),
             ],
           ],

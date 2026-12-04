@@ -12,18 +12,27 @@ class Profil {
     required this.nom,
     required this.role,
     this.etablissementId,
+    this.identifiant,
+    this.etablissementNom,
+    this.doitChangerMotDePasse = false,
   });
 
   final String id;
   final String nom;
   final String role;
   final String? etablissementId;
+  final String? identifiant;
+  final String? etablissementNom;
+  final bool doitChangerMotDePasse;
 
   factory Profil.fromJson(Map<String, dynamic> j) => Profil(
         id: j['id'] as String,
         nom: j['nom'] as String,
         role: j['role'] as String,
         etablissementId: j['etablissement_id'] as String?,
+        identifiant: j['identifiant'] as String?,
+        etablissementNom: j['etablissement_nom'] as String?,
+        doitChangerMotDePasse: j['doit_changer_mot_de_passe'] == true,
       );
 
   Map<String, dynamic> toJson() => {
@@ -31,6 +40,9 @@ class Profil {
         'nom': nom,
         'role': role,
         'etablissement_id': etablissementId,
+        if (identifiant != null) 'identifiant': identifiant,
+        if (etablissementNom != null) 'etablissement_nom': etablissementNom,
+        'doit_changer_mot_de_passe': doitChangerMotDePasse,
       };
 }
 
@@ -332,4 +344,314 @@ class ErreurReseau implements Exception {
 
   @override
   String toString() => message ?? 'ErreurReseau';
+}
+
+
+DateTime? _dateOuNull(Object? v) =>
+    v is String && v.isNotEmpty ? DateTime.parse(v).toUtc() : null;
+
+class ClasseRessourceEleve {
+  const ClasseRessourceEleve({
+    required this.id,
+    required this.nom,
+    required this.niveau,
+  });
+
+  final String id;
+  final String nom;
+  final String niveau;
+
+  factory ClasseRessourceEleve.fromJson(Map<String, dynamic> j) =>
+      ClasseRessourceEleve(
+        id: j['id'] as String,
+        nom: j['nom'] as String,
+        niveau: j['niveau'] as String? ?? '',
+      );
+}
+
+class FichierRessourceEleve {
+  const FichierRessourceEleve({
+    required this.id,
+    required this.ressourceId,
+    required this.nomOriginal,
+    required this.typeMime,
+    required this.tailleOctets,
+    this.creeLe,
+  });
+
+  final String id;
+  final String ressourceId;
+  final String nomOriginal;
+  final String typeMime;
+  final int tailleOctets;
+  final DateTime? creeLe;
+
+  factory FichierRessourceEleve.fromJson(Map<String, dynamic> j) =>
+      FichierRessourceEleve(
+        id: j['id'] as String,
+        ressourceId: j['ressource_id'] as String,
+        nomOriginal: j['nom_original'] as String,
+        typeMime: j['type_mime'] as String? ?? 'application/octet-stream',
+        tailleOctets: (j['taille_octets'] as num?)?.toInt() ?? 0,
+        creeLe: _dateOuNull(j['cree_le']),
+      );
+}
+
+class RessourceEleve {
+  const RessourceEleve({
+    required this.id,
+    required this.etablissementId,
+    required this.enseignantId,
+    this.dossierId,
+    this.dossierNom,
+    this.enseignantNom,
+    required this.type,
+    required this.titre,
+    this.consigne,
+    this.dateLimite,
+    this.experienceId,
+    this.classes = const [],
+    this.fichiers = const [],
+    this.creeLe,
+    this.modifieLe,
+  });
+
+  final String id;
+  final String etablissementId;
+  final String enseignantId;
+  final String? dossierId;
+  final String? dossierNom;
+  final String? enseignantNom;
+  final String type; // cours | exercice
+  final String titre;
+  final String? consigne;
+  final DateTime? dateLimite;
+  final String? experienceId;
+  final List<ClasseRessourceEleve> classes;
+  final List<FichierRessourceEleve> fichiers;
+  final DateTime? creeLe;
+  final DateTime? modifieLe;
+
+  factory RessourceEleve.fromJson(Map<String, dynamic> j) => RessourceEleve(
+        id: j['id'] as String,
+        etablissementId: j['etablissement_id'] as String,
+        enseignantId: j['enseignant_id'] as String,
+        dossierId: j['dossier_id'] as String?,
+        dossierNom: j['dossier_nom'] as String?,
+        enseignantNom: j['enseignant_nom'] as String?,
+        type: j['type'] as String,
+        titre: j['titre'] as String,
+        consigne: j['consigne'] as String?,
+        dateLimite: _dateOuNull(j['date_limite']),
+        experienceId: j['experience_id'] as String?,
+        classes: [
+          for (final c in (j['classes'] as List? ?? const []))
+            ClasseRessourceEleve.fromJson(c as Map<String, dynamic>),
+        ],
+        fichiers: [
+          for (final f in (j['fichiers'] as List? ?? const []))
+            FichierRessourceEleve.fromJson(f as Map<String, dynamic>),
+        ],
+        creeLe: _dateOuNull(j['cree_le']),
+        modifieLe: _dateOuNull(j['modifie_le']),
+      );
+}
+
+class UrlSigneeEleve {
+  const UrlSigneeEleve({
+    required this.url,
+    required this.expireDansS,
+    required this.nomOriginal,
+    required this.typeMime,
+  });
+
+  final String url;
+  final int expireDansS;
+  final String nomOriginal;
+  final String typeMime;
+
+  factory UrlSigneeEleve.fromJson(Map<String, dynamic> j) => UrlSigneeEleve(
+        url: j['url'] as String,
+        expireDansS: (j['expire_dans_s'] as num?)?.toInt() ?? 300,
+        nomOriginal: j['nom_original'] as String? ?? 'document',
+        typeMime: j['type_mime'] as String? ?? 'application/octet-stream',
+      );
+}
+
+class ExperienceOuverteEleve {
+  const ExperienceOuverteEleve({
+    required this.id,
+    required this.experienceId,
+    required this.classeId,
+    this.classeNom,
+    required this.enseignantId,
+    this.titre,
+    this.matiere,
+    this.niveau,
+    this.version,
+    this.ouvertLe,
+  });
+
+  final String id;
+  final String experienceId;
+  final String classeId;
+  final String? classeNom;
+  final String enseignantId;
+  final String? titre;
+  final String? matiere;
+  final String? niveau;
+  final int? version;
+  final DateTime? ouvertLe;
+
+  factory ExperienceOuverteEleve.fromJson(Map<String, dynamic> j) =>
+      ExperienceOuverteEleve(
+        id: j['id'] as String,
+        experienceId: j['experience_id'] as String,
+        classeId: j['classe_id'] as String,
+        classeNom: j['classe_nom'] as String?,
+        enseignantId: j['enseignant_id'] as String,
+        titre: j['titre'] as String?,
+        matiere: j['matiere'] as String?,
+        niveau: j['niveau'] as String?,
+        version: (j['version'] as num?)?.toInt(),
+        ouvertLe: _dateOuNull(j['ouvert_le']),
+      );
+}
+
+class EnseignantEleve {
+  const EnseignantEleve({
+    required this.id,
+    required this.nomComplet,
+    required this.classeId,
+    required this.classeNom,
+  });
+
+  final String id;
+  final String nomComplet;
+  final String classeId;
+  final String classeNom;
+
+  factory EnseignantEleve.fromJson(Map<String, dynamic> j) => EnseignantEleve(
+        id: j['id'] as String,
+        nomComplet: j['nom_complet'] as String,
+        classeId: j['classe_id'] as String,
+        classeNom: j['classe_nom'] as String,
+      );
+}
+
+class ConversationEleve {
+  const ConversationEleve({
+    required this.id,
+    required this.etablissementId,
+    required this.enseignantId,
+    this.enseignantNom,
+    required this.destinataireType,
+    this.classeId,
+    this.classeNom,
+    this.eleveId,
+    this.eleveNom,
+    this.titre,
+    this.dernierMessage,
+    this.dernierMessageLe,
+    this.nonLus = 0,
+    this.creeLe,
+    this.modifieLe,
+  });
+
+  final String id;
+  final String etablissementId;
+  final String enseignantId;
+  final String? enseignantNom;
+  final String destinataireType; // classe | eleve
+  final String? classeId;
+  final String? classeNom;
+  final String? eleveId;
+  final String? eleveNom;
+  final String? titre;
+  final String? dernierMessage;
+  final DateTime? dernierMessageLe;
+  final int nonLus;
+  final DateTime? creeLe;
+  final DateTime? modifieLe;
+
+  bool get estAnnonceClasse => destinataireType == 'classe';
+
+  factory ConversationEleve.fromJson(Map<String, dynamic> j) =>
+      ConversationEleve(
+        id: j['id'] as String,
+        etablissementId: j['etablissement_id'] as String,
+        enseignantId: j['enseignant_id'] as String,
+        enseignantNom: j['enseignant_nom'] as String?,
+        destinataireType: j['destinataire_type'] as String,
+        classeId: j['classe_id'] as String?,
+        classeNom: j['classe_nom'] as String?,
+        eleveId: j['eleve_id'] as String?,
+        eleveNom: j['eleve_nom'] as String?,
+        titre: j['titre'] as String?,
+        dernierMessage: j['dernier_message'] as String?,
+        dernierMessageLe: _dateOuNull(j['dernier_message_le']),
+        nonLus: (j['non_lus'] as num?)?.toInt() ?? 0,
+        creeLe: _dateOuNull(j['cree_le']),
+        modifieLe: _dateOuNull(j['modifie_le']),
+      );
+}
+
+class MessageEleve {
+  const MessageEleve({
+    required this.id,
+    required this.conversationId,
+    required this.auteurId,
+    this.auteurNom,
+    required this.auteurRole,
+    required this.contenu,
+    this.creeLe,
+  });
+
+  final String id;
+  final String conversationId;
+  final String auteurId;
+  final String? auteurNom;
+  final String auteurRole; // enseignant | eleve
+  final String contenu;
+  final DateTime? creeLe;
+
+  factory MessageEleve.fromJson(Map<String, dynamic> j) => MessageEleve(
+        id: j['id'] as String,
+        conversationId: j['conversation_id'] as String,
+        auteurId: j['auteur_id'] as String,
+        auteurNom: j['auteur_nom'] as String?,
+        auteurRole: j['auteur_role'] as String,
+        contenu: j['contenu'] as String,
+        creeLe: _dateOuNull(j['cree_le']),
+      );
+}
+
+class FilConversationEleve {
+  const FilConversationEleve({
+    required this.conversation,
+    required this.elements,
+    required this.page,
+    required this.taille,
+    required this.total,
+  });
+
+  final ConversationEleve conversation;
+  final List<MessageEleve> elements;
+  final int page;
+  final int taille;
+  final int total;
+
+  factory FilConversationEleve.fromJson(Map<String, dynamic> j) =>
+      FilConversationEleve(
+        conversation: ConversationEleve.fromJson(
+          j['conversation'] as Map<String, dynamic>,
+        ),
+        elements: [
+          for (final m in (j['elements'] as List? ?? const []))
+            MessageEleve.fromJson(m as Map<String, dynamic>),
+        ],
+        page: (j['page'] as num?)?.toInt() ?? 1,
+        taille: (j['taille'] as num?)?.toInt() ?? 50,
+        total: (j['total'] as num?)?.toInt() ?? 0,
+      );
 }

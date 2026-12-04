@@ -33,75 +33,91 @@ class EcranProfil extends ConsumerWidget {
     final enAttente = ref.watch(enAttenteProvider).valueOrNull ?? 0;
     final historique = ref.watch(historiqueProvider);
 
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.all(Espace.x3),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              Semantics(
-                header: true,
-                child: Text('Profil', style: theme.textTheme.headlineMedium),
-              ),
-              const SizedBox(height: Espace.x2),
-              Carte(
-                child: Row(
-                  children: [
-                    const Icon(Icons.person_outline,
-                        size: Tailles.iconeGrande, color: Couleurs.teal),
-                    const SizedBox(width: Espace.x2),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(profil?.nom ?? 'Profil inconnu',
-                              style: theme.textTheme.titleMedium),
-                          Text('Élève', style: theme.textTheme.bodySmall),
-                        ],
-                      ),
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: Tailles.largeurContenu),
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.all(Espace.x3),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  Semantics(
+                    header: true,
+                    child: Text('Profil', style: theme.textTheme.headlineMedium),
+                  ),
+                  const SizedBox(height: Espace.x2),
+                  Carte(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.person_outline,
+                            size: Tailles.iconeGrande, color: Couleurs.teal),
+                        const SizedBox(width: Espace.x2),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(profil?.nom ?? 'Non disponible',
+                                  style: theme.textTheme.titleMedium),
+                              Text('Élève', style: theme.textTheme.bodySmall),
+                              const SizedBox(height: Espace.x1 / 2),
+                              Text(
+                                'Identifiant : ${profil?.identifiant ?? 'Non disponible'}',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              Text(
+                                'Établissement : ${profil?.etablissementNom ?? 'Non disponible'}',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: Espace.x2),
-              Carte(
-                couleur: Couleurs.fondTeal,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(enAttente == 0
-                          ? 'Tout est envoyé.'
-                          : '$enAttente éléments en attente d\'envoi.'),
+                  ),
+                  const SizedBox(height: Espace.x2),
+                  Carte(
+                    couleur: Couleurs.fondTeal,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(enAttente == 0
+                              ? 'Tout est envoyé.'
+                              : '$enAttente éléments en attente d\'envoi.'),
+                        ),
+                        OutlinedButton(
+                          onPressed: enAttente == 0
+                              ? null
+                              : () => ref.read(synchroniserProvider)(),
+                          child: const Text('Envoyer'),
+                        ),
+                      ],
                     ),
-                    OutlinedButton(
-                      onPressed: enAttente == 0
-                          ? null
-                          : () => ref.read(synchroniserProvider)(),
-                      child: const Text('Envoyer'),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: Espace.x3),
+                  Semantics(
+                    header: true,
+                    child: Text('Historique', style: theme.textTheme.titleLarge),
+                  ),
+                  const SizedBox(height: Espace.x1),
+                ]),
               ),
-              const SizedBox(height: Espace.x3),
-              Semantics(
-                header: true,
-                child: Text('Historique', style: theme.textTheme.titleLarge),
-              ),
-              const SizedBox(height: Espace.x1),
-            ]),
-          ),
-        ),
-        ..._historique(context, ref, historique),
-        SliverPadding(
-          padding: const EdgeInsets.all(Espace.x3),
-          sliver: SliverToBoxAdapter(
-            child: OutlinedButton(
-              onPressed: () => ref.read(sessionProvider.notifier).deconnecter(),
-              child: const Text('Se déconnecter'),
             ),
-          ),
+            ..._historique(context, ref, historique),
+            SliverPadding(
+              padding: const EdgeInsets.all(Espace.x3),
+              sliver: SliverToBoxAdapter(
+                child: OutlinedButton(
+                  onPressed: () =>
+                      ref.read(sessionProvider.notifier).deconnecter(),
+                  child: const Text('Se déconnecter'),
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
@@ -131,7 +147,8 @@ class EcranProfil extends ConsumerWidget {
               child: SizedBox(
                 height: Espace.x8 * 3,
                 child: EtatVide(
-                  message: 'Aucune tentative pour le moment. Fais une expérience !',
+                  message:
+                      'Aucune tentative pour le moment. Fais une expérience !',
                   icone: Icons.history,
                 ),
               ),
@@ -160,7 +177,8 @@ class _LigneTentative extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final score = tentative.score == null ? '' : ', score ${tentative.score} sur 100';
+    final score =
+        tentative.score == null ? '' : ', score ${tentative.score} sur 100';
     return Padding(
       padding: const EdgeInsets.only(bottom: Espace.x1),
       child: Semantics(

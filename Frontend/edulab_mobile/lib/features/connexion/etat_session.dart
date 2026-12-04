@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api_provisoire/modeles.dart';
 import '../../core/fournisseurs.dart';
 
+/// Message informatif affiché sur l'écran de connexion (ex. après changement de mot de passe).
+final messageConnexionProvider = StateProvider<String?>((ref) => null);
+
 /// null = personne de connecté.
 final sessionProvider =
     AsyncNotifierProvider<SessionNotifier, Profil?>(SessionNotifier.new);
@@ -20,7 +23,10 @@ class SessionNotifier extends AsyncNotifier<Profil?> {
       // Hors-ligne : on garde le dernier profil connu.
       return depot.lireProfil();
     } on ErreurApi catch (e) {
-      if (e.code == 'non_authentifie') return null;
+      if (e.code == 'non_authentifie' || e.code == 'acces_refuse') {
+        await ref.read(depotSessionProvider).deconnecter();
+        return null;
+      }
       return depot.lireProfil();
     }
   }
@@ -46,20 +52,30 @@ class SessionNotifier extends AsyncNotifier<Profil?> {
       );
     }
     await ref.read(depotLocalProvider).sauverProfil(profil);
+    ref.read(messageConnexionProvider.notifier).state = null;
     state = AsyncData(profil);
   }
 
   bool get doitChangerMotDePasse =>
-      ref.read(depotSessionProvider).doitChangerMotDePasse;
+      ref.read(depotSessionProvider).doitChangerMotDePasse ||
+      (state.valueOrNull?.doitChangerMotDePasse ?? false);
 
   Future<void> deconnecter() async {
-    await ref.read(depotSessionProvider).deconnecter();
-    state = const AsyncData(null);
+    try {
+      await ref.read(depotSessionProvider).deconnecter();
+    } finally {
+      state = const AsyncData(null);
+    }
   }
 
   Future<void> changerMotDePasseInitial(String nouveauMotDePasse) async {
     await ref.read(apiProvider).changerMotDePasseInitial(nouveauMotDePasse);
-    state = const AsyncData(null);
-    await ref.read(depotSessionProvider).deconnecter();
+    ref.read(messageConnexionProvider.notifier).state =
+        'Mot de passe modifié, reconnecte-toi avec ton nouveau mot de passe.';
+    try {
+      await ref.read(depotSessionProvider).deconnecter();
+    } finally {
+      state = const AsyncData(null);
+    }
   }
 }

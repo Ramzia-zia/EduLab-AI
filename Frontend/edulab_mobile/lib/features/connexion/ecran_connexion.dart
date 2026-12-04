@@ -54,6 +54,7 @@ class _EtatEcranConnexion extends ConsumerState<EcranConnexion> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final messageConnexion = ref.watch(messageConnexionProvider);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -95,6 +96,24 @@ class _EtatEcranConnexion extends ConsumerState<EcranConnexion> {
                     Text('Explore les sciences à ton rythme, en classe comme à la maison.',
                         style: theme.textTheme.bodySmall),
                     const SizedBox(height: Espace.x3),
+                    if (messageConnexion != null) ...[
+                      Semantics(
+                        liveRegion: true,
+                        child: Carte(
+                          couleur: Couleurs.fondTeal,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(Icons.check_circle_outline,
+                                  color: Couleurs.teal),
+                              const SizedBox(width: Espace.x2),
+                              Expanded(child: Text(messageConnexion)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: Espace.x2),
+                    ],
                     Carte(
                       padding: const EdgeInsets.all(Espace.x3),
                       child: Column(

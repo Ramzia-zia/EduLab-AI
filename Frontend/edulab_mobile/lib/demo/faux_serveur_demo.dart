@@ -101,6 +101,72 @@ class ApiDemo implements ApiEdulab {
     return AssistantReponse(
         reponse: _indices[n - 1], niveauIndice: n, source: 'regles');
   }
+
+  @override
+  Future<PageListe<RessourceEleve>> ressourcesEleve({
+    String? type,
+    String? dossierId,
+    int page = 1,
+    int taille = 50,
+  }) async =>
+      PageListe(elements: const [], page: page, taille: taille, total: 0);
+
+  @override
+  Future<UrlSigneeEleve> urlSigneeFichier(String fichierId) async =>
+      throw const ErreurApi(
+        code: 'introuvable',
+        message: 'Aucun fichier disponible dans le mode démonstration.',
+        statutHttp: 404,
+      );
+
+  @override
+  Future<List<ExperienceOuverteEleve>> experiencesOuvertes(
+          {String? classeId}) async =>
+      const [];
+
+  @override
+  Future<List<EnseignantEleve>> enseignantsEleve() async => const [];
+
+  @override
+  Future<int> nonLusMessages() async => 0;
+
+  @override
+  Future<PageListe<ConversationEleve>> conversations(
+          {int page = 1, int taille = 50}) async =>
+      PageListe(elements: const [], page: page, taille: taille, total: 0);
+
+  @override
+  Future<ConversationEleve> creerConversation({
+    required String enseignantId,
+    String? titre,
+    String? messageInitial,
+  }) async =>
+      throw const ErreurApi(
+        code: 'acces_refuse',
+        message: 'Envoi impossible en mode démonstration.',
+        statutHttp: 403,
+      );
+
+  @override
+  Future<FilConversationEleve> lireConversation(
+    String conversationId, {
+    int page = 1,
+    int taille = 50,
+  }) async =>
+      throw const ErreurApi(
+        code: 'introuvable',
+        message: 'Conversation introuvable.',
+        statutHttp: 404,
+      );
+
+  @override
+  Future<MessageEleve> envoyerMessage(
+          String conversationId, String contenu) async =>
+      throw const ErreurApi(
+        code: 'acces_refuse',
+        message: 'Envoi impossible en mode démonstration.',
+        statutHttp: 403,
+      );
 }
 
 class DepotDemo implements DepotLocal {

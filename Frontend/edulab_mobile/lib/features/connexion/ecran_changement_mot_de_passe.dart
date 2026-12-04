@@ -32,6 +32,7 @@ class _EtatChangementMotDePasse
 
   Future<void> _envoyer() async {
     if (!(_cle.currentState?.validate() ?? false)) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _enCours = true;
       _erreur = null;
@@ -92,10 +93,15 @@ class _EtatChangementMotDePasse
                                     : Icons.visibility_off_outlined),
                               ),
                             ),
-                            validator: (valeur) =>
-                                valeur == null || valeur.length < 12
-                                    ? 'Le mot de passe doit contenir au moins 12 caractères.'
-                                    : null,
+                            validator: (valeur) {
+                              if (valeur == null || valeur.length < 12) {
+                                return 'Le mot de passe doit contenir au moins 12 caractères.';
+                              }
+                              if (valeur.length > 128) {
+                                return 'Le mot de passe ne doit pas dépasser 128 caractères.';
+                              }
+                              return null;
+                            },
                           ),
                           const SizedBox(height: Espace.x2),
                           TextFormField(
@@ -126,6 +132,15 @@ class _EtatChangementMotDePasse
                                         strokeWidth: Tailles.trait),
                                   )
                                 : const Text('Enregistrer le mot de passe'),
+                          ),
+                          const SizedBox(height: Espace.x1),
+                          TextButton(
+                            onPressed: _enCours
+                                ? null
+                                : () => ref
+                                    .read(sessionProvider.notifier)
+                                    .deconnecter(),
+                            child: const Text('Retour à la connexion'),
                           ),
                         ],
                       ),

@@ -57,7 +57,7 @@ class _Corps extends StatelessWidget {
       );
 
   String _valeur(Object? valeur) {
-    if (valeur == null) return '—';
+    if (valeur == null) return 'Non disponible';
     if (valeur is num) return formaterNombre(valeur.toDouble(), 2);
     if (valeur is Map || valeur is List) {
       return const JsonEncoder.withIndent('  ').convert(valeur);
@@ -111,13 +111,13 @@ class _Corps extends StatelessWidget {
             ),
             const SizedBox(height: Espace.x3),
             FilledButton(
-              onPressed: () => context.go(Routes.quiz),
-              child: const Text('Passer au quiz de bilan'),
+              onPressed: () => context.go(Routes.experiences),
+              child: const Text('Retour aux expériences'),
             ),
             const SizedBox(height: Espace.x2),
             OutlinedButton(
-              onPressed: () => context.go(Routes.experiences),
-              child: const Text('Retour aux expériences'),
+              onPressed: () => context.go(Routes.accueil),
+              child: const Text('Retour à l\'accueil'),
             ),
           ],
         ),
@@ -140,8 +140,15 @@ class _Ligne extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(libelle),
-          Text(valeur, style: Theme.of(context).textTheme.labelLarge),
+          Expanded(child: Text(libelle)),
+          const SizedBox(width: Espace.x2),
+          Flexible(
+            child: Text(
+              valeur,
+              style: Theme.of(context).textTheme.labelLarge,
+              textAlign: TextAlign.end,
+            ),
+          ),
         ],
       ),
     );
