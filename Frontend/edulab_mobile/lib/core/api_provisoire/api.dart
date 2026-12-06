@@ -20,6 +20,7 @@ abstract interface class ApiEdulab {
   Future<PageListe<Tentative>> tentatives({int page = 1, int taille = 50});
   Future<AssistantReponse> assistant(
       AssistantDemande demande); // POST /assistant/question
+  Future<QuizReponse> quiz(QuizDemande demande); // POST /assistant/quiz
   Future<PageListe<RessourceEleve>> ressourcesEleve({
     String? type,
     String? dossierId,
@@ -255,6 +256,13 @@ class ClientApiProvisoire implements ApiEdulab {
   Future<AssistantReponse> assistant(AssistantDemande demande) async =>
       AssistantReponse.fromJson(
         await _appeler('POST', '/assistant/question', corps: demande.toJson())
+            as Map<String, dynamic>,
+      );
+
+  @override
+  Future<QuizReponse> quiz(QuizDemande demande) async =>
+      QuizReponse.fromJson(
+        await _appeler('POST', '/assistant/quiz', corps: demande.toJson())
             as Map<String, dynamic>,
       );
 

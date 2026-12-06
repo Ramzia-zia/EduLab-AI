@@ -10,6 +10,7 @@ import 'package:web/web.dart' as web;
 import '../../core/api_provisoire/modeles.dart';
 import '../../core/fournisseurs.dart';
 import '../experiences/etat_experiences.dart';
+import 'service_assistant.dart';
 
 const _identifiantsLaboratoires = {
   'focale_lentille',
@@ -44,6 +45,7 @@ class _IframeLaboratoireState extends ConsumerState<IframeLaboratoire> {
 
   late final String _viewId;
   late final JSFunction _messageListener;
+  late final ServiceAssistant _serviceAssistant;
   web.HTMLIFrameElement? _iframe;
   Future<void> _fileMessages = Future.value();
   final Map<String, _TentativeSimulation> _tentatives = {};
@@ -53,6 +55,7 @@ class _IframeLaboratoireState extends ConsumerState<IframeLaboratoire> {
   void initState() {
     super.initState();
     _viewId = 'labo-iframe-${_prochainViewId++}';
+    _serviceAssistant = ServiceAssistant(ref.read(apiProvider));
     if (!_identifiantsLaboratoires.contains(widget.experienceId)) {
       _erreur = 'Cette simulation n’existe pas dans le catalogue.';
     }
@@ -119,6 +122,20 @@ class _IframeLaboratoireState extends ConsumerState<IframeLaboratoire> {
 
   Future<void> _traiterMessage(Map<String, dynamic> message) async {
     final type = message['type'];
+    
+    // Gestion des messages de l'assistant (pas de run_id/experience_id requis)
+    if (type == 'assistant_ping' || type == 'assistant_demande' || type == 'quiz_demande') {
+      if (type == 'assistant_ping') {
+        await _traiterAssistantPing(message);
+      } else if (type == 'assistant_demande') {
+        await _traiterAssistantDemande(message);
+      } else if (type == 'quiz_demande') {
+        await _traiterQuizDemande(message);
+      }
+      return;
+    }
+    
+    // Gestion des messages de simulation (run_id/experience_id requis)
     final runId = message['run_id'];
     final experienceId = message['experience_id'];
     if (runId is! String ||
@@ -191,6 +208,64 @@ class _IframeLaboratoireState extends ConsumerState<IframeLaboratoire> {
     }
 
     throw FormatException('Type de message de simulation inconnu : $type');
+  }
+
+  Future<void> _traiterAssistantPing(Map<String, dynamic> message) async {
+    final requeteId = message['requete_id'] as String?;
+    if (requeteId == null) return;
+
+    // Répondre seulement si l'assistant est disponible
+    if (!_serviceAssistant.estDisponible()) {
+      return; // Pas de réponse = la page garde les conseils de base
+    }
+
+    _envoyerVersIframe({
+      'type': 'assistant_pret',
+      'requete_id': requeteId,
+    });
+  }
+
+  Future<void> _traiterAssistantDemande(Map<String, dynamic> message) async {
+    final requeteId = message['requete_id'] as String?;
+    if (requeteId == null) return;
+
+    try {
+      final reponse = await _serviceAssistant.traiterDemande(message);
+      reponse['requete_id'] = requeteId;
+      _envoyerVersIframe(reponse);
+    } catch (e) {
+      _envoyerVersIframe({
+        'type': 'assistant_reponse',
+        'requete_id': requeteId,
+        'erreur': 'assistant_indisponible',
+      });
+    }
+  }
+
+  Future<void> _traiterQuizDemande(Map<String, dynamic> message) async {
+    final requeteId = message['requete_id'] as String?;
+    if (requeteId == null) return;
+
+    try {
+      final reponse = await _serviceAssistant.traiterQuiz(message);
+      reponse['requete_id'] = requeteId;
+      _envoyerVersIframe(reponse);
+    } catch (e) {
+      _envoyerVersIframe({
+        'type': 'quiz_reponse',
+        'requete_id': requeteId,
+        'erreur': 'assistant_indisponible',
+      });
+    }
+  }
+
+  void _envoyerVersIframe(Map<String, dynamic> message) {
+    final iframe = _iframe;
+    if (iframe == null) return;
+    
+    final origin = web.window.location.origin;
+    final messageJson = jsonEncode({...message, 'source': 'edulab-application'});
+    iframe.contentWindow?.postMessage(messageJson.toJS, origin.toJS);
   }
 
   DateTime _date(Object? value) {

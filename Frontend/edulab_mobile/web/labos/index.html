@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#14532D">
 <title>EduLab AI : laboratoires</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -31,8 +31,11 @@
 
     <div id="alerte" class="alerte" role="alert" hidden></div>
 
+    <article id="parcours" class="carte parcours" hidden></article>
+
     <article class="carte">
       <div class="carte-tete"><h2>Manipulation</h2><span id="badge" class="badge"></span></div>
+      <p id="consigne" class="consigne" hidden></p>
       <div id="scene" class="scene">
         <div id="vue3d" class="vue3d"></div>
         <div id="flottants" class="flottants"></div>
@@ -74,6 +77,8 @@
 <script src="electricite_spec.js"></script>
 <script src="oscillo_spec.js"></script>
 <script src="labos3_spec.js"></script>
+<script src="seance.js"></script>
+<script src="assistant_ia.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

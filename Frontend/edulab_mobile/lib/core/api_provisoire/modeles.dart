@@ -296,6 +296,57 @@ class AssistantReponse {
       );
 }
 
+class QuizDemande {
+  const QuizDemande({
+    required this.experienceId,
+    required this.nombre,
+    required this.progression,
+  });
+
+  final String experienceId;
+  final int nombre; // 3 à 5
+  final Map<String, dynamic> progression; // 2000 caractères au plus
+
+  Map<String, dynamic> toJson() => {
+        'experience_id': experienceId,
+        'nombre': nombre,
+        'progression': progression,
+      };
+}
+
+class QuestionQuiz {
+  const QuestionQuiz({
+    required this.q,
+    required this.o,
+    required this.c,
+    required this.e,
+  });
+
+  final String q;
+  final List<String> o;
+  final int c;
+  final String e;
+
+  factory QuestionQuiz.fromJson(Map<String, dynamic> j) => QuestionQuiz(
+        q: j['q'] as String,
+        o: (j['o'] as List<dynamic>).cast<String>(),
+        c: j['c'] as int,
+        e: j['e'] as String,
+      );
+}
+
+class QuizReponse {
+  const QuizReponse({required this.questions});
+
+  final List<QuestionQuiz> questions;
+
+  factory QuizReponse.fromJson(Map<String, dynamic> j) => QuizReponse(
+        questions: (j['questions'] as List<dynamic>)
+            .map((q) => QuestionQuiz.fromJson(q as Map<String, dynamic>))
+            .toList(),
+      );
+}
+
 class PageListe<T> {
   const PageListe({
     required this.elements,

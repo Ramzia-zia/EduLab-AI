@@ -29,7 +29,7 @@
     var vieux = T.cap(); if (vieux) vieux.visible = false;
     var G = new R.Group(); scene.add(G);
     var sv = { az0: controls.minAzimuthAngle, az1: controls.maxAzimuthAngle, mn: controls.minDistance, mx: controls.maxDistance };
-    controls.minAzimuthAngle = -0.9; controls.maxAzimuthAngle = 0.9; controls.minDistance = 0.2; controls.maxDistance = 1.5;
+    controls.minAzimuthAngle = -0.9; controls.maxAzimuthAngle = 0.9; controls.minDistance = 0.2; controls.maxDistance = 2.0;
     var meta = API.meta(), S = { indice: 0, max: 1 }, sale = true, cam = null, drag = null, hover = null, depart = null, glisseId = null, gpos = null, slotsTag = [];
     function MS(o) { return new R.MeshStandardMaterial(o); }
     function rb(w, h, d, m, r) { var g = R.RoundedBoxGeometry ? new R.RoundedBoxGeometry(w, h, d, 4, r === undefined ? 0.004 : r) : (R.BoxGeometry ? new R.BoxGeometry(w, h, d) : new R.CylinderGeometry(Math.max(w, d) / 2, Math.max(w, d) / 2, h, 24)); var x = new R.Mesh(g, m); x.castShadow = x.receiveShadow = true; return x; }
@@ -52,7 +52,7 @@
     var env = { R: R, G: G, MS: MS, rb: rb, cyl: cyl, sph: sph, canvas: canvas, plan: plan, cable: cable, E: E, has: has, reg: reg, knob: knob, boite: boite, lcd: lcd, ecranLcd: ecranLcd, etiq: etiq, gris: gris, fantome: fantome, alu: alu, clair: clair, verre: verre, API: API, meta: meta, S: S, fr: fr, cl: cl, ajout: ajout };
     var C = BUILD[kind](env);
     // ---- pointeur
-    var el = T.renderer.domElement, v3 = new R.V3(), halo = new R.Mesh(new R.CylinderGeometry(0.03, 0.03, 0.002, 28), new R.MeshBasicMaterial({ color: 0x1a73d1, transparent: true, opacity: 0.45, toneMapped: false })); halo.visible = false; G.add(halo);
+    var el = T.renderer.domElement, v3 = new R.V3(), halo = new R.Mesh(new R.CylinderGeometry(0.03, 0.03, 0.002, 28), new R.MeshBasicMaterial({ color: 0x1f9d55, transparent: true, opacity: 0.45, toneMapped: false })); halo.visible = false; G.add(halo);
     function q(e) { var r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }; }
     function pr(p, y) { var s = q({ clientX: 0, clientY: 0 }); v3.set(p[0], y === undefined ? 0.05 : y, p[1]); v3.project(camera); return { x: (v3.x + 1) / 2 * s.w, y: (1 - v3.y) / 2 * s.h }; }
     function planY(e) { var s = q(e), nx = s.x / s.w * 2 - 1, ny = -(s.y / s.h * 2 - 1), a = camera.position.clone(), b = new R.V3(nx, ny, 0.5).unproject(camera), d = b.sub(a); if (Math.abs(d.y) < 1e-6) return null; var t = (0.05 - a.y) / d.y; return [a.x + d.x * t, a.z + d.z * t]; }
@@ -118,7 +118,7 @@
     function electrode(col) { var g = new R.Group(), b = env.rb(0.008, 0.032, 0.11, env.MS({ color: col, metalness: 0.7, roughness: 0.3 }), 0.002); b.position.y = 0.016; g.add(b); G.add(g); return g; }
     var eA = electrode(0xc9ced4), eB = electrode(0x6b7480);
     function vial(col) { var g = new R.Group(), c = env.cyl(0.014, 0.014, 0.04, env.MS({ color: 0xdfe8ee, transparent: true, opacity: 0.6 })), p = env.cyl(0.011, 0.011, 0.014, env.MS({ color: col })); c.position.y = 0.02; p.position.y = 0.045; g.add(c, p); G.add(g); return g; }
-    var vC = vial(0x1a73d1), vP = vial(0x7b3fb5), gantsO = env.rb(0.07, 0.01, 0.1, env.MS({ color: 0x6fb8d9, roughness: 0.6 }), 0.004), spat = env.rb(0.01, 0.006, 0.12, env.alu, 0.002), fils = new R.Group(); var bob = env.cyl(0.026, 0.026, 0.024, env.MS({ color: 0xd6342c })); bob.position.y = 0.012; fils.add(bob);
+    var vC = vial(0x1f9d55), vP = vial(0x7b3fb5), gantsO = env.rb(0.07, 0.01, 0.1, env.MS({ color: 0x6fb8d9, roughness: 0.6 }), 0.004), spat = env.rb(0.01, 0.006, 0.12, env.alu, 0.002), fils = new R.Group(); var bob = env.cyl(0.026, 0.026, 0.024, env.MS({ color: 0xd6342c })); bob.position.y = 0.012; fils.add(bob);
     [gantsO, spat, fils].forEach(function (o) { G.add(o); });
     var HOME = { electrode_a: [-0.27, 0.25], electrode_b: [-0.19, 0.25], fils: [-0.08, 0.25], cuivre: [0.04, 0.25], perm: [0.12, 0.25], gants: [0.22, 0.25], spatule: [0.29, 0.25] };
     var OBJ = { electrode_a: eA, electrode_b: eB, gants: gantsO, spatule: spat, fils: fils, cuivre: vC, perm: vP };
@@ -192,15 +192,15 @@
     var tubes = [], tl = [];
     for (var i = 0; i < 4; i++) (function (i) { var g = new R.Group(), c = env.cyl(0.013, 0.013, 0.14, env.verre, true); c.position.y = 0.07; var f = env.cyl(0.0125, 0.0125, 0.003, env.verre); f.position.y = 0.0015; var l = env.cyl(0.0122, 0.0122, 0.095, env.MS({ color: 0xe9f3f8, transparent: true, opacity: 0.8 })); l.position.y = 0.05; var cv = env.canvas(256, 64); var lab = env.plan(0.07, 0.0175, cv); lab.rotation.x = 0; lab.position.set(0, 0.165, 0); g.add(c, f, l, lab); var sl = []; for (var k = 0; k < 4; k++) { var s = env.cyl(0.009, 0.009, 0.003, env.MS({ color: 0xe9dfb0, roughness: 0.8 })); s.rotation.z = 0.3 * (k - 1.5); s.position.set((k - 1.5) * 0.002, 0.012 + k * 0.006, 0); s.visible = false; g.add(s); sl.push(s); } g.position.set(XT[i], 0.032, 0.1); G.add(g); tubes.push({ g: g, l: l, cv: cv, sl: sl, lab: lab }); }(i));
     var cab = new R.Group(); G.add(cab);
-    var potato = new R.Mesh(R.SphereGeometry ? new R.SphereGeometry(0.035, 20, 14) : new R.CylinderGeometry(0.035, 0.035, 0.05, 20), env.MS({ color: 0xc9a56b, roughness: 0.9 })); potato.scale.set(1.3, 0.8, 1); potato.position.set(-0.33, 0.05, 0.0); potato.castShadow = true; G.add(potato);
-    var knife = env.rb(0.012, 0.004, 0.12, env.alu, 0.001); knife.position.set(-0.33, 0.025, 0.09); G.add(knife);
+    var potato = new R.Mesh(R.SphereGeometry ? new R.SphereGeometry(0.035, 20, 14) : new R.CylinderGeometry(0.035, 0.035, 0.05, 20), env.MS({ color: 0xc9a56b, roughness: 0.9 })); potato.scale.set(1.3, 0.8, 1); potato.position.set(-0.17, 0.05, 0.19); potato.castShadow = true; G.add(potato);
+    var knife = env.rb(0.012, 0.004, 0.12, env.alu, 0.001); knife.position.set(0.17, 0.025, 0.19); G.add(knife);
     var rc = env.canvas(1024, 64), rg = rc.g; rg.fillStyle = '#f3e6bd'; rg.fillRect(0, 0, 1024, 64); rg.fillStyle = '#111'; rg.font = 'bold 18px system-ui'; rg.textAlign = 'center'; for (var mm = 0; mm <= 150; mm++) { var x = 4 + mm * (1016 / 150), g2 = mm % 10 === 0 ? 30 : (mm % 5 === 0 ? 20 : 12); rg.fillRect(x, 0, mm % 10 === 0 ? 2 : 1, g2); if (mm % 10 === 0) rg.fillText(String(mm / 10), Math.min(Math.max(x, 12), 1012), 52); } rc.t.needsUpdate = true;
     var rule = env.plan(0.30, 0.0188, rc); rule.position.set(0, 0.0235, 0.26); G.add(rule); rule.visible = false;
     var sliceG = new R.Group(); G.add(sliceG);
     function tranches(L, n) { while (sliceG.children.length) sliceG.remove(sliceG.children[0]); if (L === null) return; var vars = [-0.03, 0.02, 0.04, -0.015]; for (var k = 0; k < 4; k++) { var Lk = L * (1 + vars[k] * 0.5), s = env.rb(Lk * 0.02, 0.006, 0.012, env.MS({ color: 0xe9dfb0, roughness: 0.8 }), 0.001); s.position.set(-0.15 + Lk * 0.01 + 0.006, 0.03, 0.27 - 0.008 + (k - 1.5) * 0.0); s.position.z = 0.27 - 0.004; s.position.y = 0.03 + k * 0.0; s.position.z = 0.215 + k * 0.012 - 0.0; sliceG.add(s); } }
-    ['pomme_de_terre', 'couteau', 'regle'].forEach(function (id) { var pos = id === 'pomme_de_terre' ? [-0.33, 0.0] : id === 'couteau' ? [-0.33, 0.09] : [0, 0.26]; var it = fixe(env, id, id, pos, null, 0.05); it.kind = 'tap'; it.cache = function () { return has(id); }; items.push(it); });
+    ['pomme_de_terre', 'couteau', 'regle'].forEach(function (id) { var pos = id === 'pomme_de_terre' ? [-0.17, 0.19] : id === 'couteau' ? [0.17, 0.19] : [0, 0.26]; var it = fixe(env, id, id, pos, null, 0.05); it.kind = 'tap'; it.cache = function () { return has(id); }; items.push(it); });
     for (var t = 0; t < 4; t++) (function (t) { var id = 'tube_' + (t + 1); var it = mobile(env, id, [XT[t], 0.1], tubes[t].g, function () { return BOUT.map(function (b, i) { return { e: b, p: [XB[i], -0.2], n: SOL[b], go: function () { API.faire('placer_materiel', { materiel_id: id, emplacement_id: b }); } }; }); }); it.nom = 'Tube ' + (t + 1); it.pos = function () { return [XT[t], 0.1]; }; it.y = 0.1; items.push(it);
-      hs.push({ id: 'tr' + t, nom: 'Introduire les tranches', kind: 'tap', pos: function () { return [XT[t], 0.1]; }, y: 0.19, vis: function () { return has(id) && !E().tubes[id].tranches && has('pomme_de_terre') && has('couteau'); }, tap: function () { API.faire('introduire_tranches', { tube_id: id }); }, texte: function () { return ''; } }); }(t));
+      hs.push({ id: 'tr' + t, nom: 'Tranches', kind: 'tap', pos: function () { return [XT[t], 0.1]; }, y: 0.19, vis: function () { return has(id) && !E().tubes[id].tranches && has('pomme_de_terre') && has('couteau'); }, tap: function () { API.faire('introduire_tranches', { tube_id: id }); }, texte: function () { return ''; } }); }(t));
     function maj() { var e = E(); tubes.forEach(function (tb, i) { var id = 'tube_' + (i + 1), d = e.tubes[id], plc = has(id); tb.l.visible = plc; var g = tb.cv.g; g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 64); if (plc && d.solution) { g.fillStyle = '#0D2149'; g.font = 'bold 26px system-ui'; g.textAlign = 'center'; g.fillText(SOL[d.solution], 128, 42); } tb.cv.t.needsUpdate = true; tb.lab.visible = plc; tb.sl.forEach(function (s) { s.visible = !!d.tranches; });
         if (!drag0()) tb.g.position.set(XT[i], 0.032, 0.1); }); potato.visible = has('pomme_de_terre'); knife.visible = has('couteau'); rule.visible = has('regle'); var sel = S.regle; if (sel === 'neuve') tranches(2.7); else if (sel) tranches(E().tubes[sel].longueurCm); else tranches(null); if (!has('regle')) tranches(null); }
     function drag0() { return false; }
@@ -214,7 +214,7 @@
       if (e.tempsS < 7200) return { texte: 'L\'osmose est lente. Laisse le temps passer sans toucher aux tubes.', plus: false };
       if ((e.mesures || []).length < 5) return h('Sors les tranches et compare leur longueur à la longueur initiale.', 'Pose les tranches de chaque tube sur la règle, l\'une après l\'autre.', 'Lis la longueur moyenne de chaque tube et note-la.');
       return { texte: 'Compare les longueurs : que se passe-t-il pour l\'eau entre les cellules et leur milieu ?', plus: false }; }
-    return { items: items, hs: hs, maj: maj, tick: function () { return false; }, assistant: assistant, extra: extra, vues: { ensemble: { p: [0, 0.9, 0.95], t: [0, 0.0, 0.05] }, tubes: { p: [0, 0.3, 0.38], t: [0, 0.1, 0.1] }, regle: { p: [0, 0.26, 0.52], t: [0, 0.03, 0.24] } }, vuesNoms: { ensemble: 'Ensemble', tubes: 'Tubes', regle: 'Règle' }, temps: [['+30 min', 1800], ['+1 h', 3600], ['+2 h', 7200]] };
+    return { items: items, hs: hs, maj: maj, tick: function () { return false; }, assistant: assistant, extra: extra, vues: { ensemble: { p: [0, 1.05, 1.2], t: [0, 0.0, 0.05] }, tubes: { p: [0, 0.3, 0.38], t: [0, 0.1, 0.1] }, regle: { p: [0, 0.26, 0.52], t: [0, 0.03, 0.24] } }, vuesNoms: { ensemble: 'Ensemble', tubes: 'Tubes', regle: 'Règle' }, temps: [['+30 min', 1800], ['+1 h', 3600], ['+2 h', 7200]] };
   };
 
   // ======================================================================= CONSTITUANTS D'UN SOL

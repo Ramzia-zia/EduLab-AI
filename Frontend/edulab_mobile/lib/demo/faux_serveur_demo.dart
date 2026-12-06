@@ -103,6 +103,19 @@ class ApiDemo implements ApiEdulab {
   }
 
   @override
+  Future<QuizReponse> quiz(QuizDemande demande) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    return const QuizReponse(questions: [
+      QuestionQuiz(
+        q: 'Question démonstration 1 ?',
+        o: ['Option A', 'Option B', 'Option C'],
+        c: 0,
+        e: 'Explication démonstration.',
+      ),
+    ]);
+  }
+
+  @override
   Future<PageListe<RessourceEleve>> ressourcesEleve({
     String? type,
     String? dossierId,

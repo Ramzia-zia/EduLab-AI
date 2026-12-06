@@ -194,6 +194,18 @@ class FauxServeur implements ApiEdulab {
           source: 'ia');
 
   @override
+  Future<QuizReponse> quiz(QuizDemande demande) async => const QuizReponse(
+        questions: [
+          QuestionQuiz(
+            q: 'Question test ?',
+            o: ['A', 'B', 'C'],
+            c: 0,
+            e: 'Explication test.',
+          ),
+        ],
+      );
+
+  @override
   Future<Profil> moi() async {
     if (profilCourant != null) return profilCourant!;
     throw UnimplementedError();

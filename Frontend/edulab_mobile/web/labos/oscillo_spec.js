@@ -98,7 +98,7 @@
     Object.keys(HOME).forEach(function (id) { DEV.push({ id: id, nom: NOM[id], pos: function () { return id === 'multimetre' ? [mm.position.x, mm.position.z] : (id === 'fils' ? [fG.position.x, fG.position.z] : HOME[id]); }, y: 0.05 }); });
     var SLOTS = { alimentation: [{ e: 'entree_y1', p: [-0.22, 0.15], n: 'Entrée Y1' }], gbf: [{ e: 'entree_y1', p: [-0.22, 0.15], n: 'Entrée Y1' }], multimetre: [{ e: 'bornes_gbf', p: [0.2, 0.06], n: 'Aux bornes du GBF' }], oscilloscope: [{ e: null, p: [-0.12, 0.0], n: 'Oscilloscope' }], fils: [{ e: null, p: [-0.1, 0.25], n: 'Fils' }] };
     var el = T.renderer.domElement, v3 = new R.V3(); halo();
-    var haloM; function halo() { haloM = new R.Mesh(new R.CylinderGeometry(0.03, 0.03, 0.002, 28), new R.MeshBasicMaterial({ color: 0x1a73d1, transparent: true, opacity: 0.45, toneMapped: false })); haloM.visible = false; G.add(haloM); }
+    var haloM; function halo() { haloM = new R.Mesh(new R.CylinderGeometry(0.03, 0.03, 0.002, 28), new R.MeshBasicMaterial({ color: 0x1f9d55, transparent: true, opacity: 0.45, toneMapped: false })); haloM.visible = false; G.add(haloM); }
     function q(e) { var r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }; }
     function pr(p, y) { var s = q({ clientX: 0, clientY: 0 }); v3.set(p[0], y === undefined ? 0.05 : y, p[1]); v3.project(camera); return { x: (v3.x + 1) / 2 * s.w, y: (1 - v3.y) / 2 * s.h }; }
     function planY(e) { var s = q(e), nx = s.x / s.w * 2 - 1, ny = -(s.y / s.h * 2 - 1), a = camera.position.clone(), b = new R.V3(nx, ny, 0.5).unproject(camera), d = b.sub(a); if (Math.abs(d.y) < 1e-6) return null; var t = (0.05 - a.y) / d.y; return [a.x + d.x * t, a.z + d.z * t]; }
