@@ -15,7 +15,7 @@ class EcranTableauEnseignant extends ConsumerWidget {
 
   static const _couleursClasses = [
     Couleurs.bleu,
-    Couleurs.rose,
+    Couleurs.orange,
     Couleurs.vertGraphique
   ];
 

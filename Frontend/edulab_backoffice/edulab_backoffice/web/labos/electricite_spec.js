@@ -185,7 +185,7 @@
         hs({ id: 'masse' + id, nom: 'COM vers N (masse)', kind: 'tap', pos: function () { return [instPos[id][0] + 0.03, instPos[id][1] - 0.058]; }, y: 0.05, vis: function () { return has(id) && /^(multimetre|voltmetre)/.test(id) && (mat()[id] === 'point_p' || mat()[id] === 'point_a'); }, tap: function () { API.faire('relier_masse', { point_id: 'n' }); }, texte: function () { return etat().reglages.masse_n ? 'reliée' : 'non reliée'; } });
       }
     });
-    var halo = new R.Mesh(new R.CylinderGeometry(0.03, 0.03, 0.002, 28), new R.MeshBasicMaterial({ color: 0x1a73d1, transparent: true, opacity: 0.45, toneMapped: false })); halo.visible = false; G.add(halo);
+    var halo = new R.Mesh(new R.CylinderGeometry(0.03, 0.03, 0.002, 28), new R.MeshBasicMaterial({ color: 0x1f9d55, transparent: true, opacity: 0.45, toneMapped: false })); halo.visible = false; G.add(halo);
     function trouver(e) {
       var s = q(e), best = null, bd = 36;
       HS.forEach(function (h) { if (!h.vis()) return; var p = pr(h.pos(), h.y), d = Math.hypot(p.x - s.x, p.y - s.y); if (d < bd) { bd = d; best = h; } });
@@ -208,7 +208,7 @@
     function fin() {
       if (!drag) return; var h = drag; drag = null; controls.enabled = true;
       if (h.kind === 'tap' && !depart.bouge) h.tap();
-      if (glisseId) { var id = glisseId; glisseId = null; var best = null, bd = 0.09; tagsSlots.forEach(function (sl) { var d = Math.hypot(sl.p[0] - gpos[0], sl.p[1] - gpos[1]); if (d < bd) { bd = d; best = sl; } });
+      if (glisseId) { var id = glisseId; glisseId = null; var best = null, bd = 0.15; tagsSlots.forEach(function (sl) { var d = Math.hypot(sl.p[0] - gpos[0], sl.p[1] - gpos[1]); if (d < bd) { bd = d; best = sl; } });
         if (best && !(depart.bouge === false && !best)) { var v = { materiel_id: id }; if (best.e) v.emplacement_id = best.e; API.faire('placer_materiel', v); } else if (!depart.bouge && !has(id) && id === 'alimentation') API.faire('placer_materiel', { materiel_id: id });
         effacerSlots(); maj(); }
       sale = true; T.dirty();

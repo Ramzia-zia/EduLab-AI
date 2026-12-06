@@ -57,7 +57,6 @@
   function nom(id) { return LBL[id] || joli(id); }
   function empl(s) { return String(s).replace(/^bornes_/, 'aux bornes de ').replace(/_/g, ' ').replace(/\br(\d)\b/g, 'R$1').replace(/\bk\b/, 'K').replace(/^point (.)$/, 'point $1'); }
   function notifierParent(type, donnees) {
-    if (/[?&]demo=1\b/.test(location.search)) return;
     if (window.parent === window) return;
     window.parent.postMessage(JSON.stringify(Object.assign({
       source: 'edulab-laboratoire',
@@ -147,6 +146,8 @@
     }
     if (!statut[id]) statut[id] = 'cours';
     rendre(); arreter(); history.replaceState(null, '', '#' + id);
+    if (window.Seance) Seance.demarrer(id, { banc: function () { return banc; }, journal: function () { return journal; } });
+    if (window.AssistantIA) AssistantIA.demarrer(id, { journal: function () { return journal; }, vue: function () { return vue; }, erreurs: function () { return dosage && dosage.etat && dosage.etat.erreurs ? dosage.etat.erreurs.slice(0, 6) : []; } });
   }
   function faire(action, valeurs) {
     var r = JSON.parse(LaboCore.appliquer(action, JSON.stringify(valeurs || {}), new Date().toISOString()));
@@ -467,7 +468,7 @@
         el('div', {}, [el('b', { texte: TITRES[id][0] }), el('small', { texte: MATIERES[d.matiere] + ' · ' + TITRES[id][1] }), el('div', {}, [el('span', { 'class': 'tag ' + tag[1], texte: tag[0] })])])]));
     });
   }
-  function accueil() { arreter(); if (lab3) { lab3.detruire(); lab3 = null; } if (osc) { osc.detruire(); osc = null; } if (elec) { elec.detruire(); elec = null; } if (dosage) { dosage.detruire(); dosage = null; } if (banc) { banc.detruire(); banc = null; } if (gestes) { gestes.detruire(); gestes = null; vide($('#vues')); } $('#labo').hidden = true; $('#liste').hidden = false; $('#scene').classList.remove('zoom'); history.replaceState(null, '', location.pathname); liste(); }
+  function accueil() { arreter(); if (window.Seance) Seance.arreter(); if (window.AssistantIA) AssistantIA.arreter(); if (lab3) { lab3.detruire(); lab3 = null; } if (osc) { osc.detruire(); osc = null; } if (elec) { elec.detruire(); elec = null; } if (dosage) { dosage.detruire(); dosage = null; } if (banc) { banc.detruire(); banc = null; } if (gestes) { gestes.detruire(); gestes = null; vide($('#vues')); } $('#labo').hidden = true; $('#liste').hidden = false; $('#scene').classList.remove('zoom'); history.replaceState(null, '', location.pathname); liste(); }
 
   function init() {
     window.EduLabDraw = { oscillo: function (cv, e, o) { var m = meta; meta = { options: o }; try { oscillo(cv, e); } finally { meta = m; } } };
@@ -478,7 +479,7 @@
     });
     $('#recherche').addEventListener('input', liste); $('#retour').addEventListener('click', accueil);
     $('#refaire').addEventListener('click', function () { charger(labId); }); $('#bilan-refaire').addEventListener('click', function () { $('#bilan').hidden = true; charger(labId); });
-    $('#terminer').addEventListener('click', bilan); $('#bilan-ok').addEventListener('click', function () { $('#bilan').hidden = true; });
+    $('#terminer').addEventListener('click', function () { bilan(); if (window.Seance) Seance.quiz(labId, $('#bilan-corps')); }); $('#bilan-ok').addEventListener('click', function () { $('#bilan').hidden = true; });
     $('#feuille-ok').addEventListener('click', function () { $('#feuille').hidden = true; });
     $('#agrandir').addEventListener('click', function () { var s = $('#scene'); s.classList.toggle('zoom'); $('#agrandir').textContent = s.classList.contains('zoom') ? 'Fermer' : 'Plein écran'; setTimeout(function () { if (L3) L3.resize(); }, 30); rendre(); });
     var h = decodeURIComponent((location.hash || '').replace(/^#\/?/, '')); liste(); if (TITRES[h]) charger(h);

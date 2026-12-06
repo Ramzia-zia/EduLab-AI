@@ -98,8 +98,8 @@
     // évier, pissette, lunettes
     var evier = new R.Mesh(new R.RoundedBoxGeometry(0.16, 0.02, 0.14, 4, 0.004), MS({ color: 0x9aa3ad, metalness: 0.8, roughness: 0.35 })); evier.position.set(XS, 0.01, 0); G.add(evier);
     var pissette = cyl(0.016, 0.016, 0.1, MS({ color: 0xf4f6f8, roughness: 0.5 })); pissette.position.set(XS - 0.03, 0.05, 0.1); G.add(pissette);
-    var lun = new R.Group(); [-0.022, 0.022].forEach(function (x) { var o = new R.Mesh(new R.TorusGeometry(0.02, 0.0035, 10, 28), MS({ color: 0x1a73d1, roughness: 0.3 })); o.position.set(x, 0.022, 0); o.rotation.x = Math.PI / 2; lun.add(o); }); lun.position.set(-0.46, 0.003, 0.11); G.add(lun);
-    var halo = new R.Mesh(new R.CylinderGeometry(0.03, 0.03, 0.002, 28), new R.MeshBasicMaterial({ color: 0x1a73d1, transparent: true, opacity: 0.5, toneMapped: false })); halo.rotation.x = Math.PI / 2; halo.visible = false; G.add(halo);
+    var lun = new R.Group(); [-0.022, 0.022].forEach(function (x) { var o = new R.Mesh(new R.TorusGeometry(0.02, 0.0035, 10, 28), MS({ color: 0x1f9d55, roughness: 0.3 })); o.position.set(x, 0.022, 0); o.rotation.x = Math.PI / 2; lun.add(o); }); lun.position.set(-0.46, 0.003, 0.11); G.add(lun);
+    var halo = new R.Mesh(new R.CylinderGeometry(0.03, 0.03, 0.002, 28), new R.MeshBasicMaterial({ color: 0x1f9d55, transparent: true, opacity: 0.5, toneMapped: false })); halo.rotation.x = Math.PI / 2; halo.visible = false; G.add(halo);
     // gouttes
     var gMat = MS({ color: 0xcfe7f3, roughness: 0.1 }), gp = [];
     for (var i = 0; i < 4; i++) { var g1 = new R.Mesh(new R.SphereGeometry(0.0034, 12, 10), gMat); g1.visible = false; G.add(g1); gp.push({ m: g1, actif: false, y: 0, vy: 0, src: 'b' }); }
@@ -120,7 +120,7 @@
     function pointeBur() { return { x: XB, y: 0.18 }; }
     function pointePip() { return { x: S.pi.x, y: S.pi.y }; }
     function pipDansAcide() { return Math.abs(S.pi.x - XA) < 0.028 && S.pi.y < 0.07; }
-    function pipDansFlacon() { return Math.abs(S.pi.x - S.fl.x) < 0.02 && S.pi.y < 0.19 && S.pi.y > 0.0; }
+    function pipDansFlacon() { return Math.abs(S.pi.x - S.fl.x) < 0.02 && S.pi.y < 0.19 && S.pi.y >= 0.0; }
     function drDessusFlacon() { return Math.abs(S.dr.x - S.fl.x) < 0.03 && S.dr.y > 0.12 && S.dr.y < 0.3; }
     function nbSurEntonnoir() { return Math.abs(S.nb.x - XB) < 0.07 && S.nb.y > 0.5; }
     function nbSurEvier() { return Math.abs(S.nb.x - XS) < 0.09; }
@@ -136,7 +136,7 @@
 
     // ------------------------------------------------------------ assistant : réagit à l'état, 3 indices au plus, jamais la réponse
     function etape() {
-      var e = 1; if (!S.pince) return 1; e = 2; if (!(S.remplie && !S.bulle && Math.abs(lecture()) < 0.3)) return 2;
+      var e = 1; if (!S.pince) return 1; e = 2; if (!(S.remplie && !S.bulle && (Math.abs(lecture()) < 0.3 || S.fl.vA > 0))) return 2;
       e = 3; if (S.fl.vA <= 0) return 3; e = 4; if (S.nGoutteI === 0) return 4; e = 5; if (!sousFlacon() || S.dispense < 0.5) return 5; if (!S.ferme && S.u > 0.02) return 6;
       if (S.cahier.lu === undefined) return 7; if (S.cahier.ca === undefined) return 8; return S.vide && S.rince ? 9 : 9;
     }
@@ -181,7 +181,7 @@
     var depart = null, hover = null, drag = null;
     function trouver(e) {
       var s = q(e), best = null, bd = 34;
-      HS.forEach(function (h) { if (!h.vis()) return; var p = pr(h.pos()), d = Math.hypot(p.x - s.x, p.y - s.y); if (d < bd - (h.kind === 'hold' ? 6 : 0)) { bd = d; best = h; } });
+      HS.forEach(function (h) { if (!h.vis()) return; var p = pr(h.pos()), d = Math.hypot(p.x - s.x, p.y - s.y), sc = d - (h.kind === 'hold' ? 6 : 0); if (d < 34 && sc < bd) { bd = sc; best = h; } });
       MV.forEach(function (m) { var p = pr(m.pos()), d = Math.hypot(p.x - s.x, p.y - s.y) + 4; if (d < bd) { bd = d; best = m; } });
       return best;
     }
@@ -228,7 +228,7 @@
     function goutteIndic() { S.nGoutteI++; var g = gp.filter(function (x) { return !x.actif; })[0]; if (g) { g.actif = true; g.y = 0.2; g.vy = 0; g.src = 'i'; g.m.material = MS({ color: 0xe8d4c0 }); g.m.position.set(S.fl.x, 0.2, 0); } }
 
     // ------------------------------------------------------------ caméra : vues préréglées (0,6 s)
-    var EN = { p: [0.02, 0.34, 0.98], t: [0.01, 0.26, 0] };
+    var EN = { p: [0.02, 0.4, 1.62], t: [0.01, 0.31, 0] };
     function vue(n) {
       var to = EN, ym = Y0 - PAR_ML * lecture();
       if (n === 'burette') to = { p: [0.04, 0.4, 0.45], t: [0, 0.38, 0] };

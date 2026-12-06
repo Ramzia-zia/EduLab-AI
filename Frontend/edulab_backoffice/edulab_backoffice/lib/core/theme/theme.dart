@@ -1,32 +1,39 @@
-// Fichier de theme unique : toutes les couleurs, tailles et espacements viennent d'ici.
+// Theme unique blanc-vert : valeurs de reference des simulations (web/labos/style.css).
+// Tous les ecrans (ministere, etablissement, enseignant, connexion) utilisent ce theme.
 import 'package:flutter/material.dart';
 
 class Couleurs {
   Couleurs._();
 
-  // Palette du prompt commun.
-  static const fond = Color(0xFFF4F8FA);
-  static const texte = Color(0xFF0D2149);
-  static const teal = Color(0xFF0E4D5C);
-  static const vert = Color(0xFF2FA84F);
-  static const orange = Color(0xFFFF8A1F);
+  // Palette de reference (web/labos/style.css, theme vert).
+  static const nuit = Color(0xFF10261A); // Texte principal
+  static const vertFonce = Color(0xFF14532D); // Titres, accents
+  static const vert = Color(0xFF1F9D55); // Boutons, elements actifs
+  static const vertPale = Color(0xFFE6F5EC); // Fonds actifs, pastilles
+  static const menthe = Color(0xFFE3F1E8); // Fonds de bandeaux
+  static const bordure = Color(0xFFD3E4D9); // Bordures
+  static const fondGris = Color(0xFFF3F8F5); // Fond de zone grise
+  static const texteDoux = Color(0xFF4C6455); // Texte secondaire (gris vert)
+  static const blanc = Color(0xFFFFFFFF); // Fond des pages
+  static const rouge = Color(0xFFC9332B); // Erreur
+  static const fondRouge = Color(0xFFFDECEC); // Fond erreur
+  static const orange = Color(0xFFFF8A1F); // Avertissement
+  static const fondOrange = Color(0xFFFFF1E0); // Fond avertissement
+
+  // Alias pour compatibilite (a utiliser dans les nouveaux ecrans).
+  static const texte = nuit;
+  static const fond = blanc;
+  static const menu = vertFonce;
+  static const menuActif = vert;
+  static const vertClair = vertPale;
+  static const carte = fondGris;
+  static const texteDiscret = texteDoux;
+
+  // Anciennes valeurs conservees pour couleurs par matiere.
   static const bleu = Color(0xFF1A73D1);
   static const violet = Color(0xFF6A4FD0);
-  static const rouge = Color(0xFFD6342C);
-
-  // Couleurs relevees sur la maquette.
-  static const blanc = Color(0xFFFFFFFF);
-  static const menu = Color(0xFF0B5E1F);
-  static const menuActif = Color(0xFFFFC72C);
   static const jaune = Color(0xFFFFC72C);
-  static const vertGraphique = Color(0xFF1E8E3E);
-  static const vertClair = Color(0xFFE6F4EA);
-  static const carte = Color(0xFFF1F5F2);
-  static const bordure = Color(0xFFDCE3DE);
-  static const texteDiscret = Color(0xFF4B5B6B);
-  static const bronze = Color(0xFFB8935A);
-  static const rose = Color(0xFFC2185B);
-
+  static const vertGraphique = vert;
   /// Couleur par matiere (prompt commun).
   static Color matiere(String matiere) {
     switch (matiere) {
@@ -39,16 +46,16 @@ class Couleurs {
       case 'genie_civil':
         return violet;
       default:
-        return teal;
+        return vertFonce;
     }
   }
 
   /// Legende de la carte du Togo : >= 90, 70-89, 50-69, < 50.
   static Color niveauPerformance(double valeur) {
-    if (valeur >= 90) return vertGraphique;
+    if (valeur >= 90) return vert;
     if (valeur >= 70) return jaune;
     if (valeur >= 50) return orange;
-    return bronze;
+    return texteDoux;
   }
 }
 
@@ -79,9 +86,10 @@ class Largeur {
 class Taille {
   Taille._();
   static const double zoneTactile = 48;
-  static const double texte = 14;
-  static const double titrePage = 28;
-  static const double titreSection = 16;
+  static const double texte = 15; // Reference : 15px
+  static const double titrePage = 23; // Reference : 23px (h1)
+  static const double titreSection = 16; // Reference : 16px (h2)
+  static const double petit = 13; // Reference : 11-13px
   static const double valeurStat = 28;
 }
 
@@ -92,33 +100,40 @@ class Duree {
 
 ThemeData construireTheme() {
   final base = ColorScheme.fromSeed(
-    seedColor: Couleurs.menu,
-    primary: Couleurs.menu,
-    secondary: Couleurs.jaune,
+    seedColor: Couleurs.vertFonce,
+    primary: Couleurs.vertFonce,
+    secondary: Couleurs.vert,
     error: Couleurs.rouge,
     surface: Couleurs.blanc,
   );
+  
+  // Pile de polices de reference (web/labos/style.css).
+  const fontFamily = <String>['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'];
+  
   return ThemeData(
     useMaterial3: true,
     colorScheme: base,
     scaffoldBackgroundColor: Couleurs.blanc,
     canvasColor: Couleurs.blanc,
     dividerColor: Couleurs.bordure,
+    fontFamily: fontFamily.first,
     textTheme: const TextTheme(
-      bodyMedium: TextStyle(fontSize: Taille.texte, color: Couleurs.texte),
-      bodyLarge: TextStyle(fontSize: 16, color: Couleurs.texte),
+      bodyMedium: TextStyle(fontSize: Taille.texte, color: Couleurs.nuit, height: 1.4),
+      bodyLarge: TextStyle(fontSize: 16, color: Couleurs.nuit, height: 1.4),
       titleMedium: TextStyle(
           fontSize: Taille.titreSection,
           fontWeight: FontWeight.w700,
-          color: Couleurs.texte),
+          color: Couleurs.nuit,
+          height: 1.4),
       headlineMedium: TextStyle(
           fontSize: Taille.titrePage,
-          fontWeight: FontWeight.w800,
-          color: Couleurs.texte),
+          fontWeight: FontWeight.w700,
+          color: Couleurs.nuit,
+          height: 1.4),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: Couleurs.menu,
+        backgroundColor: Couleurs.vert,
         foregroundColor: Couleurs.blanc,
         elevation: 0,
         minimumSize: const Size(Taille.zoneTactile, Taille.zoneTactile),
@@ -126,12 +141,12 @@ ThemeData construireTheme() {
         textStyle: const TextStyle(
             fontSize: Taille.texte, fontWeight: FontWeight.w700),
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Rayon.bouton)),
+            borderRadius: BorderRadius.circular(Rayon.carte)),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: Couleurs.menu,
+        foregroundColor: Couleurs.vertFonce,
         minimumSize: const Size(Taille.zoneTactile, Taille.zoneTactile),
         textStyle: const TextStyle(
             fontSize: Taille.texte, fontWeight: FontWeight.w700),
@@ -152,7 +167,7 @@ ThemeData construireTheme() {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(Rayon.carte),
-        borderSide: const BorderSide(color: Couleurs.menu, width: 2),
+        borderSide: const BorderSide(color: Couleurs.vertFonce, width: 2),
       ),
     ),
     dialogTheme: DialogThemeData(

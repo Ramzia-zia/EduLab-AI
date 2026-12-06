@@ -22,6 +22,47 @@ const _extensionsAutorisees = [
   'pptx',
 ];
 
+/// Widget d'erreur personnalisé avec message simple et code technique en gris.
+class _MessageErreurCours extends StatelessWidget {
+  const _MessageErreurCours({required this.erreur, required this.surReessayer});
+  final Object erreur;
+  final VoidCallback surReessayer;
+
+  @override
+  Widget build(BuildContext context) {
+    final messageSimple = erreur is StateError
+        ? (erreur as StateError).message
+        : 'Impossible de charger vos cours.';
+    final codeTechnique = erreur.toString();
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(Espace.l),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline,
+                size: Espace.xl, color: Couleurs.rouge),
+            const SizedBox(height: Espace.s),
+            Text(messageSimple,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 16, color: Couleurs.texte)),
+            const SizedBox(height: Espace.xs),
+            Text(codeTechnique,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontSize: 12,
+                    color: Couleurs.texteDiscret,
+                    fontFamily: 'monospace')),
+            const SizedBox(height: Espace.s),
+            ElevatedButton(
+                onPressed: surReessayer, child: const Text('Reessayer')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class EcranCoursEnseignant extends ConsumerStatefulWidget {
   const EcranCoursEnseignant({super.key});
 
@@ -544,10 +585,14 @@ class _EcranCoursEnseignantState extends ConsumerState<EcranCoursEnseignant> {
     final experiences =
         expsAsync.valueOrNull ?? const <ExperienceCatalogue>[];
 
-    return EtatAsync<PageRessourcesResultat>(
-      valeur: ressourcesAsync,
-      sur_reessayer: _rafraichirTout,
-      construire: (page) {
+    // Affichage personnalisé pour les erreurs
+    return ressourcesAsync.when(
+      loading: () => const Center(
+        child: CircularProgressIndicator(color: Couleurs.menu),
+      ),
+      error: (erreur, _) =>
+          _MessageErreurCours(erreur: erreur, surReessayer: _rafraichirTout),
+      data: (page) {
         final filtrees = [
           for (final r in page.elements)
             if ((_filtreType == 'tout' || r.type == _filtreType) &&
@@ -565,22 +610,23 @@ class _EcranCoursEnseignantState extends ConsumerState<EcranCoursEnseignant> {
             titre: 'Mes cours',
             sous_titre:
                 'Organisez vos cours, vos exercices et vos documents pour chaque classe.',
-            droite: Wrap(
-              spacing: Espace.xs,
-              runSpacing: Espace.xs,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: _actionEnCours
-                      ? null
-                      : () => _creerOuModifierDossier(dossiers),
-                  icon: const Icon(Icons.create_new_folder_outlined),
-                  label: const Text('Nouveau dossier'),
-                ),
-                ElevatedButton.icon(
-                  onPressed: _actionEnCours
-                      ? null
-                      : () => _creerOuModifierRessource(
-                            classes: classes,
+            droite: Flexible(
+              child: Wrap(
+                spacing: Espace.xs,
+                runSpacing: Espace.xs,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _actionEnCours
+                        ? null
+                        : () => _creerOuModifierDossier(dossiers),
+                    icon: const Icon(Icons.create_new_folder_outlined),
+                    label: const Text('Nouveau dossier'),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: _actionEnCours
+                        ? null
+                        : () => _creerOuModifierRessource(
+                              classes: classes,
                             dossiers: dossiers,
                             experiences: experiences,
                             typeParDefaut:
@@ -590,6 +636,7 @@ class _EcranCoursEnseignantState extends ConsumerState<EcranCoursEnseignant> {
                   label: const Text('Ajouter un cours ou exercice'),
                 ),
               ],
+            ),
             ),
           ),
           if (_actionEnCours) ...[
@@ -775,11 +822,19 @@ class _BandeauQuota extends StatelessWidget {
       enfant: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Stockage personnel : ${_taille(quota.utiliseEnseignantOctets)} / ${_taille(quota.quotaEnseignantOctets)} '
-            '· Établissement : ${_taille(quota.utiliseEtablissementOctets)} / ${_taille(quota.quotaEtablissementOctets)} '
-            '· Max par fichier : ${_taille(quota.tailleMaxFichierOctets)}',
-            style: const TextStyle(color: Couleurs.texteDiscret),
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  'Stockage personnel : ${_taille(quota.utiliseEnseignantOctets)} / ${_taille(quota.quotaEnseignantOctets)} '
+                  '· Établissement : ${_taille(quota.utiliseEtablissementOctets)} / ${_taille(quota.quotaEtablissementOctets)} '
+                  '· Max par fichier : ${_taille(quota.tailleMaxFichierOctets)}',
+                  style: const TextStyle(color: Couleurs.texteDiscret, fontSize: 13),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: Espace.xs),
           LinearProgressIndicator(value: ratio),

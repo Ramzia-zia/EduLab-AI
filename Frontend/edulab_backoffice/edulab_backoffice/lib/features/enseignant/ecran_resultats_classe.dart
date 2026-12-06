@@ -30,8 +30,9 @@ class EcranResultatsClasse extends ConsumerWidget {
     return EtatAsync<ResultatsClasse>(
       valeur: ref.watch(fournisseur),
       sur_reessayer: () => ref.invalidate(fournisseur),
-      est_vide: (r) => !r.synthese && r.eleves.isEmpty,
-      message_vide: 'Aucun résultat pour cette classe pour le moment.',
+      est_vide: (r) => r.eleves.isEmpty,
+      message_vide:
+          'Cette classe n\'a pas encore d\'élèves. Allez dans « Classes » pour ajouter des élèves.',
       construire: (r) => PageDefilante(enfants: [
         EnTetePage(
           titre: r.classe_nom,
@@ -114,11 +115,23 @@ class EcranResultatsClasse extends ConsumerWidget {
                   );
                 }),
         ),
-        if (r.synthese)
-          Panneau(
-            titre: 'Résultats par expérience',
-            enfant: r.par_experience.isEmpty
-                ? const Text('Aucune tentative enregistrée.')
+        Panneau(
+          titre: 'Résultats par expérience',
+          enfant: r.par_experience.isEmpty
+              ? const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Aucune tentative enregistrée pour le moment.',
+                      style: TextStyle(color: Couleurs.texteDiscret),
+                    ),
+                    SizedBox(height: Espace.xs),
+                    Text(
+                      'Les élèves n\'ont pas encore commencé d\'expérience. Envoyez-leur un message avec une simulation depuis « Messages ».',
+                      style: TextStyle(color: Couleurs.texteDiscret),
+                    ),
+                  ],
+                )
                 : Column(
                     children: [
                       for (final bilan in r.par_experience)

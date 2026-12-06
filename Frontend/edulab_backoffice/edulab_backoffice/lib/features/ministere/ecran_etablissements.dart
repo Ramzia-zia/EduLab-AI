@@ -8,8 +8,8 @@ import '../../core/donnees/modeles_provisoires.dart';
 import '../../core/theme/theme.dart';
 import '../../core/widgets/cartes.dart';
 import '../../core/widgets/etat.dart';
+import '../../features/gestion/widgets/dialogue_identifiants_crees.dart';
 import 'dialogue_etablissement.dart';
-import '../comptes/dialogue_identifiants.dart';
 
 class EcranEtablissements extends ConsumerStatefulWidget {
   const EcranEtablissements({super.key});
@@ -39,7 +39,13 @@ class _EtatEcranEtablissements extends ConsumerState<EcranEtablissements> {
           await ref.read(depotProvider).creerEtablissement(demande);
       ref.invalidate(etablissementsProvider);
       if (mounted) {
-        await afficherIdentifiants(context, [resultat.identifiants]);
+        afficherIdentifiantsCrees(
+          context,
+          nomComplet: resultat.identifiants.nom,
+          identifiant: resultat.identifiants.identifiant,
+          motDePasse: resultat.identifiants.mot_de_passe_provisoire,
+          urlConnexion: null, // URL sera configurée dans l'environnement backend
+        );
       }
     } on Object catch (erreur) {
       if (mounted) setState(() => _erreurAction = '$erreur');

@@ -138,11 +138,13 @@ class _EcranMessagesEnseignantState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(
+                      segments: [
+                        const ButtonSegment(
                             value: 'classe', label: Text('À une classe')),
                         ButtonSegment(
-                            value: 'eleve', label: Text('À un élève')),
+                            value: 'eleve',
+                            label: Text('À un élève'),
+                            enabled: type == 'eleve' || eleves.isNotEmpty),
                       ],
                       selected: {type},
                       onSelectionChanged: (sel) {
@@ -175,7 +177,8 @@ class _EcranMessagesEnseignantState
                       if (chargementEleves)
                         const LinearProgressIndicator()
                       else if (eleves.isEmpty)
-                        const Text('Aucun élève inscrit dans cette classe.',
+                        const Text(
+                            'Cette classe n\'a pas encore d\'élèves.',
                             style: TextStyle(color: Couleurs.texteDiscret))
                       else
                         DropdownButtonFormField<String>(

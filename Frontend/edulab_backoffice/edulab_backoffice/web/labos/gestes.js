@@ -15,7 +15,7 @@
     var V3 = camera.position.constructor, G = new R.Group(); scene.add(G);
     var lab = API.lab(), H = [], S = { drag: null, hover: null, agit: 0, agitS: 0, vue: 'ensemble' }, sale = true, cam = null, gouttes = [], t0 = performance.now(), dernier = t0;
     var blanc = new R.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.4 }), noir = new R.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.4, metalness: 0.5 });
-    var bleu = new R.MeshBasicMaterial({ color: 0x1a73d1, transparent: true, opacity: 0.55, toneMapped: false }), eau = new R.MeshStandardMaterial({ color: 0xcfe7f3, roughness: 0.1 });
+    var bleu = new R.MeshBasicMaterial({ color: 0x1f9d55, transparent: true, opacity: 0.55, toneMapped: false }), eau = new R.MeshStandardMaterial({ color: 0xcfe7f3, roughness: 0.1 });
     var halo = new R.Mesh(new R.CylinderGeometry(0.03, 0.03, 0.002, 32), bleu); halo.rotation.x = Math.PI / 2; halo.visible = false; G.add(halo);
 
     function bouton(p, rayon) {

@@ -10,6 +10,7 @@ import '../../core/donnees/modeles_provisoires.dart';
 import '../../core/theme/theme.dart';
 import '../../core/widgets/cartes.dart';
 import '../../core/widgets/etat.dart';
+import '../gestion/widgets/dialogue_identifiants_crees.dart';
 import 'dialogue_compte.dart';
 import 'dialogue_identifiants.dart';
 import 'dialogue_import_csv.dart';
@@ -43,7 +44,13 @@ class _EtatEcranComptes extends ConsumerState<EcranComptes> {
       final resultat = await ref.read(comptesProvider.notifier).creer(compte);
       ref.invalidate(comptesProvider);
       if (mounted) {
-        await afficherIdentifiants(context, [resultat.identifiants]);
+        afficherIdentifiantsCrees(
+          context,
+          nomComplet: resultat.identifiants.nom,
+          identifiant: resultat.identifiants.identifiant,
+          motDePasse: resultat.identifiants.mot_de_passe_provisoire,
+          urlConnexion: null,
+        );
       }
     });
   }
@@ -70,7 +77,15 @@ class _EtatEcranComptes extends ConsumerState<EcranComptes> {
       final identifiants = await ref
           .read(comptesProvider.notifier)
           .reinitialiserMotDePasse(compte.id);
-      if (mounted) await afficherIdentifiants(context, [identifiants]);
+      if (mounted) {
+        afficherIdentifiantsCrees(
+          context,
+          nomComplet: identifiants.nom,
+          identifiant: identifiants.identifiant,
+          motDePasse: identifiants.mot_de_passe_provisoire,
+          urlConnexion: null,
+        );
+      }
     });
   }
 

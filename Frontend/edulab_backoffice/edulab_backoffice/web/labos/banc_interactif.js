@@ -78,7 +78,7 @@
     var ecran = chariot(0.1), toile = boite(0.008, 0.16, 0.16, M3({ color: 0xf6f6f2, roughness: 0.9 })); toile.position.y = AXE; ecran.add(toile);
     var img = planImage(0.16, 0.16); img.m.rotation.y = -Math.PI / 2; img.m.position.set(-0.0046, AXE, 0); ecran.add(img.m);
 
-    var halo = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.004, 12, 40), new THREE.MeshBasicMaterial({ color: 0x1a73d1, toneMapped: false })); halo.rotation.x = Math.PI / 2; halo.position.y = 0.032; halo.visible = false;
+    var halo = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.004, 12, 40), new THREE.MeshBasicMaterial({ color: 0x1f9d55, toneMapped: false })); halo.rotation.x = Math.PI / 2; halo.position.y = 0.032; halo.visible = false;
     var tiges = [], jaune = new THREE.MeshBasicMaterial({ color: 0xd99a00, toneMapped: false }), rouge = new THREE.MeshBasicMaterial({ color: 0xe8590c, toneMapped: false });
     var rayG = new THREE.Group();
     for (var i = 0; i < 16; i++) { var c = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, 1, 6), jaune); c.visible = false; rayG.add(c); tiges.push(c); }
