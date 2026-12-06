@@ -1,6 +1,5 @@
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
-import secrets
 from statistics import mean
 from typing import Any, Literal
 from uuid import UUID, uuid4
@@ -55,6 +54,7 @@ from app.schemas.gestion import (
     UsageEtablissement,
 )
 from app.services.limiteur import LimiteurDebit
+from app.services.identifiants import generer_mot_de_passe_syllabique
 
 router = APIRouter(tags=["gestion"])
 
@@ -350,7 +350,7 @@ async def reinitialiser_mot_de_passe_etablissement(
 ):
     _verifier_limite(limiteur, f"reinitialiser-etablissement:{utilisateur.id}")
     responsable = await _lire_responsable(service_db, etablissement_id)
-    mot_de_passe = secrets.token_urlsafe(24)
+    mot_de_passe = generer_mot_de_passe_syllabique()
     await service_db.mettre_a_jour(
         "profil",
         {"id": f"eq.{responsable['id']}"},

@@ -355,3 +355,102 @@ def test_un_numero_de_telephone_deja_utilise_est_refuse(
         409,
         "conflit",
     )
+
+
+
+def test_creation_utilisateur_identifiants_lisibles(client_comptes, service_db):
+    """Les nouveaux comptes utilisent prenom.nom avec gestion des doublons."""
+    from tests.conftest import entetes
+    
+    service_db.utilisateurs = {}
+    service_db.profils = []
+
+    # Premier compte : mariam.tchacondoh
+    reponse1 = client_comptes.post(
+        "/utilisateurs",
+        json={"nom_complet": "Mariam Tchacondoh", "role": "eleve"},
+        headers=entetes("etablissement"),
+    )
+    assert reponse1.status_code == 201
+    identifiant1 = reponse1.json()["identifiant"]
+    mdp1 = reponse1.json()["mot_de_passe_provisoire"]
+    assert identifiant1 == "mariam.tchacondoh"
+    assert len(mdp1) == 8  # 3 syllabes CV + 2 chiffres
+    # Format syllabique vérifié
+    import re
+    assert re.match(r"^([bcdfghjkmnprstvwz][aeiu]){3}[23456789]{2}$", mdp1)
+
+    # Deuxième compte même nom : mariam.tchacondoh2
+    service_db.profils.append({"identifiant": "mariam.tchacondoh"})
+    reponse2 = client_comptes.post(
+        "/utilisateurs",
+        json={"nom_complet": "Mariam Tchacondoh", "role": "eleve"},
+        headers=entetes("etablissement"),
+    )
+    assert reponse2.status_code == 201
+    identifiant2 = reponse2.json()["identifiant"]
+    assert identifiant2 == "mariam.tchacondoh2"
+
+    # Accents et espaces normalisés
+    reponse3 = client_comptes.post(
+        "/utilisateurs",
+        json={"nom_complet": "Élève François", "role": "enseignant", "email": "e.francois@example.tg"},
+        headers=entetes("etablissement"),
+    )
+    assert reponse3.status_code == 201
+    assert reponse3.json()["identifiant"] == "eleve.francois"
+
+
+def test_creation_etablissement_identifiants_lisibles(client_comptes, service_db):
+    """Les établissements utilisent aussi le nouveau format."""
+    from tests.conftest import entetes
+    
+    service_db.utilisateurs = {}
+    service_db.profils = []
+
+    reponse = client_comptes.post(
+        "/etablissements",
+        json={
+            "nom": "Lycée de Lomé",
+            "commune": "Lomé",
+            "nom_complet": "Christopher Papadopoulos",
+            "email": "c.papadopoulos@example.tg",
+        },
+        headers=entetes("ministere"),
+    )
+    assert reponse.status_code == 201
+    identifiant = reponse.json()["identifiant"]
+    mdp = reponse.json()["mot_de_passe_provisoire"]
+    # Nom long : initiale nécessaire
+    assert identifiant == "c.papadopoulos"
+    assert len(mdp) == 8
+    
+    # Vérifie la méthode texte_a_copier
+    from app.schemas.comptes import EtablissementCree
+    cree = EtablissementCree(**reponse.json())
+    texte = cree.texte_a_copier("https://edulab.tg")
+    assert "Christopher Papadopoulos" in texte
+    assert identifiant in texte
+    assert mdp in texte
+    assert "https://edulab.tg" in texte
+
+
+def test_reinitialisation_mot_de_passe_syllabique(client_comptes, service_db):
+    """La réinitialisation génère un mot de passe syllabique."""
+    from tests.conftest import entetes, UTILISATEURS
+    
+    service_db.utilisateurs[UTILISATEURS["eleve"]] = {
+        "id": UTILISATEURS["eleve"],
+        "email": "eleve@comptes.edulab.invalid",
+        "app_metadata": {},
+    }
+    
+    reponse = client_comptes.post(
+        f"/utilisateurs/{UTILISATEURS['eleve']}/reinitialiser-mot-de-passe",
+        headers=entetes("etablissement"),
+    )
+    assert reponse.status_code == 200
+    mdp = reponse.json()["mot_de_passe_provisoire"]
+    assert len(mdp) == 8
+    import re
+    assert re.match(r"^([bcdfghjkmnprstvwz][aeiu]){3}[23456789]{2}$", mdp)

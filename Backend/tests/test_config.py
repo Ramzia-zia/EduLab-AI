@@ -9,6 +9,7 @@ def definir_variables_requises(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "https://projet.supabase.co")
     monkeypatch.setenv("SUPABASE_CLE_ANON", "cle_anon")
     monkeypatch.setenv("GEMINI_API_KEY", "cle_gemini")
+    monkeypatch.setenv("URL_APP_ELEVE", "https://edulab.tg")
 
 
 def test_modele_gemini_gratuit_par_defaut(monkeypatch):
@@ -45,6 +46,7 @@ def test_cle_service_absente_donne_une_erreur_claire_aux_routes_privilegiees(
         supabase_cle_anon="cle_anon",
         gemini_api_key="cle_gemini",
         gemini_model="gemini-test",
+        url_app_eleve="https://edulab.tg",
     )
     with pytest.raises(ErreurApi) as exc_info:
         get_service_db(http=None, reglages=reglages)

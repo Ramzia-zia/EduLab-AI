@@ -6,8 +6,8 @@ from app.db import BaseDeDonnees
 from app.dependances import get_db, get_fournisseur_ia, get_limiteur
 from app.erreurs import ErreurApi
 from app.routers.reponses import erreurs
-from app.schemas.assistant import QuestionAssistant, ReponseAssistant
-from app.services.assistant_ia import FournisseurIA, repondre_a_question
+from app.schemas.assistant import QuestionAssistant, ReponseAssistant, QuizDemande, QuizReponse
+from app.services.assistant_ia import FournisseurIA, repondre_a_question, generer_quiz
 from app.services.limiteur import LimiteurDebit
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
@@ -45,3 +45,38 @@ async def poser_question(
     if not lignes:
         raise ErreurApi(404, "introuvable", "Expérience introuvable.")
     return await repondre_a_question(ia, lignes[0], corps)
+
+
+@router.post(
+    "/quiz",
+    response_model=QuizReponse,
+    summary="Générer un quiz adaptatif",
+    description=(
+        "Rôle : eleve. 10 requêtes par minute et par utilisateur (partagées avec /assistant) ; "
+        "génère 3 à 5 questions avec 3 options chacune. Les questions portent sur ce que l'élève a fait, "
+        "jamais sur une valeur qu'il n'a pas encore trouvée. Aucune donnée n'est stockée."
+    ),
+    responses=erreurs(401, 403, 404, 422, 429, 503),
+)
+async def generer_quiz_route(
+    corps: QuizDemande,
+    utilisateur: Utilisateur = Depends(exige("eleve")),
+    db: BaseDeDonnees = Depends(get_db),
+    ia: FournisseurIA = Depends(get_fournisseur_ia),
+    limiteur: LimiteurDebit = Depends(get_limiteur),
+):
+    attente = limiteur.verifier(utilisateur.id)
+    if attente is not None:
+        raise ErreurApi(
+            429,
+            "limite_atteinte",
+            "Tu as fait trop de demandes. Attends un peu avant de réessayer.",
+            {"reessayer_dans_s": attente},
+            {"Retry-After": str(attente)},
+        )
+    lignes = await db.select(
+        utilisateur.jeton, "experience", {"id": f"eq.{corps.experience_id}", "select": EXPERIENCE_DETAIL, "limit": "1"}
+    )
+    if not lignes:
+        raise ErreurApi(404, "introuvable", "Expérience introuvable.")
+    return await generer_quiz(ia, lignes[0], corps)

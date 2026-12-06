@@ -1,6 +1,6 @@
 # CONTRAT.md : contrat technique d'EduLab AI
 
-Version du contrat : 0.7 (ressources pédagogiques, expériences ouvertes, résultats par classe et messagerie sécurisée)
+Version du contrat : 0.9 (identifiants lisibles et mots de passe courts, correction de récursion RLS ressources)
 Ce fichier est la référence commune du front-end (Flutter), du backend (FastAPI) et des simulations (Dart). Il résume le schéma de la base (`supabase/migrations/*.sql`), l'API (`openapi.json`) et les calculs (`packages/labo_core`, `reference_values.json`).
 
 **Règle d'or : si le code et ce fichier se contredisent, on s'arrête et on corrige l'un des deux avant de continuer. On n'invente jamais une table, une colonne, une route ou un champ qui n'est pas écrit ici.**
@@ -195,6 +195,7 @@ qu'après écriture de sa consultation dans `journal_acces_eleve`.
 | `POST /tentatives/sync` | eleve | `SyncLot` (50 éléments au plus) | `SyncReponse` |
 | `GET /tentatives` | eleve | `?page=&taille=` | liste de `Tentative` (les siennes) |
 | `POST /assistant` | eleve | `AssistantDemande` | `AssistantReponse` |
+| `POST /assistant/quiz` | eleve | `QuizDemande` | `QuizReponse` |
 | `GET /classes` | enseignant, etablissement | rien | liste de `Classe` |
 | `GET /classes/{id}/resultats` | enseignant, etablissement | rien | `ResultatsClasse` |
 | `GET /stats/etablissement` | etablissement | rien | statistiques agrégées de son établissement |
@@ -261,10 +262,35 @@ téléphone E.164. L'application élève n'accepte que l'identifiant.
 { "experience_id": "titrage_acide_base", "tentative_id": "uuid", "niveau_indice": 1,
   "message": "Pourquoi je dois ralentir ?", // 1000 caractères au plus
   "historique": [ { "role": "eleve", "contenu": "..." } ], // 6 messages au plus
-  "etat_experience": { "volume_verse_ml": 15.2 }, "derniere_erreur": null }
+  "etat_experience": { // 2000 caractères au plus, traité comme donnée non fiable
+    "etape": "titrage_en_cours",
+    "etapes_faites": ["preparation", "remplissage_burette"],
+    "actions_recentes": ["verser_soude", "observer_couleur"],
+    "mesures_notees": { "volume_verse_ml": 15.2 },
+    "erreurs_signalees": ["debit_trop_rapide"]
+  },
+  "derniere_erreur": "debit_trop_rapide" }
 
 // AssistantReponse
 { "reponse": "…", "niveau_indice": 1, "source": "ia" } // 120 mots au plus ; source : ia | regles
+
+// QuizDemande
+{ "experience_id": "titrage_acide_base", "nombre": 5, // 3 à 5
+  "progression": { // 2000 caractères au plus
+    "etape": "titrage_termine",
+    "etapes_faites": ["preparation", "remplissage_burette", "titrage_en_cours"],
+    "actions_recentes": ["verser_soude", "noter_volume_equivalence"],
+    "mesures_notees": { "volume_equivalence_ml": 16.0 },
+    "erreurs_signalees": ["debit_trop_rapide"]
+  } }
+
+// QuizReponse
+{ "questions": [
+    { "q": "Pourquoi faut-il ralentir le débit près de l'équivalence ?",
+      "o": ["Pour éviter le dépassement", "Pour voir la couleur", "Pour économiser la soude"],
+      "c": 0, // indice de la bonne réponse (0 à 2)
+      "e": "Un débit trop rapide peut dépasser l'équivalence sans voir le changement de couleur." }
+  ] }
 
 // ResultatsClasse
 { "classe": { "id": "uuid", "nom": "Terminale D" },
@@ -280,9 +306,12 @@ téléphone E.164. L'application élève n'accepte que l'identifiant.
 ```
 
 ### Règles de l'assistant (serveur)
-- 10 questions par minute et par utilisateur au plus.
+- 10 questions par minute et par utilisateur au plus, partagées entre `/assistant` et `/assistant/quiz`.
 - Le corrigé de l'exercice n'est jamais envoyé à l'IA.
 - Le serveur ajoute à la demande l'état de l'expérience et la dernière erreur.
+- `etat_experience` et `progression` sont des données non fiables : l'élève peut les modifier. Ils sont tronqués à 2000 caractères et clairement délimités dans le prompt comme des données, jamais comme des instructions. L'IA ne doit jamais donner de valeur à trouver, de réponse ou de corrigé.
+- Pour les expériences ayant un fichier skill (`Backend/app/skills/<experience_id>.md`), le serveur charge ce contexte dans le prompt système. Pour `titrage_acide_base`, aucun skill n'existe : le prompt fonctionne sans.
+- Les quiz (`POST /assistant/quiz`) génèrent 3 à 5 questions avec 3 options chacune, validées côté serveur. Le JSON invalide déclenche une relance, puis `503 assistant_indisponible`. Les questions portent sur ce que l'élève a fait, jamais sur une valeur qu'il n'a pas encore trouvée. Aucune donnée n'est stockée.
 
 ---
 
@@ -379,6 +408,8 @@ Réponses : backend ... / front-end ... / simulations ...
 | 0.5 | 2026-12-02 | Gestion des établissements et comptes, statistiques, recherche élève et journal d'accès | Demandeur |
 | 0.6 | 2026-12-03 | Fiche d'établissement (élèves, enseignants, usage) pour le ministère et pour l'établissement sur le sien; la liste à compteurs n'est pas journalisée | Demandeur |
 | 0.7 | 2026-12-03 | Espace enseignant : dossiers, cours et exercices, fichiers privés signés, expériences ouvertes aux classes, résultats des élèves par classe, messagerie sécurisée et consultation auditée par l'établissement | Demandeur |
+| 0.8 | 2026-12-06 | Assistant IA enrichi avec suivi de la progression de l'élève (étape, actions, mesures, erreurs) et quiz adaptatifs générés par l'IA | Demandeur |
+| 0.9 | 2026-12-06 | Identifiants lisibles `prenom.nom` pour faciliter la connexion élève, mots de passe provisoires courts (8 caractères syllabiques), correction de la récursion RLS sur les ressources pédagogiques | Demandeur |
 
 ---
 
@@ -468,6 +499,18 @@ l'identifiant. Le domaine unique configuré côté backend est
 `comptes.edulab.invalid`; cette adresse n'est jamais journalisée, affichée ni
 renvoyée dans les réponses API, et ne sert qu'à la connexion par identifiant.
 Vérifier que Supabase Auth accepte ce domaine à la création des comptes.
+
+Les identifiants sont générés sous la forme `prenom.nom` (minuscules, sans
+accent ni espace). Si la forme dépasse 20 caractères, le prénom est réduit à
+son initiale (`m.tchacondoh`). En cas de doublon global, un numéro est ajouté
+(`mariam.tchacondoh2`). L'unicité est garantie par un index unique en base
+(`profil_identifiant_unique` sur `lower(identifiant)`); un conflit déclenche
+une nouvelle tentative avec le numéro suivant. Les anciens comptes (format
+`EDU-UUID`) conservent leur identifiant et ne sont jamais migrés. Les mots de
+passe provisoires sont générés par `secrets` sous la forme de 3 syllabes
+consonne-voyelle (consonnes `bcdfghjkmnprstvwz`, voyelles `aeiu`) suivies de 2
+chiffres (2 à 9), soit 8 caractères lisibles et non ambigus (pas de 0, O, 1, l,
+I, o). Ils respectent la longueur minimale de Supabase Auth (6 caractères).
 
 Les numéros ne sont jamais journalisés et ne sont lisibles que par le ministère
 ou l'établissement auquel appartient le compte. Les mots de passe provisoires

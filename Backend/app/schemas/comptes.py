@@ -90,10 +90,34 @@ class EtablissementCree(EtablissementResume):
     identifiant: str
     telephone: str | None = None
     mot_de_passe_provisoire: str
+    nom_complet: str = ""  # Champ supplémentaire pour texte_a_copier
+
+    def texte_a_copier(self, url_app: str | None = None) -> str:
+        """Texte formaté pour le bouton 'Copier les deux'."""
+        nom = self.nom_complet if self.nom_complet else "Établissement"
+        texte = (
+            f"Nom : {nom}\n"
+            f"Identifiant : {self.identifiant}\n"
+            f"Mot de passe : {self.mot_de_passe_provisoire}"
+        )
+        if url_app:
+            texte += f"\nConnexion : {url_app}"
+        return texte
 
 
 class UtilisateurCree(UtilisateurResume):
     mot_de_passe_provisoire: str
+
+    def texte_a_copier(self, url_app: str | None = None) -> str:
+        """Texte formaté pour le bouton 'Copier les deux'."""
+        texte = (
+            f"Nom : {self.nom_complet}\n"
+            f"Identifiant : {self.identifiant}\n"
+            f"Mot de passe : {self.mot_de_passe_provisoire}"
+        )
+        if url_app:
+            texte += f"\nConnexion : {url_app}"
+        return texte
 
 
 class ReponseEtablissements(BaseModel):
@@ -116,6 +140,17 @@ class MotDePasseReinitialise(BaseModel):
     email: EmailSaisi | None = None
     identifiant: str
     mot_de_passe_provisoire: str
+
+    def texte_a_copier(self, url_app: str | None = None) -> str:
+        """Texte formaté pour le bouton 'Copier les deux'."""
+        texte = (
+            f"Nom : {self.nom_complet}\n"
+            f"Identifiant : {self.identifiant}\n"
+            f"Mot de passe : {self.mot_de_passe_provisoire}"
+        )
+        if url_app:
+            texte += f"\nConnexion : {url_app}"
+        return texte
 
 
 class ChangementMotDePasse(BaseModel):

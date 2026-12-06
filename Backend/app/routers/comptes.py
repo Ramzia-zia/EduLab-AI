@@ -1,6 +1,5 @@
 import asyncio
 import logging
-import secrets
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Query
@@ -23,6 +22,10 @@ from app.schemas.comptes import (
     UtilisateurCreation,
     UtilisateurCree,
     UtilisateurResume,
+)
+from app.services.identifiants import (
+    generer_identifiant_base,
+    generer_mot_de_passe_syllabique,
 )
 
 router = APIRouter(tags=["comptes"])
@@ -53,6 +56,33 @@ async def changer_mot_de_passe_initial(
 def _page(elements: list, page: int, taille: int) -> tuple[list, int]:
     debut = (page - 1) * taille
     return elements[debut : debut + taille], len(elements)
+
+
+async def _obtenir_identifiant_unique(
+    service_db: SupabaseServiceClient, identifiant_base: str, max_tentatives: int = 100
+) -> str:
+    """
+    Garantit l'unicité de l'identifiant en ajoutant un numéro si nécessaire.
+    Réessaie en cas de conflit jusqu'à max_tentatives.
+    """
+    identifiant = identifiant_base
+    for i in range(2, max_tentatives + 2):
+        # Vérifie si l'identifiant existe déjà
+        resultat = await service_db.select(
+            "profil",
+            {"identifiant": f"eq.{identifiant}", "select": "id", "limit": "1"},
+        )
+        if not resultat:
+            # Identifiant libre
+            return identifiant
+        # Doublon détecté, essayer avec un numéro
+        identifiant = f"{identifiant_base}{i}"
+    
+    raise ErreurApi(
+        409,
+        "conflit",
+        f"Impossible de générer un identifiant unique après {max_tentatives} tentatives.",
+    )
 
 
 async def _nettoyer_creation(
@@ -127,12 +157,13 @@ async def creer_etablissement(
     service_db: SupabaseServiceClient = Depends(get_service_db),
 ):
     email = corps.email.lower()
-    mot_de_passe = secrets.token_urlsafe(24)
+    mot_de_passe = generer_mot_de_passe_syllabique()
     compte_auth = await service_db.creer_utilisateur_auth(
         email, mot_de_passe, corps.nom_complet, corps.telephone
     )
     utilisateur_id = str(compte_auth["id"])
-    identifiant = f"EDU-{utilisateur_id.replace('-', '').upper()}"
+    identifiant_base = generer_identifiant_base(corps.nom_complet)
+    identifiant = await _obtenir_identifiant_unique(service_db, identifiant_base)
     etablissement_id = str(uuid4())
 
     try:
@@ -183,6 +214,7 @@ async def creer_etablissement(
         identifiant=identifiant,
         telephone=corps.telephone,
         mot_de_passe_provisoire=mot_de_passe,
+        nom_complet=corps.nom_complet,
     )
 
 
@@ -277,9 +309,10 @@ async def creer_utilisateur(
     if utilisateur.etablissement_id is None:
         raise ErreurApi(403, "acces_refuse", "Aucun établissement n'est associé au profil.")
     email = corps.email.lower() if corps.email else None
-    identifiant = f"EDU-{uuid4().hex.upper()}"
+    identifiant_base = generer_identifiant_base(corps.nom_complet)
+    identifiant = await _obtenir_identifiant_unique(service_db, identifiant_base)
     email_auth = email or adresse_email_technique(identifiant)
-    mot_de_passe = secrets.token_urlsafe(24)
+    mot_de_passe = generer_mot_de_passe_syllabique()
     compte_auth = await service_db.creer_utilisateur_auth(
         email_auth, mot_de_passe, corps.nom_complet, corps.telephone
     )
@@ -353,7 +386,7 @@ async def reinitialiser_mot_de_passe(
     email_auth = compte.get("email")
     if not isinstance(email_auth, str):
         raise ErreurApi(502, "base_indisponible", "L'adresse e-mail du compte est absente.")
-    mot_de_passe = secrets.token_urlsafe(24)
+    mot_de_passe = generer_mot_de_passe_syllabique()
     await service_db.reinitialiser_mot_de_passe_auth(
         str(utilisateur_id), mot_de_passe
     )

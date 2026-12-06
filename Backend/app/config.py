@@ -22,6 +22,7 @@ class Reglages:
     supabase_cle_anon: str
     gemini_api_key: str
     gemini_model: str
+    url_app_eleve: str
 
 
 def _lire(nom: str) -> str:
@@ -51,4 +52,5 @@ def lire_reglages() -> Reglages:
         supabase_cle_anon=_lire("SUPABASE_CLE_ANON"),
         gemini_api_key=_lire("GEMINI_API_KEY"),
         gemini_model=modele_gemini or MODELE_GEMINI_PAR_DEFAUT,
+        url_app_eleve=_lire("URL_APP_ELEVE"),
     )
