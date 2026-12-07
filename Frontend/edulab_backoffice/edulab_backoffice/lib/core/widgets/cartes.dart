@@ -182,16 +182,18 @@ class TuileStat extends StatelessWidget {
       required this.icone,
       required this.libelle,
       required this.valeur,
+      this.sous_libelle,
       this.couleur = Couleurs.menu});
   final IconData icone;
   final String libelle;
   final String valeur;
+  final String? sous_libelle;
   final Color couleur;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '$libelle : $valeur',
+      label: '$libelle : $valeur${sous_libelle != null ? ". $sous_libelle" : ""}',
       child: Container(
         padding: const EdgeInsets.symmetric(
             vertical: Espace.s, horizontal: Espace.xs),
@@ -209,6 +211,14 @@ class TuileStat extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                       fontSize: Taille.texte, fontWeight: FontWeight.w600)),
+              if (sous_libelle != null) ...[
+                const SizedBox(height: Espace.xs / 2),
+                Text(sous_libelle!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontSize: Taille.petit,
+                        color: Couleurs.texteDiscret)),
+              ],
               const SizedBox(height: Espace.xs / 2),
               Text(valeur,
                   style: const TextStyle(

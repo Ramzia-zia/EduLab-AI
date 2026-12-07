@@ -47,14 +47,24 @@ class EcranTableauMinistere extends ConsumerWidget {
                   : _milliers(d.nb_eleves!)),
           TuileStat(
               icone: Icons.bar_chart_outlined,
-              libelle: 'Simulations réalisées',
+              libelle: 'Simulations terminées',
               valeur: d.simulations_realisees?.toString() ?? 'Non disponible'),
+          TuileStat(
+              icone: Icons.percent_outlined,
+              libelle: 'Score moyen national',
+              sous_libelle: 'Moyenne des scores de toutes les expériences terminées',
+              valeur: d.score_moyen_national == null
+                  ? 'Non disponible'
+                  : '${d.score_moyen_national!.toStringAsFixed(1)} %'),
         ]),
         Rangee2(
           gauche: Panneau(
             titre: 'Score moyen par matière',
             enfant: d.par_matiere.isEmpty
-                ? const Text('Non disponible')
+                ? const Text(
+                    'Pas encore de données. Les graphiques apparaîtront quand des élèves auront terminé des expériences.',
+                    style: TextStyle(color: Couleurs.texteDiscret),
+                  )
                 : GraphiqueBarres(
                     parts: [
                       for (final item in d.par_matiere)
