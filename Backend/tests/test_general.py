@@ -71,3 +71,9 @@ def test_chaque_route_a_response_model_et_description():
         if isinstance(route, APIRoute):
             assert route.response_model is not None, route.path
             assert route.description, route.path
+
+
+def test_route_sante_sans_authentification(client):
+    r = client.get("/sante")
+    assert r.status_code == 200
+    assert r.json() == {"statut": "ok"}

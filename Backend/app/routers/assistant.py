@@ -32,6 +32,8 @@ async def poser_question(
 ):
     attente = limiteur.verifier(utilisateur.id)
     if attente is not None:
+        import logging
+        logging.getLogger(__name__).warning("Assistant IA echec: categorie=quota utilisateur=%s", utilisateur.id)
         raise ErreurApi(
             429,
             "limite_atteinte",
@@ -67,6 +69,8 @@ async def generer_quiz_route(
 ):
     attente = limiteur.verifier(utilisateur.id)
     if attente is not None:
+        import logging
+        logging.getLogger(__name__).warning("Assistant IA quiz echec: categorie=quota utilisateur=%s", utilisateur.id)
         raise ErreurApi(
             429,
             "limite_atteinte",

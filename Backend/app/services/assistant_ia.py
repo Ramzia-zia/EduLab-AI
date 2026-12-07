@@ -1,5 +1,6 @@
 """Assistant IA. Le corrigé n'est JAMAIS lu ni envoyé : il n'existe pas dans les données de ce module."""
 import json
+import logging
 import re
 from pathlib import Path
 from typing import Any, Protocol
@@ -10,6 +11,8 @@ import httpx
 from app.erreurs import ErreurApi
 from app.schemas.assistant import MessageHistorique, QuestionAssistant, ReponseAssistant, QuizDemande, QuizReponse, QuestionQuiz
 from app.services.prompt_assistant import MOTS_MAX, PROMPT_SYSTEME
+
+logger = logging.getLogger(__name__)
 
 URL_API_GEMINI = "https://generativelanguage.googleapis.com/v1beta/models/{modele}:generateContent"
 TAILLE_MAX_ETAT = 2000  # caractères d'état envoyés à l'IA
@@ -58,9 +61,17 @@ class FournisseurGemini:
                         ).strip()
                     if texte:
                         break
+        except httpx.HTTPStatusError as exc:
+            logger.warning("Assistant IA echec HTTP: code=%s categorie=cle_ou_modele", exc.response.status_code)
+            raise ErreurApi(503, "assistant_indisponible", "L'assistant ne répond pas pour le moment.") from exc
+        except httpx.TimeoutException as exc:
+            logger.warning("Assistant IA echec: categorie=delai")
+            raise ErreurApi(503, "assistant_indisponible", "L'assistant ne répond pas pour le moment.") from exc
         except (httpx.HTTPError, KeyError, ValueError, TypeError) as exc:
+            logger.warning("Assistant IA echec: categorie=reponse_invalide exception=%s", type(exc).__name__)
             raise ErreurApi(503, "assistant_indisponible", "L'assistant ne répond pas pour le moment.") from exc
         if not texte:
+            logger.warning("Assistant IA echec: categorie=reponse_vide")
             raise ErreurApi(503, "assistant_indisponible", "L'assistant n'a pas donné de réponse.")
         return texte
 
@@ -141,7 +152,7 @@ async def repondre_a_question(
     texte = await fournisseur.repondre(
         construire_systeme(experience, question), preparer_messages(question.historique, question.message)
     )
-    return ReponseAssistant(reponse=limiter_mots(texte), niveau_indice=question.niveau_indice)
+    return ReponseAssistant(reponse=limiter_mots(texte), niveau_indice=question.niveau_indice, source="ia")
 
 
 def construire_prompt_quiz(experience: dict[str, Any], demande: QuizDemande) -> str:
@@ -196,7 +207,8 @@ async def generer_quiz(
         texte = await fournisseur.repondre(prompt, [])
         quiz_data = _valider_quiz_json(texte, demande.nombre)
         return QuizReponse(questions=quiz_data)
-    except (json.JSONDecodeError, ValueError, KeyError):
+    except (json.JSONDecodeError, ValueError, KeyError) as exc:
+        logger.warning("Quiz generation echec tentative 1: categorie=validation_quiz exception=%s", type(exc).__name__)
         pass  # On réessaie une fois
     
     # Deuxième tentative
@@ -205,6 +217,7 @@ async def generer_quiz(
         quiz_data = _valider_quiz_json(texte, demande.nombre)
         return QuizReponse(questions=quiz_data)
     except (json.JSONDecodeError, ValueError, KeyError) as exc:
+        logger.warning("Quiz generation echec tentative 2: categorie=validation_quiz exception=%s", type(exc).__name__)
         raise ErreurApi(503, "assistant_indisponible", "L'assistant ne peut pas générer de quiz pour le moment.") from exc
 
 
@@ -217,6 +230,13 @@ def _valider_quiz_json(texte: str, nombre_attendu: int) -> list[QuestionQuiz]:
         texte = "\n".join(lignes[1:-1] if lignes[-1].strip() == "```" else lignes[1:])
         if texte.startswith("json"):
             texte = texte[4:].strip()
+    
+    # Extraire le JSON s'il est entouré de texte explicatif
+    # Chercher le premier { et le dernier } pour isoler l'objet JSON
+    debut_json = texte.find("{")
+    fin_json = texte.rfind("}")
+    if debut_json != -1 and fin_json != -1 and debut_json < fin_json:
+        texte = texte[debut_json:fin_json + 1]
     
     donnees = json.loads(texte)
     if not isinstance(donnees, dict) or "questions" not in donnees:

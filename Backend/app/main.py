@@ -4,6 +4,7 @@ import os
 import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from app.config import TAILLE_MAX_CORPS_OCTETS
 from app.erreurs import installer_gestionnaires
@@ -30,6 +31,10 @@ async def _cycle_de_vie(app: FastAPI):
     await app.state.http.aclose()
 
 
+class ReponseSante(BaseModel):
+    statut: str
+
+
 def creer_app() -> FastAPI:
     app = FastAPI(
         title="EduLab AI - API",
@@ -37,6 +42,12 @@ def creer_app() -> FastAPI:
         description="Serveur des laboratoires virtuels EduLab AI. Erreurs : {code, message, details}.",
         lifespan=_cycle_de_vie,
     )
+
+    @app.get("/sante", tags=["Système"], response_model=ReponseSante)
+    def sante():
+        """Point de terminaison de santé pour surveillance système."""
+        return {"statut": "ok"}
+
     app.add_middleware(LimiteTailleCorps, taille_max=TAILLE_MAX_CORPS_OCTETS)
     origines = [
         origine.strip()

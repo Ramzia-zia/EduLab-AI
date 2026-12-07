@@ -24,6 +24,7 @@ class QuestionAssistant(BaseModel):
 class ReponseAssistant(BaseModel):
     reponse: str = Field(description="120 mots maximum")
     niveau_indice: int
+    source: Literal["ia", "regles"] = Field(default="ia", description="Source de la réponse")
 
 
 class QuizDemande(BaseModel):
