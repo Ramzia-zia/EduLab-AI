@@ -20,7 +20,7 @@ DOSSIER_SKILLS = Path(__file__).parent.parent / "skills"
 
 
 class FournisseurIA(Protocol):
-    async def repondre(self, systeme: str, messages: list[dict[str, str]]) -> str: ...
+    async def repondre(self, systeme: str, messages: list[dict[str, str]], max_jetons: int = 400) -> str: ...
 
 
 class FournisseurGemini:
@@ -29,7 +29,7 @@ class FournisseurGemini:
         self._cle_api = cle_api
         self._modele = modele
 
-    async def repondre(self, systeme: str, messages: list[dict[str, str]]) -> str:
+    async def repondre(self, systeme: str, messages: list[dict[str, str]], max_jetons: int = 400) -> str:
         corps = {
             "systemInstruction": {"parts": [{"text": systeme}]},
             "contents": [
@@ -39,7 +39,7 @@ class FournisseurGemini:
                 }
                 for message in messages
             ],
-            "generationConfig": {"maxOutputTokens": 400},
+            "generationConfig": {"maxOutputTokens": max_jetons},
         }
         entetes = {"x-goog-api-key": self._cle_api, "content-type": "application/json"}
         url = URL_API_GEMINI.format(modele=quote(self._modele, safe=""))
@@ -223,7 +223,7 @@ async def generer_quiz(
     
     # Première tentative
     try:
-        texte = await fournisseur.repondre(prompt, [{"role": "user", "content": "G\u00e9n\u00e8re le quiz demand\u00e9 dans les consignes."}])
+        texte = await fournisseur.repondre(prompt, [{"role": "user", "content": "G\u00e9n\u00e8re le quiz demand\u00e9 dans les consignes."}], max_jetons=4096)
         quiz_data = _valider_quiz_json(texte, demande.nombre)
         return QuizReponse(questions=quiz_data)
     except (json.JSONDecodeError, ValueError, KeyError) as exc:
@@ -232,7 +232,7 @@ async def generer_quiz(
     
     # Deuxième tentative
     try:
-        texte = await fournisseur.repondre(prompt, [{"role": "user", "content": "G\u00e9n\u00e8re le quiz demand\u00e9 dans les consignes."}])
+        texte = await fournisseur.repondre(prompt, [{"role": "user", "content": "G\u00e9n\u00e8re le quiz demand\u00e9 dans les consignes."}], max_jetons=4096)
         quiz_data = _valider_quiz_json(texte, demande.nombre)
         return QuizReponse(questions=quiz_data)
     except (json.JSONDecodeError, ValueError, KeyError) as exc:

@@ -381,7 +381,7 @@ class FausseIA:
         self.panne = False
         self.appels: list[tuple[str, list[dict[str, str]]]] = []
 
-    async def repondre(self, systeme: str, messages: list[dict[str, str]]) -> str:
+    async def repondre(self, systeme: str, messages: list[dict[str, str]], max_jetons: int = 400) -> str:
         self.appels.append((systeme, messages))
         if self.panne:
             raise ErreurApi(503, "assistant_indisponible", "panne simulée")
