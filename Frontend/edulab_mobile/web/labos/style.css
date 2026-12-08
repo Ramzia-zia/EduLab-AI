@@ -135,3 +135,6 @@ body[data-cibles] .tag-g:not(.act):not([data-cible])::before{display:none}
 .guide-liste .pt{flex:none;min-width:26px;height:26px;border-radius:13px;background:var(--vert);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
 .guide .prim{width:100%}
 .parcours .aide{margin-left:8px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--vert);background:#fff;color:#14532D}
+
+/* Contraste du texte secondaire dans le bandeau vert du bilan */
+.score .petit{color:#D7EFE0}

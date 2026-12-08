@@ -1,7 +1,6 @@
 // Écran : lib/features/resultat/ecran_resultat.dart
 // Route appelée : aucune (la tentative vient de la base locale ; envoi par POST /tentatives/sync).
 // États : chargement (cercle), vide (« Tentative introuvable »), erreur (message + réessayer).
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,18 +55,173 @@ class _Corps extends StatelessWidget {
         (m) => m[0]!.toUpperCase(),
       );
 
-  String _valeur(Object? valeur) {
-    if (valeur == null) return 'Non disponible';
-    if (valeur is num) return formaterNombre(valeur.toDouble(), 2);
-    if (valeur is Map || valeur is List) {
-      return const JsonEncoder.withIndent('  ').convert(valeur);
+  Widget _afficherMesures(BuildContext context, List<dynamic>? mesures) {
+    if (mesures == null || mesures.isEmpty) {
+      return const Text('Aucune mesure enregistrée pour cette expérience.');
     }
-    return valeur.toString();
+
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Mesures', style: theme.textTheme.titleMedium),
+        const SizedBox(height: Espace.x2),
+        for (final mesure in mesures)
+          if (mesure is Map) ...[
+            _afficherMesure(context, mesure),
+            const SizedBox(height: Espace.x1),
+          ],
+      ],
+    );
+  }
+
+  Widget _afficherMesure(BuildContext context, Map mesure) {
+    final theme = Theme.of(context);
+    final grandeur = mesure['grandeur']?.toString() ?? '';
+    final saisie = (mesure['saisie'] as num?)?.toDouble() ?? 0;
+    final unite = mesure['unite']?.toString() ?? '';
+    final reelle = (mesure['reelle'] as num?)?.toDouble();
+    final tolerance = (mesure['tolerance'] as num?)?.toDouble();
+
+    // Calcul du verdict si valeur attendue disponible
+    String? verdict;
+    Color? couleurVerdict;
+    if (reelle != null && tolerance != null) {
+      final ecart = (saisie - reelle).abs();
+      if (ecart <= tolerance) {
+        verdict = 'Correct';
+        couleurVerdict = Couleurs.vert;
+      } else {
+        verdict = 'Écart: ${formaterNombre(ecart, 2)} $unite';
+        couleurVerdict = Couleurs.orange;
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Ligne(
+          libelle: _libelle(grandeur),
+          valeur: '${formaterNombre(saisie, 2)} $unite',
+        ),
+        if (reelle != null) ...[
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.only(left: Espace.x2),
+            child: Text(
+              'Valeur attendue: ${formaterNombre(reelle, 2)} $unite '
+              '(tolérance: ±${formaterNombre(tolerance ?? 0, 2)} $unite)',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+        if (verdict != null) ...[
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.only(left: Espace.x2),
+            child: Row(
+              children: [
+                Icon(
+                  couleurVerdict == Couleurs.vert
+                      ? Icons.check_circle
+                      : Icons.info,
+                  size: 16,
+                  color: couleurVerdict,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  verdict,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: couleurVerdict,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _afficherErreurs(BuildContext context, List<dynamic>? erreurs) {
+    final theme = Theme.of(context);
+    final aDesErreurs = erreurs != null && erreurs.isNotEmpty;
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          aDesErreurs ? 'Erreurs détectées' : 'Erreurs',
+          style: theme.textTheme.titleMedium,
+        ),
+        const SizedBox(height: Espace.x2),
+        if (!aDesErreurs)
+          const Text('Aucune erreur détectée.')
+        else
+          for (final erreur in erreurs)
+            if (erreur is String) ...[
+              Padding(
+                padding: const EdgeInsets.only(bottom: Espace.x1),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.warning_amber, size: 20, color: Couleurs.rouge),
+                    const SizedBox(width: Espace.x1),
+                    Expanded(child: Text(_libelle(erreur))),
+                  ],
+                ),
+              ),
+            ],
+      ],
+    );
+  }
+
+  Widget _afficherResultatCalcule(BuildContext context, Map<String, dynamic>? resultat) {
+    if (resultat == null || resultat.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    // Filtrer les métadonnées
+    final donnees = Map<String, dynamic>.from(resultat)
+      ..remove('experience_titre')
+      ..remove('experience_matiere');
+
+    if (donnees.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Résultats calculés', style: theme.textTheme.titleMedium),
+        const SizedBox(height: Espace.x2),
+        for (final entree in donnees.entries) ...[
+          _Ligne(
+            libelle: _libelle(entree.key),
+            valeur: entree.value is num
+                ? formaterNombre((entree.value as num).toDouble(), 2)
+                : entree.value?.toString() ?? 'Non disponible',
+          ),
+          const SizedBox(height: Espace.x1),
+        ],
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final mesures = tentative.resultat?['mesures'] as List<dynamic>?;
+    final erreurs = tentative.resultat?['erreurs'] as List<dynamic>?;
+    final resultatCalculeBrut = tentative.resultat?['resultat'];
+    final resultatCalcule = resultatCalculeBrut != null
+        ? Map<String, dynamic>.from(resultatCalculeBrut as Map)
+        : null;
+
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: Tailles.largeurFormulaire),
@@ -76,36 +230,24 @@ class _Corps extends StatelessWidget {
           children: [
             Text(
                 tentative.resultat?['experience_titre'] as String? ??
-                    libelleMateriel(tentative.experienceId),
+                    _libelle(tentative.experienceId),
                 style: theme.textTheme.headlineMedium),
             const SizedBox(height: Espace.x1),
-            Text(libelleStatutTentative(tentative.statut),
+            Text(_libelle(tentative.statut),
                 style: theme.textTheme.bodySmall),
             const SizedBox(height: Espace.x3),
             Carte(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Compte rendu de la simulation',
-                      style: theme.textTheme.titleMedium),
-                  const SizedBox(height: Espace.x2),
-                  for (final entree
-                      in (tentative.resultat ?? const {}).entries.where(
-                            (e) =>
-                                e.key != 'experience_titre' &&
-                                e.key != 'experience_matiere',
-                          )) ...[
-                    _Ligne(
-                      libelle: _libelle(entree.key),
-                      valeur: _valeur(entree.value),
-                    ),
-                    const SizedBox(height: Espace.x1),
+                  _afficherMesures(context, mesures),
+                  if (mesures != null && mesures.isNotEmpty)
+                    const SizedBox(height: Espace.x3),
+                  _afficherErreurs(context, erreurs),
+                  if (resultatCalcule != null && resultatCalcule.isNotEmpty) ...[
+                    const SizedBox(height: Espace.x3),
+                    _afficherResultatCalcule(context, resultatCalcule),
                   ],
-                  if (tentative.resultat == null ||
-                      tentative.resultat!.keys.every((k) =>
-                          k == 'experience_titre' || k == 'experience_matiere'))
-                    const Text(
-                        'Aucun résultat détaillé pour cette expérience.'),
                 ],
               ),
             ),

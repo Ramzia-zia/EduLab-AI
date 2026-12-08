@@ -292,7 +292,7 @@ class AssistantReponse {
   factory AssistantReponse.fromJson(Map<String, dynamic> j) => AssistantReponse(
         reponse: j['reponse'] as String,
         niveauIndice: j['niveau_indice'] as int,
-        source: j['source'] as String,
+        source: (j['source'] as String?) ?? 'ia',
       );
 }
 

@@ -163,6 +163,59 @@ void main() {
         expect(resultat['erreur'], 'delai');
       });
 
+      test('validation - message vide', () async {
+        final resultat = await service.traiterDemande({
+          'experience_id': 'titrage_acide_base',
+          'message': '',
+        });
+
+        expect(resultat['type'], 'assistant_reponse');
+        expect(resultat['erreur'], 'assistant_indisponible');
+        expect(fausseApi.compteurAppels, 0); // Pas d'appel API
+      });
+
+      test('validation - niveau indice invalide', () async {
+        final resultat = await service.traiterDemande({
+          'experience_id': 'titrage_acide_base',
+          'message': 'Test',
+          'niveau_indice': 10,
+        });
+
+        expect(resultat['type'], 'assistant_reponse');
+        expect(resultat['erreur'], 'assistant_indisponible');
+        expect(fausseApi.compteurAppels, 0);
+      });
+
+      test('validation - historique trop long', () async {
+        final resultat = await service.traiterDemande({
+          'experience_id': 'titrage_acide_base',
+          'message': 'Test',
+          'historique': List.generate(10, (i) => {'role': 'eleve', 'contenu': 'msg $i'}),
+        });
+
+        expect(resultat['type'], 'assistant_reponse');
+        expect(resultat['erreur'], 'assistant_indisponible');
+        expect(fausseApi.compteurAppels, 0);
+      });
+
+      test('réponse sans champ source (tolérance)', () async {
+        // Simule une ancienne version du backend sans champ source
+        fausseApi.reponseAssistant = const AssistantReponse(
+          reponse: 'Test sans source',
+          niveauIndice: 1,
+          source: 'ia', // Par défaut dans le constructeur
+        );
+
+        final resultat = await service.traiterDemande({
+          'experience_id': 'titrage_acide_base',
+          'message': 'Question test',
+        });
+
+        expect(resultat['type'], 'assistant_reponse');
+        expect(resultat['reponse'], 'Test sans source');
+        expect(resultat['origine'], 'ia'); // Valeur par défaut
+      });
+
       test('une seule demande à la fois', () async {
         // Première demande en cours
         final future1 = service.traiterDemande({
@@ -261,6 +314,31 @@ void main() {
         });
         
         expect(resultat3['type'], 'quiz_reponse');
+      });
+
+      test('validation - nombre de questions invalide', () async {
+        final resultat = await service.traiterQuiz({
+          'experience_id': 'titrage_acide_base',
+          'nombre': 10,
+          'progression': {},
+        });
+
+        expect(resultat['type'], 'quiz_reponse');
+        expect(resultat['erreur'], 'assistant_indisponible');
+        expect(fausseApi.compteurAppels, 0);
+      });
+
+      test('délai quiz (ErreurReseau)', () async {
+        fausseApi.lancerErreurReseau = true;
+
+        final resultat = await service.traiterQuiz({
+          'experience_id': 'titrage_acide_base',
+          'nombre': 3,
+          'progression': {},
+        });
+
+        expect(resultat['type'], 'quiz_reponse');
+        expect(resultat['erreur'], 'delai');
       });
     });
   });

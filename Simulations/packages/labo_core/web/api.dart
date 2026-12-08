@@ -55,7 +55,13 @@ Map<String, Object?> _vue(Laboratoire l, EtatLabo e) {
     'reglages': e.reglages,
     'mesures': [
       for (final m in e.mesures)
-        {'grandeur': m.grandeurId, 'saisie': m.saisie, 'unite': m.unite},
+        {
+          'grandeur': m.grandeurId,
+          'saisie': m.saisie,
+          'unite': m.unite,
+          if (m.reelle != null) 'reelle': m.reelle,
+          if (m.contexte['tolerance'] != null) 'tolerance': m.contexte['tolerance'],
+        },
     ],
     'conseils': [
       for (final c in l.conseilsActifs(e))

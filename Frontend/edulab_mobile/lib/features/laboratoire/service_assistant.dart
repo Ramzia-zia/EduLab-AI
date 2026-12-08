@@ -11,6 +11,21 @@ const codesErreurAssistant = {
   'delai',
 };
 
+/// Exceptions spécifiques pour le service assistant
+class ExceptionReponseIllisible implements Exception {
+  const ExceptionReponseIllisible(this.message);
+  final String message;
+  @override
+  String toString() => 'ExceptionReponseIllisible: $message';
+}
+
+class ExceptionValidation implements Exception {
+  const ExceptionValidation(this.message);
+  final String message;
+  @override
+  String toString() => 'ExceptionValidation: $message';
+}
+
 /// Service pour gérer les appels à l'assistant IA depuis les simulations
 class ServiceAssistant {
   ServiceAssistant(this._api);
@@ -44,15 +59,15 @@ class ServiceAssistant {
       final experienceId = demande['experience_id'] as String;
 
       if (message == null || message.isEmpty || message.length > 1000) {
-        return {'type': 'assistant_reponse', 'erreur': 'assistant_indisponible'};
+        throw const ExceptionValidation('Message invalide');
       }
 
       if (niveauIndice < 1 || niveauIndice > 3) {
-        return {'type': 'assistant_reponse', 'erreur': 'assistant_indisponible'};
+        throw const ExceptionValidation('Niveau d\'indice invalide');
       }
 
       if (historique.length > 6) {
-        return {'type': 'assistant_reponse', 'erreur': 'assistant_indisponible'};
+        throw const ExceptionValidation('Historique trop long');
       }
 
       final historiqueMessages = historique
@@ -93,8 +108,12 @@ class ServiceAssistant {
       return {'type': 'assistant_reponse', 'erreur': code};
     } on ErreurReseau {
       return {'type': 'assistant_reponse', 'erreur': 'delai'};
-    } catch (e) {
+    } on ExceptionValidation {
       return {'type': 'assistant_reponse', 'erreur': 'assistant_indisponible'};
+    } on FormatException {
+      throw const ExceptionReponseIllisible('Réponse JSON invalide');
+    } catch (e) {
+      throw ExceptionReponseIllisible('Erreur inattendue: $e');
     } finally {
       _demandeEnCours = false;
     }
@@ -116,13 +135,13 @@ class ServiceAssistant {
       final experienceId = demande['experience_id'] as String;
 
       if (nombre < 3 || nombre > 5) {
-        return {'type': 'quiz_reponse', 'erreur': 'assistant_indisponible'};
+        throw const ExceptionValidation('Nombre de questions invalide');
       }
 
       // Vérifier la taille de progression
       final progressionJson = jsonEncode(progression);
       if (progressionJson.length > 2000) {
-        return {'type': 'quiz_reponse', 'erreur': 'assistant_indisponible'};
+        throw const ExceptionValidation('Progression trop grande');
       }
 
       final apiDemande = QuizDemande(
@@ -149,8 +168,12 @@ class ServiceAssistant {
       return {'type': 'quiz_reponse', 'erreur': code};
     } on ErreurReseau {
       return {'type': 'quiz_reponse', 'erreur': 'delai'};
-    } catch (e) {
+    } on ExceptionValidation {
       return {'type': 'quiz_reponse', 'erreur': 'assistant_indisponible'};
+    } on FormatException {
+      throw const ExceptionReponseIllisible('Réponse JSON invalide');
+    } catch (e) {
+      throw ExceptionReponseIllisible('Erreur inattendue: $e');
     } finally {
       _quizEnCours = false;
     }

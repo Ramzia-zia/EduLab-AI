@@ -629,7 +629,7 @@ s=A.hj(a)
 if(s!=null)return s
 if(t===8){r=a.x
 if(a.y.every(A.aA)){a.f="$i"+r
-if(r==="F")return A.h8
+if(r==="G")return A.h8
 if(a===u.m)return A.h7
 return A.hd}}else if(t===10){q=A.hu(a.x,a.y)
 p=q==null?A.eA:q
@@ -647,7 +647,7 @@ else if(t===u.u)s=A.dC
 else if(t===u.cG)s=A.fM
 else if(t===u.ae)s=A.et
 else if(t===u.I)s=A.dA
-else if(t===u.E)s=A.fP}else if(t===u.S)s=A.aP
+else if(t===u.D)s=A.fP}else if(t===u.S)s=A.aP
 else if(t===u.N)s=A.k
 else if(t===u.y)s=A.fL
 else if(t===u.H)s=A.dd
@@ -868,7 +868,7 @@ fB(a,b,c,d){var t,s
 if(d){t=b.w
 if(A.aA(b)||b===u.K)return b
 else if(t===1)return A.bp(a,"dS",[b])
-else if(b===u.P||b===u.T)return u.d}s=new A.Y(null,null)
+else if(b===u.P||b===u.T)return u.e}s=new A.Y(null,null)
 s.w=7
 s.x=b
 s.as=c
@@ -1222,7 +1222,7 @@ aN:function aN(a,b){this.a=a
 this.$ti=b},
 dY(a,b){return new A.a1(a.i("@<0>").G(b).i("a1<1,2>"))},
 i(a,b,c){return b.i("@<0>").G(c).i("dX<1,2>").a(A.hx(a,new A.a1(b.i("@<0>").G(c).i("a1<1,2>"))))},
-G(a,b){return new A.a1(a.i("@<0>").G(b).i("a1<1,2>"))},
+F(a,b){return new A.a1(a.i("@<0>").G(b).i("a1<1,2>"))},
 ds(a){return new A.ah(a.i("ah<0>"))},
 l(a,b){return b.i("e_<0>").a(A.hy(a,new A.ah(b.i("ah<0>"))))},
 dx(){var t=Object.create(null)
@@ -1673,7 +1673,7 @@ _.c=c
 _.d=d},
 df:function df(a){this.a=a},
 bS:function bS(){},
-hg(a){var t,s,r,q,p,o,n,m="calibre_a",l="tension_max_v",k=u.N,j=u.X,i=A.G(k,j)
+hg(a){var t,s,r,q,p,o,n,m="calibre_a",l="tension_max_v",k=u.N,j=u.X,i=A.F(k,j)
 if(a instanceof A.aI){i.j(0,m,B.e)
 i.j(0,"calibre_v",B.q)
 i.j(0,l,12)}else if(a instanceof A.b2){i.j(0,"sensibilites",B.l)
@@ -1692,78 +1692,85 @@ B.a.ar(s)
 r=a.gK()
 r=A.bV(r,A.f(r).c)
 B.a.ar(r)
-q=A.G(k,u.a)
+q=A.F(k,u.a)
 for(p=a.gZ().gan(),p=p.gv(p);p.n();){o=p.gq()
 n=o.a
 o=o.b
 o=A.bV(o,A.f(o).c)
 B.a.ar(o)
 q.j(0,n,o)}return A.i(["id",t.a,"materiel",t.d,"actions",s,"grandeurs",r,"emplacements",q,"options",i],k,j)},
-bt(a8,a9){var t,s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2=null,a3="electrode_b",a4="electrode_a",a5=a9.b,a6=a9.c,a7=A.e([],u.A)
-for(t=a9.d,s=t.length,r=u.N,q=u.K,p=0;p<s;++p){o=t[p]
-a7.push(A.i(["grandeur",o.a,"saisie",o.b,"unite",o.c],r,q))}t=A.e([],u.q)
-for(s=a8.bD(a9),n=s.length,p=0;p<s.length;s.length===n||(0,A.bu)(s),++p){m=s[p]
-t.push(A.i(["quand",m.a,"niveau",m.b.b,"message",m.c],r,r))}s=u.X
-l=A.i(["rang",a9.a,"termine",a9.r,"tempsS",a9.f,"materiel",a5,"reglages",a6,"mesures",a7,"conseils",t,"erreurs",a8.a_(a9),"resultat",a8.a3(a9)],r,s)
-if(a8 instanceof A.aI){k=A.G(r,s)
-for(a7=a5.gF(),a7=a7.gv(a7);a7.n();){t=a7.gq()
-j=a8.af(a9,t)
-q=j.a
-if(q==null)continue
-i=a6.h(0,"calibre_"+t)
-n=typeof i=="number"?i:a2
-k.j(0,t,A.i(["valeur",q,"affichage",j.b,"aiguilleDiv",j.c,"horsEchelle",j.d,"sensInverse",j.e,"calibre",n,"emplacement",a5.h(0,t)],r,s))}l.j(0,"appareils",k)}else if(a8 instanceof A.b2){h=a8.U(a9)
-a5=a9.k("sensibilite_v_par_div")
-a5.toString
-a6=a9.k("base_temps_s_par_div")
+bt(a9,b0){var t,s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2=null,a3="tolerance",a4="electrode_b",a5="electrode_a",a6=b0.b,a7=b0.c,a8=A.e([],u.d)
+for(t=b0.d,s=t.length,r=u.N,q=u.X,p=0;p<s;++p){o=t[p]
+n=A.F(r,q)
+n.j(0,"grandeur",o.a)
+n.j(0,"saisie",o.b)
+n.j(0,"unite",o.c)
+m=o.d
+if(m!=null)n.j(0,"reelle",m)
+m=o.e
+if(m.h(0,a3)!=null)n.j(0,a3,m.h(0,a3))
+a8.push(n)}t=A.e([],u.q)
+for(s=a9.bD(b0),n=s.length,p=0;p<s.length;s.length===n||(0,A.bu)(s),++p){l=s[p]
+t.push(A.i(["quand",l.a,"niveau",l.b.b,"message",l.c],r,r))}k=A.i(["rang",b0.a,"termine",b0.r,"tempsS",b0.f,"materiel",a6,"reglages",a7,"mesures",a8,"conseils",t,"erreurs",a9.a_(b0),"resultat",a9.a3(b0)],r,q)
+if(a9 instanceof A.aI){j=A.F(r,q)
+for(a8=a6.gF(),a8=a8.gv(a8);a8.n();){t=a8.gq()
+i=a9.af(b0,t)
+s=i.a
+if(s==null)continue
+h=a7.h(0,"calibre_"+t)
+n=typeof h=="number"?h:a2
+j.j(0,t,A.i(["valeur",s,"affichage",i.b,"aiguilleDiv",i.c,"horsEchelle",i.d,"sensInverse",i.e,"calibre",n,"emplacement",a6.h(0,t)],r,q))}k.j(0,"appareils",j)}else if(a9 instanceof A.b2){g=a9.U(b0)
+a6=b0.k("sensibilite_v_par_div")
 a6.toString
-a7=a9.k("frequence_gbf_hz")
+a7=b0.k("base_temps_s_par_div")
 a7.toString
+a8=b0.k("frequence_gbf_hz")
+a8.toString
 t=u.p
-g=A.e([],t)
-q=h.c
-if(!q){a5=u.n
-B.a.O(g,A.e([A.e([0,0],a5),A.e([10,0],a5)],t))}else if(h.a==="alimentation"){a5=h.e
-a6=u.n
-B.a.O(g,A.e([A.e([0,a5],a6),A.e([10,a5],a6)],t))}else for(t=6.283185307179586*a7,n=u.n,f=a7>0,e=h.d,d=0;d<=400;++d){c=d*10/400
+f=A.e([],t)
+s=g.c
+if(!s){a6=u.n
+B.a.O(f,A.e([A.e([0,0],a6),A.e([10,0],a6)],t))}else if(g.a==="alimentation"){a6=g.e
+a7=u.n
+B.a.O(f,A.e([A.e([0,a6],a7),A.e([10,a6],a7)],t))}else for(t=6.283185307179586*a8,n=u.n,m=a8>0,e=g.d,d=0;d<=400;++d){c=d*10/400
 if(!(e>=0)||e==1/0||e==-1/0)A.n(A.b(e,"valeurMaximaleV","doit \xeatre positif ou nul"))
-if(!f||a7==1/0||a7==-1/0)A.n(A.b(a7,"frequenceHz","doit \xeatre strictement positif"))
-B.a.t(g,A.e([c,e*Math.sin(t*(c*a6))/a5],n))}l.j(0,"ecran",A.i(["source",h.a,"couplage",h.b,"signalPresent",q,"amplitudeV",h.d,"deviationDiv",h.e,"divisionsParPeriode",h.f,"traceVisible",h.r,"trace",g],r,s))}else if(a8 instanceof A.b1){h=a8.U(a9)
-a6=a5.l("objet_lumineux")?a9.k("position_objet_lumineux_cm"):a2
-a7=a5.l("lentille_convergente")?a9.k("position_lentille_convergente_cm"):a2
-t=a5.l("ecran")?a9.k("position_ecran_cm"):a2
-l.j(0,"banc",A.i(["oaCm",h.a,"oaPrimeCm",h.b,"positionImageCm",h.c,"nette",h.d,"objet",a6,"lentille",a7,"ecran",t,"miroir",a5.h(0,"miroir_plan")==="derriere_lentille"],r,s))}else if(a8 instanceof A.bP){b=a8.b0(a9)
-a6=a9.k("volume_verse_ml")
-if(a6==null)a6=0
-if(a5.l("phenolphtaleine")&&b!=null)a7=b>=8.2?"rose":"incolore"
-else a7=a2
-t=a9.ao("debit")
+if(!m||a8==1/0||a8==-1/0)A.n(A.b(a8,"frequenceHz","doit \xeatre strictement positif"))
+B.a.t(f,A.e([c,e*Math.sin(t*(c*a7))/a6],n))}k.j(0,"ecran",A.i(["source",g.a,"couplage",g.b,"signalPresent",s,"amplitudeV",g.d,"deviationDiv",g.e,"divisionsParPeriode",g.f,"traceVisible",g.r,"trace",f],r,q))}else if(a9 instanceof A.b1){g=a9.U(b0)
+a7=a6.l("objet_lumineux")?b0.k("position_objet_lumineux_cm"):a2
+a8=a6.l("lentille_convergente")?b0.k("position_lentille_convergente_cm"):a2
+t=a6.l("ecran")?b0.k("position_ecran_cm"):a2
+k.j(0,"banc",A.i(["oaCm",g.a,"oaPrimeCm",g.b,"positionImageCm",g.c,"nette",g.d,"objet",a7,"lentille",a8,"ecran",t,"miroir",a6.h(0,"miroir_plan")==="derriere_lentille"],r,q))}else if(a9 instanceof A.bP){b=a9.b0(b0)
+a7=b0.k("volume_verse_ml")
+if(a7==null)a7=0
+if(a6.l("phenolphtaleine")&&b!=null)a8=b>=8.2?"rose":"incolore"
+else a8=a2
+t=b0.ao("debit")
 if(t==null)t="ferme"
-q=a9.k("volume_acide_ml")
-if(q==null)q=0
-l.j(0,"dosage",A.i(["volumeMl",a6,"ph",b,"couleur",a7,"debit",t,"volumeAcideMl",q,"soude",a5.l("soude"),"burette",a5.l("burette"),"erlenmeyer",a5.l("erlenmeyer"),"lunettes",a5.l("lunettes"),"buretteMl",25],r,s))}else if(a8 instanceof A.bQ){a7=A.G(r,u.f)
+s=b0.k("volume_acide_ml")
+if(s==null)s=0
+k.j(0,"dosage",A.i(["volumeMl",a7,"ph",b,"couleur",a8,"debit",t,"volumeAcideMl",s,"soude",a6.l("soude"),"burette",a6.l("burette"),"erlenmeyer",a6.l("erlenmeyer"),"lunettes",a6.l("lunettes"),"buretteMl",25],r,q))}else if(a9 instanceof A.bQ){a8=A.F(r,u.f)
 for(p=0;p<4;++p){a=B.f[p]
-t=a5.h(0,a)
-q=a8.bc(a9,a)
-i=a6.h(0,"debut_"+a)
-a7.j(0,a,A.i(["solution",t,"longueurCm",q,"tranches",(typeof i=="number"?i:a2)!=null],r,s))}l.j(0,"tubes",a7)}else if(a8 instanceof A.bR){a6=a5.l("terre")
-a5=a5.l("eau")
-a7=a9.k("agitation_s")
+t=a6.h(0,a)
+s=a9.bc(b0,a)
+h=a7.h(0,"debut_"+a)
+a8.j(0,a,A.i(["solution",t,"longueurCm",s,"tranches",(typeof h=="number"?h:a2)!=null],r,q))}k.j(0,"tubes",a8)}else if(a9 instanceof A.bR){a7=a6.l("terre")
+a6=a6.l("eau")
+a8=b0.k("agitation_s")
+if(a8==null)a8=0
+k.j(0,"bocal",A.i(["terre",a7,"eau",a6,"agitationS",a8,"fraction",a9.a2(b0),"sable",a9.a2(b0)*4.8,"limon",a9.a2(b0)*1.9,"argile",a9.a2(b0)*3.2],r,u.K))}else if(a9 instanceof A.b0){d=a9.am(b0)
+if(a6.l("amperemetre")){a7=b0.k("calibre_amperemetre")
+a7.toString
+a9=A.dG(d,a7,100)}else a9=a2
+a0=a6.h(0,a4)==="droite"?1:-1
+a1=a6.h(0,a5)==="droite"?1:-1
+a7=b0.k("progression_cuivre")
 if(a7==null)a7=0
-l.j(0,"bocal",A.i(["terre",a6,"eau",a5,"agitationS",a7,"fraction",a8.a2(a9),"sable",a8.a2(a9)*4.8,"limon",a8.a2(a9)*1.9,"argile",a8.a2(a9)*3.2],r,q))}else if(a8 instanceof A.b0){d=a8.am(a9)
-if(a5.l("amperemetre")){a6=a9.k("calibre_amperemetre")
-a6.toString
-a8=A.dG(d,a6,100)}else a8=a2
-a0=a5.h(0,a3)==="droite"?1:-1
-a1=a5.h(0,a4)==="droite"?1:-1
-a6=a9.k("progression_cuivre")
-if(a6==null)a6=0
-a7=a9.k("progression_permanganate")
-if(a7==null)a7=0
-t=a8==null
-q=t?a2:a8.a
-t=t?a2:a8.b
-l.j(0,"papier",A.i(["courantA",d,"positionCuivre",a6*a0,"positionPermanganate",a7*a1,"aiguilleDiv",q,"horsEchelle",t===!0,"cuivreDepose",a5.l("cristal_sulfate_cuivre"),"permanganateDepose",a5.l("cristal_permanganate"),"electrodeA",a5.h(0,a4),"electrodeB",a5.h(0,a3)],r,s))}return l},
+a8=b0.k("progression_permanganate")
+if(a8==null)a8=0
+t=a9==null
+s=t?a2:a9.a
+t=t?a2:a9.b
+k.j(0,"papier",A.i(["courantA",d,"positionCuivre",a7*a0,"positionPermanganate",a8*a1,"aiguilleDiv",s,"horsEchelle",t===!0,"cuivreDepose",a6.l("cristal_sulfate_cuivre"),"permanganateDepose",a6.l("cristal_permanganate"),"electrodeA",a6.h(0,a5),"electrodeB",a6.h(0,a4)],r,q))}return k},
 fK(a,b,c){var t,s,r,q,p,o,n,m,l,k,j=null,i=$.dF
 i.toString
 t=i
@@ -1964,7 +1971,7 @@ if(!(b>=0&&b<a.length))throw A.a(A.dI(a,b))
 a[b]=c},
 $io:1,
 $id:1,
-$iF:1}
+$iG:1}
 J.bJ.prototype={
 bS(a){var t,s,r
 if(!Array.isArray(a))return null
@@ -2077,7 +2084,7 @@ A.bi.prototype={$io:1}
 A.bg.prototype={
 h(a,b){return this.$ti.y[1].a(J.aC(this.a,b))},
 $io:1,
-$iF:1}
+$iG:1}
 A.a_.prototype={
 al(a,b){return new A.a_(this.a,this.$ti.i("@<1>").G(b).i("a_<1,2>"))},
 ga6(){return this.a}}
@@ -2913,7 +2920,7 @@ r=a.k(o)
 if(r==null)r=0
 q=B.h.aF(r+s*b,0,25)
 p=t&&q>=this.gaG()-1
-t=A.G(u.N,u.K)
+t=A.F(u.N,u.K)
 t.j(0,o,q)
 if(p||J.v(a.c.h(0,n),!0))t.j(0,n,!0)
 return m.ae(t)},
@@ -2968,7 +2975,7 @@ if(p.h(0,"mauvaiseUnite")===!0)l.$1("unite_concentration")
 o=q.d
 n=q.b
 if(o!=null&&typeof n=="number"&&Math.abs(n-o)>A.a5(p.h(0,"tolerance")))l.$1(q.a==="volume_equivalent_ml"?"lecture_burette":"calcul_concentration")}return m},
-a3(a){var t,s,r=A.G(u.N,u.X)
+a3(a){var t,s,r=A.F(u.N,u.X)
 for(t=a.gY(),t=new A.W(t,t.r,t.e,A.f(t).i("W<2>"));t.n();){s=t.d
 r.j(0,s.a,s.b)}return r}}
 A.cp.prototype={
@@ -3171,7 +3178,7 @@ n=q.b
 if(o!=null&&typeof n=="number"){m=A.dA(p.h(0,"tolerance"))
 if(m==null)m=0.001
 if(Math.abs(n-o)>m)k.$1("lecture_cadran")}}return l},
-a3(a){var t,s,r,q,p,o,n,m="calibreA",l=a.gY(),k=A.G(u.N,u.X)
+a3(a){var t,s,r,q,p,o,n,m="calibreA",l=a.gY(),k=A.F(u.N,u.X)
 for(t=this.gK(),t=A.eh(t,t.r,A.f(t).c),s=t.$ti.c;t.n();){r=t.d
 if(r==null)r=s.a(r)
 if(l.l(r)&&r!=="u_ap_v"&&r!=="u_k_ouvert_v"&&r!=="u_k_ferme_v")k.j(0,r,l.h(0,r).b)}q=l.h(0,"intensite_aiguille_a")
@@ -3322,7 +3329,7 @@ case"grand_calibre_en_premier":n.$1("grand_calibre_oublie")
 break}for(t=a.d,s=t.length,r=0;r<s;++r){q=t[r]
 p=q.e.h(0,"electrodeJuste")
 if(p!=null&&q.b!==p)n.$1("electrode_inversee")}return o},
-a3(a){var t,s,r=a.gY(),q=u.N,p=A.G(q,u.X)
+a3(a){var t,s,r=a.gY(),q=u.N,p=A.F(q,u.X)
 for(q=A.l(["courant_ma","duree_min","electrode_cu2_plus","electrode_mno4_moins"],q),q=A.eh(q,q.r,q.$ti.c),t=q.$ti.c;q.n();){s=q.d
 if(s==null)s=t.a(s)
 if(r.l(s))p.j(0,s,r.h(0,s).b)}return p}}
@@ -3462,7 +3469,7 @@ j=c!=null
 if(j)a5.push(c)
 i=b!=null
 if(i)a5.push(b)
-a=A.G(u.N,u.X)
+a=A.F(u.N,u.X)
 if(k)a.j(0,"f_prime_bilbermann_cm",d)
 if(j)a.j(0,"f_prime_bessel_cm",c)
 if(i)a.j(0,"f_prime_descartes_cm",b)
@@ -3528,7 +3535,7 @@ case"trace_hors_ecran":return s.c&&!s.r
 case"sensibilite_reductible":if(!s.c||!s.r||s.d<=0)return!1
 t=b.k("sensibilite_v_par_div")
 t.toString
-return new A.D(B.l,u.D.a(new A.cJ(t)),u.v).E(0,new A.cK(this,s))}throw A.a(A.b(a,"quand","conseil inconnu pour "+this.a.a))},
+return new A.D(B.l,u.A.a(new A.cJ(t)),u.v).E(0,new A.cK(this,s))}throw A.a(A.b(a,"quand","conseil inconnu pour "+this.a.a))},
 a5(a,b,c){var t,s,r,q,p,o,n="tension_v",m="point_id",l="couplage",k="sensibilite_v_par_div",j="base_temps_s_par_div",i="frequence_hz"
 u.f.a(c)
 switch(b){case"regler_tension":t=A.ak(c,n)
@@ -3541,7 +3548,7 @@ return a.A("masse_"+s,!0)
 case"choisir_couplage":r=A.S(c,l)
 q=r==="gnd"
 if(!q&&r!=="dc")throw A.a(A.b(r,l,"gnd ou dc"))
-p=A.G(u.N,u.K)
+p=A.F(u.N,u.K)
 p.j(0,l,r)
 if(q)p.j(0,"reference_reglee",!0)
 return a.ae(p)
@@ -3583,7 +3590,7 @@ t=m.h(0,"ueff_v")
 k=t==null?null:t.b
 if(typeof l=="number"&&typeof k=="number"&&l>0&&Math.abs(k-l)<=0.02*l)i.$1("confusion_maximale_efficace")
 return j},
-a3(a){var t,s,r=a.gY(),q=A.G(u.N,u.X)
+a3(a){var t,s,r=a.gY(),q=A.F(u.N,u.X)
 for(t=0;t<5;++t){s=B.Q[t]
 if(r.l(s))q.j(0,s,r.h(0,s).b)}return q}}
 A.cJ.prototype={
@@ -3601,7 +3608,7 @@ gN(){return A.l(["placer_materiel","introduire_tranches","mesurer","terminer"],u
 gK(){var t,s=A.l(["longueur_initiale_cm"],u.N)
 for(t=1;t<=4;++t)s.t(0,"longueur_moyenne_tube_"+t+"_cm")
 return s},
-gZ(){var t,s=u.N,r=A.G(s,u.C)
+gZ(){var t,s=u.N,r=A.F(s,u.C)
 for(t=0;t<4;++t)r.j(0,B.f[t],A.e0(B.I,s))
 return r},
 a0(){return B.o},
@@ -3645,7 +3652,7 @@ if(p.h(0,"tropTot")===!0)l.$1("mesure_trop_tot")
 o=q.d
 n=q.b
 if(o!=null&&typeof n=="number"&&Math.abs(n-o)>A.a5(p.h(0,"tolerance")))l.$1("lecture_longueur")}return m},
-a3(a){var t,s,r=A.G(u.N,u.X)
+a3(a){var t,s,r=A.F(u.N,u.X)
 for(t=a.gY(),t=new A.W(t,t.r,t.e,A.f(t).i("W<2>"));t.n();){s=t.d
 r.j(0,s.a,s.b)}return r}}
 A.cM.prototype={
@@ -3718,7 +3725,7 @@ if(p.h(0,"tropTot")===!0)l.$1("mesure_trop_tot")
 o=q.d
 n=q.b
 if(o!=null&&typeof n=="number"&&Math.abs(n-o)>A.a5(p.h(0,"tolerance")))l.$1(p.h(0,"pourcentage")===!0?"pourcentage_faux":"lecture_hauteur")}return m},
-a3(a){var t,s,r=A.G(u.N,u.X)
+a3(a){var t,s,r=A.F(u.N,u.X)
 for(t=a.gY(),t=new A.W(t,t.r,t.e,A.f(t).i("W<2>"));t.n();){s=t.d
 r.j(0,s.a,s.b)}return r}}
 A.cO.prototype={
@@ -3740,8 +3747,8 @@ A.ac.prototype={
 X(a,b,c,d,e,f,g){var t,s,r,q,p,o,n=this
 u.bR.a(b)
 u.B.a(e)
-u.e.a(c)
-u.h.a(a)
+u.h.a(c)
+u.E.a(a)
 t=d==null?n.a:d
 s=b==null?n.b:A.dn(b,u.N,u.u)
 r=e==null?n.c:A.dn(e,u.N,u.K)
@@ -3778,7 +3785,7 @@ k(a){var t=this.c.h(0,a)
 return typeof t=="number"?t:null},
 ao(a){var t=this.c.h(0,a)
 return typeof t=="string"?t:null},
-gY(){var t,s,r,q,p=A.G(u.N,u.r)
+gY(){var t,s,r,q,p=A.F(u.N,u.r)
 for(t=this.d,s=t.length,r=0;r<s;++r){q=t[r]
 p.j(0,q.a,q)}return p}}
 A.c_.prototype={}
@@ -3894,11 +3901,11 @@ r(A.bS,[A.bP,A.aI,A.b0,A.b1,A.b2,A.bQ,A.bR])
 r(A.d4,[A.bD,A.aJ])
 t(A.bs,A.H)
 t(A.aO,A.br)})()
-var v={G:typeof self!="undefined"?self:globalThis,typeUniverse:{eC:new Map(),tR:{},eT:{},tPV:{},sEA:[]},mangledGlobalNames:{a7:"int",A:"double",I:"num",c:"String",r:"bool",b8:"Null",F:"List",j:"Object",z:"Map",aG:"JSObject"},mangledNames:{},types:["r(c)","~(c)","r(A)","r(j?)","~(j?,j?)","a7(c?)","c(B)","~(@,@)","A(c,r)","r(B)","c(c)","c(c,c,c)","c(A)","a7(@,@)","@(@)"],arrayRti:Symbol("$ti")}
-A.fG(v.typeUniverse,JSON.parse('{"d_":"ad","af":"ad","aZ":"ad","bK":{"r":[],"a2":[]},"aY":{"a2":[]},"aH":{"aG":[]},"ad":{"aG":[]},"p":{"F":["1"],"o":["1"],"aG":[],"d":["1"]},"bJ":{"bb":[]},"ck":{"p":["1"],"F":["1"],"o":["1"],"aG":[],"d":["1"]},"am":{"x":["1"]},"aF":{"A":[],"I":[],"T":["I"]},"aX":{"A":[],"a7":[],"I":[],"T":["I"],"a2":[]},"bL":{"A":[],"I":[],"T":["I"],"a2":[]},"ao":{"c":[],"T":["c"],"cZ":[],"a2":[]},"ag":{"d":["2"]},"aT":{"x":["2"]},"an":{"ag":["1","2"],"d":["2"],"d.E":"2"},"bi":{"an":["1","2"],"ag":["1","2"],"o":["2"],"d":["2"],"d.E":"2"},"bg":{"H":["2"],"F":["2"],"ag":["1","2"],"o":["2"],"d":["2"]},"a_":{"bg":["1","2"],"H":["2"],"F":["2"],"ag":["1","2"],"o":["2"],"d":["2"],"d.E":"2","H.E":"2"},"bT":{"t":[]},"o":{"d":["1"]},"Z":{"o":["1"],"d":["1"]},"K":{"x":["1"]},"ar":{"Z":["2"],"o":["2"],"d":["2"],"d.E":"2","Z.E":"2"},"D":{"d":["1"],"d.E":"1"},"a4":{"x":["1"]},"aV":{"be":["1","2"],"aO":["1","2"],"aq":["1","2"],"br":["1","2"],"z":["1","2"]},"aU":{"z":["1","2"]},"w":{"aU":["1","2"],"z":["1","2"]},"bj":{"d":["1"],"d.E":"1"},"at":{"x":["1"]},"aW":{"ae":["1"],"as":["1"],"o":["1"],"d":["1"]},"aa":{"aW":["1"],"ae":["1"],"as":["1"],"o":["1"],"d":["1"]},"b9":{"t":[]},"bN":{"t":[]},"c3":{"t":[]},"a9":{"aE":[]},"by":{"aE":[]},"c2":{"aE":[]},"c1":{"aE":[]},"aD":{"aE":[]},"c0":{"t":[]},"a1":{"L":["1","2"],"dX":["1","2"],"z":["1","2"],"L.K":"1","L.V":"2"},"V":{"o":["1"],"d":["1"],"d.E":"1"},"b6":{"x":["1"]},"b7":{"o":["1"],"d":["1"],"d.E":"1"},"W":{"x":["1"]},"ap":{"o":["X<1,2>"],"d":["X<1,2>"],"d.E":"X<1,2>"},"b5":{"x":["X<1,2>"]},"bM":{"fm":[],"cZ":[]},"bk":{"du":[]},"d3":{"x":["du"]},"c4":{"t":[]},"bn":{"t":[]},"bm":{"x":["1"]},"aN":{"d":["1"],"d.E":"1"},"ah":{"ae":["1"],"e_":["1"],"as":["1"],"o":["1"],"d":["1"]},"au":{"x":["1"]},"L":{"z":["1","2"]},"aq":{"z":["1","2"]},"be":{"aO":["1","2"],"aq":["1","2"],"br":["1","2"],"z":["1","2"]},"ae":{"as":["1"],"o":["1"],"d":["1"]},"bl":{"ae":["1"],"as":["1"],"o":["1"],"d":["1"]},"c6":{"L":["c","@"],"z":["c","@"],"L.K":"c","L.V":"@"},"c7":{"Z":["c"],"o":["c"],"d":["c"],"d.E":"c","Z.E":"c"},"b_":{"t":[]},"bO":{"t":[]},"ab":{"T":["ab"]},"A":{"I":[],"T":["I"]},"a7":{"I":[],"T":["I"]},"F":{"o":["1"],"d":["1"]},"I":{"T":["I"]},"as":{"o":["1"],"d":["1"]},"c":{"T":["c"],"cZ":[]},"bw":{"t":[]},"bd":{"t":[]},"J":{"t":[]},"ba":{"t":[]},"bH":{"t":[]},"bf":{"t":[]},"aL":{"t":[]},"bA":{"t":[]},"bc":{"t":[]},"aM":{"fo":[]}}'))
+var v={G:typeof self!="undefined"?self:globalThis,typeUniverse:{eC:new Map(),tR:{},eT:{},tPV:{},sEA:[]},mangledGlobalNames:{a7:"int",A:"double",I:"num",c:"String",r:"bool",b8:"Null",G:"List",j:"Object",z:"Map",aG:"JSObject"},mangledNames:{},types:["r(c)","~(c)","r(A)","r(j?)","~(j?,j?)","a7(c?)","c(B)","~(@,@)","A(c,r)","r(B)","c(c)","c(c,c,c)","c(A)","a7(@,@)","@(@)"],arrayRti:Symbol("$ti")}
+A.fG(v.typeUniverse,JSON.parse('{"d_":"ad","af":"ad","aZ":"ad","bK":{"r":[],"a2":[]},"aY":{"a2":[]},"aH":{"aG":[]},"ad":{"aG":[]},"p":{"G":["1"],"o":["1"],"aG":[],"d":["1"]},"bJ":{"bb":[]},"ck":{"p":["1"],"G":["1"],"o":["1"],"aG":[],"d":["1"]},"am":{"x":["1"]},"aF":{"A":[],"I":[],"T":["I"]},"aX":{"A":[],"a7":[],"I":[],"T":["I"],"a2":[]},"bL":{"A":[],"I":[],"T":["I"],"a2":[]},"ao":{"c":[],"T":["c"],"cZ":[],"a2":[]},"ag":{"d":["2"]},"aT":{"x":["2"]},"an":{"ag":["1","2"],"d":["2"],"d.E":"2"},"bi":{"an":["1","2"],"ag":["1","2"],"o":["2"],"d":["2"],"d.E":"2"},"bg":{"H":["2"],"G":["2"],"ag":["1","2"],"o":["2"],"d":["2"]},"a_":{"bg":["1","2"],"H":["2"],"G":["2"],"ag":["1","2"],"o":["2"],"d":["2"],"d.E":"2","H.E":"2"},"bT":{"t":[]},"o":{"d":["1"]},"Z":{"o":["1"],"d":["1"]},"K":{"x":["1"]},"ar":{"Z":["2"],"o":["2"],"d":["2"],"d.E":"2","Z.E":"2"},"D":{"d":["1"],"d.E":"1"},"a4":{"x":["1"]},"aV":{"be":["1","2"],"aO":["1","2"],"aq":["1","2"],"br":["1","2"],"z":["1","2"]},"aU":{"z":["1","2"]},"w":{"aU":["1","2"],"z":["1","2"]},"bj":{"d":["1"],"d.E":"1"},"at":{"x":["1"]},"aW":{"ae":["1"],"as":["1"],"o":["1"],"d":["1"]},"aa":{"aW":["1"],"ae":["1"],"as":["1"],"o":["1"],"d":["1"]},"b9":{"t":[]},"bN":{"t":[]},"c3":{"t":[]},"a9":{"aE":[]},"by":{"aE":[]},"c2":{"aE":[]},"c1":{"aE":[]},"aD":{"aE":[]},"c0":{"t":[]},"a1":{"L":["1","2"],"dX":["1","2"],"z":["1","2"],"L.K":"1","L.V":"2"},"V":{"o":["1"],"d":["1"],"d.E":"1"},"b6":{"x":["1"]},"b7":{"o":["1"],"d":["1"],"d.E":"1"},"W":{"x":["1"]},"ap":{"o":["X<1,2>"],"d":["X<1,2>"],"d.E":"X<1,2>"},"b5":{"x":["X<1,2>"]},"bM":{"fm":[],"cZ":[]},"bk":{"du":[]},"d3":{"x":["du"]},"c4":{"t":[]},"bn":{"t":[]},"bm":{"x":["1"]},"aN":{"d":["1"],"d.E":"1"},"ah":{"ae":["1"],"e_":["1"],"as":["1"],"o":["1"],"d":["1"]},"au":{"x":["1"]},"L":{"z":["1","2"]},"aq":{"z":["1","2"]},"be":{"aO":["1","2"],"aq":["1","2"],"br":["1","2"],"z":["1","2"]},"ae":{"as":["1"],"o":["1"],"d":["1"]},"bl":{"ae":["1"],"as":["1"],"o":["1"],"d":["1"]},"c6":{"L":["c","@"],"z":["c","@"],"L.K":"c","L.V":"@"},"c7":{"Z":["c"],"o":["c"],"d":["c"],"d.E":"c","Z.E":"c"},"b_":{"t":[]},"bO":{"t":[]},"ab":{"T":["ab"]},"A":{"I":[],"T":["I"]},"a7":{"I":[],"T":["I"]},"G":{"o":["1"],"d":["1"]},"I":{"T":["I"]},"as":{"o":["1"],"d":["1"]},"c":{"T":["c"],"cZ":[]},"bw":{"t":[]},"bd":{"t":[]},"J":{"t":[]},"ba":{"t":[]},"bH":{"t":[]},"bf":{"t":[]},"aL":{"t":[]},"bA":{"t":[]},"bc":{"t":[]},"aM":{"fo":[]}}'))
 A.fF(v.typeUniverse,JSON.parse('{"bs":2,"bl":1,"bz":2,"bC":2}'))
 var u=(function rtii(){var t=A.aj
-return{U:t("T<@>"),O:t("w<c,j>"),J:t("w<c,A>"),M:t("aa<c>"),k:t("ab"),Q:t("o<@>"),V:t("t"),Z:t("aE"),W:t("d<@>"),t:t("p<bB>"),p:t("p<F<A>>"),A:t("p<z<c,j>>"),q:t("p<z<c,c>>"),x:t("p<bZ>"),s:t("p<c>"),n:t("p<A>"),b:t("p<@>"),T:t("aY"),m:t("aG"),L:t("aZ"),a:t("F<c>"),w:t("F<A>"),j:t("F<@>"),Y:t("z<c,j>"),c:t("z<c,@>"),G:t("z<@,@>"),f:t("z<c,j?>"),r:t("B"),P:t("b8"),K:t("j"),_:t("hS"),F:t("du"),C:t("as<c>"),N:t("c"),R:t("a2"),o:t("af"),v:t("D<A>"),y:t("r"),D:t("r(A)"),i:t("A"),z:t("@"),S:t("a7"),d:t("dS<b8>?"),E:t("aG?"),e:t("F<B>?"),h:t("F<c>?"),l:t("F<@>?"),B:t("z<c,j>?"),bR:t("z<c,c?>?"),X:t("j?"),u:t("c?"),g:t("c8?"),cG:t("r?"),I:t("A?"),a3:t("a7?"),ae:t("I?"),H:t("I"),cQ:t("~(c,@)")}})();(function constants(){var t=hunkHelpers.makeConstList
+return{U:t("T<@>"),O:t("w<c,j>"),J:t("w<c,A>"),M:t("aa<c>"),k:t("ab"),Q:t("o<@>"),V:t("t"),Z:t("aE"),W:t("d<@>"),t:t("p<bB>"),p:t("p<G<A>>"),q:t("p<z<c,c>>"),d:t("p<z<c,j?>>"),x:t("p<bZ>"),s:t("p<c>"),n:t("p<A>"),b:t("p<@>"),T:t("aY"),m:t("aG"),L:t("aZ"),a:t("G<c>"),w:t("G<A>"),j:t("G<@>"),Y:t("z<c,j>"),c:t("z<c,@>"),G:t("z<@,@>"),f:t("z<c,j?>"),r:t("B"),P:t("b8"),K:t("j"),_:t("hS"),F:t("du"),C:t("as<c>"),N:t("c"),R:t("a2"),o:t("af"),v:t("D<A>"),y:t("r"),A:t("r(A)"),i:t("A"),z:t("@"),S:t("a7"),e:t("dS<b8>?"),D:t("aG?"),h:t("G<B>?"),E:t("G<c>?"),l:t("G<@>?"),B:t("z<c,j>?"),bR:t("z<c,c?>?"),X:t("j?"),u:t("c?"),g:t("c8?"),cG:t("r?"),I:t("A?"),a3:t("a7?"),ae:t("I?"),H:t("I"),cQ:t("~(c,@)")}})();(function constants(){var t=hunkHelpers.makeConstList
 B.D=J.bI.prototype
 B.a=J.p.prototype
 B.c=J.aX.prototype
@@ -3954,7 +3961,7 @@ B.J=t([3.1,3.2,3.1,3.1],u.n)
 B.P=t([2.7,2.7,2.7,2.7],u.n)
 B.N=t([2.4,2.5,2.3,2.4],u.n)
 B.K=t([2.2,2.1,2.1,2.2],u.n)
-B.R=new A.w(B.a7,[B.J,B.P,B.N,B.K],A.aj("w<c,F<A>>"))
+B.R=new A.w(B.a7,[B.J,B.P,B.N,B.K],A.aj("w<c,G<A>>"))
 B.a2={sable:0,limon:1,argile:2}
 B.v=new A.w(B.a2,[4.8,1.9,3.2],u.J)
 B.a0={objet_lumineux:0,lentille_convergente:1,ecran:2}
@@ -4019,3 +4026,4 @@ return}var t=document.scripts
 function onLoad(b){for(var r=0;r<t.length;++r){t[r].removeEventListener("load",onLoad,false)}a(b.target)}for(var s=0;s<t.length;++s){t[s].addEventListener("load",onLoad,false)}})(function(a){v.currentScript=a
 var t=A.hE
 if(typeof dartMainRunner==="function"){dartMainRunner(t,[])}else{t([])}})})()
+//# sourceMappingURL=labo_core.js.map
