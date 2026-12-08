@@ -87,8 +87,12 @@
     notifierParent('terminee', {
       fin_le: new Date().toISOString(),
       score: typeof details.score === 'number' ? details.score : null,
-      resultat: Object.assign(resultatTentative(), details.resultat || {})
+      resultat: Object.assign(resultatTentative(), details.resultat || {}),
+      attendreQuiz: details.attendreQuiz === true
     });
+  }
+  function quizTermine() {
+    notifierParent('quiz_termine', {});
   }
 
   // ------------------------------------------------------------ moteur
@@ -147,7 +151,10 @@
     if (!statut[id]) statut[id] = 'cours';
     rendre(); arreter(); history.replaceState(null, '', '#' + id);
     if (window.Seance) Seance.demarrer(id, { banc: function () { return banc; }, journal: function () { return journal; } });
-    if (window.AssistantIA) AssistantIA.demarrer(id, { journal: function () { return journal; }, vue: function () { return vue; }, erreurs: function () { return dosage && dosage.etat && dosage.etat.erreurs ? dosage.etat.erreurs.slice(0, 6) : []; } });
+    if (window.AssistantIA) AssistantIA.demarrer(id, { journal: function () { return journal; }, vue: function () { return vue; }, erreurs: function () {
+      if (dosage && dosage.etat && dosage.etat.erreurs) return dosage.etat.erreurs.slice(0, 6);
+      return vue ? vue.erreurs || [] : [];
+    } });
   }
   function faire(action, valeurs) {
     var r = JSON.parse(LaboCore.appliquer(action, JSON.stringify(valeurs || {}), new Date().toISOString()));
@@ -427,7 +434,7 @@
   // ------------------------------------------------------------ bilan
   function bilanBanc() {
     var r = banc.bilan(), z = vide($('#bilan-corps')); statut[labId] = 'fini'; z.appendChild(r.noeud); $('#bilan').hidden = false;
-    terminerCoteParent({ resultat: { erreurs: r.erreurs || [] } });
+    terminerCoteParent({ resultat: { erreurs: r.erreurs || [] }, attendreQuiz: true });
   }
   function bilan() {
     if (dosage) {
@@ -441,7 +448,8 @@
           volume_lu_ml: dosage.etat.cahier.lu || null,
           concentration_calculee_mol_l: dosage.etat.cahier.ca || null,
           volume_verse_ml: dosage.etat.fl.vB
-        }
+        },
+        attendreQuiz: true
       });
       return;
     }
@@ -453,7 +461,8 @@
     if (!er.length) z.appendChild(el('p', { 'class': 'petit', texte: 'Aucune erreur de manipulation signalée.' }));
     var res = Object.keys(vue.resultat);
     if (res.length) { var tb = el('tbody'); res.forEach(function (k) { var v = vue.resultat[k]; tb.appendChild(el('tr', {}, [el('td', { texte: joli(k) }), el('td', { texte: typeof v === 'number' ? fmt(v, 4) : String(v) })])); }); z.appendChild(el('h3', { texte: 'Résultat' })); z.appendChild(el('table', {}, [tb])); }
-    $('#bilan').hidden = false; terminerCoteParent();
+    $('#bilan').hidden = false;
+    terminerCoteParent({ attendreQuiz: true });
   }
 
   // ------------------------------------------------------------ accueil
@@ -479,12 +488,32 @@
     });
     $('#recherche').addEventListener('input', liste); $('#retour').addEventListener('click', accueil);
     $('#refaire').addEventListener('click', function () { charger(labId); }); $('#bilan-refaire').addEventListener('click', function () { $('#bilan').hidden = true; charger(labId); });
-    $('#terminer').addEventListener('click', function () { bilan(); if (window.Seance) Seance.quiz(labId, $('#bilan-corps')); }); $('#bilan-ok').addEventListener('click', function () { $('#bilan').hidden = true; });
+    var bilanCompteRenduEnvoye = false;
+    $('#terminer').addEventListener('click', function () {
+      bilan();
+      bilanCompteRenduEnvoye = false;
+      var bilanOk = $('#bilan-ok');
+      if (bilanOk) {
+        bilanOk.textContent = 'Voir mon compte rendu';
+        bilanOk.onclick = function () {
+          if (!bilanCompteRenduEnvoye && window.EduLabDemo && window.EduLabDemo.quizTermine) {
+            bilanCompteRenduEnvoye = true;
+            window.EduLabDemo.quizTermine();
+          }
+        };
+      }
+      try {
+        if (window.Seance) Seance.quiz(labId, $('#bilan-corps'));
+      } catch (e) {
+        if (window.console) console.error('Erreur quiz:', e);
+      }
+    });
+    $('#bilan-ok').addEventListener('click', function () { $('#bilan').hidden = true; });
     $('#feuille-ok').addEventListener('click', function () { $('#feuille').hidden = true; });
     $('#agrandir').addEventListener('click', function () { var s = $('#scene'); s.classList.toggle('zoom'); $('#agrandir').textContent = s.classList.contains('zoom') ? 'Fermer' : 'Plein écran'; setTimeout(function () { if (L3) L3.resize(); }, 30); rendre(); });
     var h = decodeURIComponent((location.hash || '').replace(/^#\/?/, '')); liste(); if (TITRES[h]) charger(h);
     window.addEventListener('hashchange', function () { var i = decodeURIComponent((location.hash || '').replace(/^#\/?/, '')); if (TITRES[i] && i !== labId) charger(i); });
   }
-  window.EduLabDemo = { lab3: function () { return lab3; }, elec: function () { return elec; }, dosage: function () { return dosage; }, banc: function () { return banc && banc.modele; }, l3: function () { return L3; }, charger: charger, faire: faire, avancer: avancer, vue: function () { return vue; }, journal: function () { return journal; } };
+  window.EduLabDemo = { lab3: function () { return lab3; }, elec: function () { return elec; }, dosage: function () { return dosage; }, banc: function () { return banc && banc.modele; }, l3: function () { return L3; }, charger: charger, faire: faire, avancer: avancer, vue: function () { return vue; }, journal: function () { return journal; }, terminerCoteParent: terminerCoteParent, quizTermine: quizTermine };
   init();
 }());

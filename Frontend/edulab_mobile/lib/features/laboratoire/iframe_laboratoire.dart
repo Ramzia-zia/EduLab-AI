@@ -48,6 +48,7 @@ class _IframeLaboratoireState extends ConsumerState<IframeLaboratoire> {
   late final ServiceAssistant _serviceAssistant;
   web.HTMLIFrameElement? _iframe;
   Future<void> _fileMessages = Future.value();
+  Future<void>? _enregistrementEnCours;
   final Map<String, _TentativeSimulation> _tentatives = {};
   String? _erreur;
 
@@ -191,16 +192,27 @@ class _IframeLaboratoireState extends ConsumerState<IframeLaboratoire> {
         throw const FormatException('Compte rendu de simulation mal formé.');
       }
       final score = message['score'];
-      await depot.terminerTentative(
-        id: tentative.id,
+      final attendreQuiz = message['attendreQuiz'] == true;
+      
+      _enregistrementEnCours = _enregistrerTentative(
+        tentative: tentative,
         fin: _date(message['fin_le']),
-        statut: 'terminee',
         score: score is num ? score.round() : null,
         resultat: resultat.cast<String, dynamic>(),
+        attendreQuiz: attendreQuiz,
       );
-      tentative.terminee = true;
-      await ref.read(serviceSyncProvider).envoyerTout();
-      if (mounted) {
+      
+      await _enregistrementEnCours;
+      return;
+    }
+
+    if (type == 'quiz_termine') {
+      // Attendre la fin de l'enregistrement si en cours
+      if (_enregistrementEnCours != null) {
+        await _enregistrementEnCours;
+      }
+      
+      if (mounted && tentative.terminee) {
         ref.invalidate(resumesProvider);
         widget.onComplete(tentative.id);
       }
@@ -208,6 +220,30 @@ class _IframeLaboratoireState extends ConsumerState<IframeLaboratoire> {
     }
 
     throw FormatException('Type de message de simulation inconnu : $type');
+  }
+
+  Future<void> _enregistrerTentative({
+    required _TentativeSimulation tentative,
+    required DateTime fin,
+    required int? score,
+    required Map<String, dynamic> resultat,
+    required bool attendreQuiz,
+  }) async {
+    final depot = ref.read(depotLocalProvider);
+    await depot.terminerTentative(
+      id: tentative.id,
+      fin: fin,
+      statut: 'terminee',
+      score: score,
+      resultat: resultat,
+    );
+    tentative.terminee = true;
+    await ref.read(serviceSyncProvider).envoyerTout();
+    
+    if (mounted && !attendreQuiz) {
+      ref.invalidate(resumesProvider);
+      widget.onComplete(tentative.id);
+    }
   }
 
   Future<void> _traiterAssistantPing(Map<String, dynamic> message) async {

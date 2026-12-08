@@ -400,12 +400,42 @@
     var std = QUIZ[id]; termine = true;
     zone.appendChild(el('h3', { texte: 'Quiz' }));
     var boite = el('div', { 'class': 'quiz' }); zone.appendChild(boite);
+    function confirmer(message, siOui, siNon) {
+      while (boite.firstChild) boite.removeChild(boite.firstChild);
+      boite.appendChild(el('p', { texte: message }));
+      var btnOui = el('button', { type: 'button', 'class': 'prim', texte: 'Oui, je confirme' });
+      var btnNon = el('button', { type: 'button', 'class': 'sec', texte: 'Non, annuler' });
+      btnOui.addEventListener('click', siOui);
+      btnNon.addEventListener('click', siNon);
+      var btns = el('div', { style: 'display: flex; gap: 8px; margin-top: 12px;' });
+      btns.appendChild(btnOui); btns.appendChild(btnNon);
+      boite.appendChild(btns);
+    }
     function lancer(qs, perso) {
       var i = 0, bon = 0;
+      var etatSauve = null;
+      function sauverEtat() {
+        etatSauve = boite.cloneNode(true);
+      }
+      function restaurerEtat() {
+        while (boite.firstChild) boite.removeChild(boite.firstChild);
+        if (etatSauve) {
+          while (etatSauve.firstChild) {
+            boite.appendChild(etatSauve.firstChild);
+          }
+        }
+      }
       function question() {
         while (boite.firstChild) boite.removeChild(boite.firstChild);
         if (i >= qs.length) {
           boite.appendChild(el('div', { 'class': 'score' }, [el('b', { texte: bon + ' / ' + qs.length }), el('div', {}, [el('b', { texte: 'Résultat du quiz' }), el('div', { 'class': 'petit', texte: 'Relis les explications des questions manquées.' })])]));
+          var btnCompteRendu = el('button', { type: 'button', 'class': 'prim', texte: 'Voir mon compte rendu' });
+          btnCompteRendu.addEventListener('click', function () {
+            if (window.EduLabDemo && window.EduLabDemo.quizTermine) {
+              window.EduLabDemo.quizTermine();
+            }
+          });
+          boite.appendChild(btnCompteRendu);
           return;
         }
         var Q = qs[i], retour = el('div'), fini = false;
@@ -424,6 +454,16 @@
           liste.appendChild(b);
         });
         boite.appendChild(liste); boite.appendChild(retour);
+        var passer = el('button', { type: 'button', 'class': 'sec', texte: 'Passer le quiz', style: 'margin-top: 16px;' });
+        passer.addEventListener('click', function () {
+          sauverEtat();
+          confirmer('Es-tu sûr de vouloir terminer sans finir le quiz ?', function () {
+            if (window.EduLabDemo && window.EduLabDemo.quizTermine) {
+              window.EduLabDemo.quizTermine();
+            }
+          }, restaurerEtat);
+        });
+        boite.appendChild(passer);
       }
       question();
     }
@@ -434,15 +474,61 @@
         var b = el('button', { type: 'button', 'class': 'prim', texte: 'Quiz sur ma séance (assistant IA)' });
         b.addEventListener('click', function () {
           while (boite.firstChild) boite.removeChild(boite.firstChild);
-          boite.appendChild(el('p', { 'class': 'petit', texte: 'L\'assistant prépare des questions d\'après ce que tu as fait...' }));
-          AssistantIA.genererQuiz(function (qs, err) { if (qs) lancer(qs, true); else choix('Le quiz personnalisé n\'est pas disponible pour le moment. Tu peux faire le quiz standard.'); });
+          var annule = false;
+          var chargement = el('p', { 'class': 'petit', texte: 'L\'assistant prépare des questions d\'après ce que tu as fait...' });
+          boite.appendChild(chargement);
+          var passer = el('button', { type: 'button', 'class': 'sec', texte: 'Passer au quiz standard', style: 'margin-top: 12px;' });
+          passer.addEventListener('click', function () {
+            annule = true;
+            choix('Tu peux faire le quiz standard.');
+          });
+          boite.appendChild(passer);
+          var timeoutId = setTimeout(function () {
+            chargement.textContent = 'L\'assistant prend du temps (le service peut avoir été en veille). Attends encore ou passe au quiz standard.';
+          }, 70000);
+          AssistantIA.genererQuiz(function (qs, err) {
+            clearTimeout(timeoutId);
+            if (annule) return;
+            if (qs) {
+              lancer(qs, true);
+            } else {
+              var msgErreur = err === 'indisponible' ? 'L\'assistant n\'est pas disponible pour le moment.'
+                : err === 'erreur' ? 'L\'assistant n\'a pas pu générer de quiz.'
+                : err === 'invalide' ? 'L\'assistant a généré un quiz invalide.'
+                : 'Le quiz personnalisé n\'est pas disponible pour le moment.';
+              choix(msgErreur + ' Tu peux faire le quiz standard.');
+            }
+          });
         });
         boite.appendChild(b);
       }
       var c = el('button', { type: 'button', 'class': window.AssistantIA && AssistantIA.pret() ? 'sec' : 'prim', texte: 'Quiz standard (5 questions)' });
       c.addEventListener('click', function () { lancer(std, false); }); boite.appendChild(c);
+      var passer = el('button', { type: 'button', 'class': 'sec', texte: 'Terminer sans quiz', style: 'margin-top: 12px;' });
+      passer.addEventListener('click', function () {
+        var etatChoix = boite.cloneNode(true);
+        confirmer('Es-tu sûr de vouloir terminer sans faire de quiz ?', function () {
+          if (window.EduLabDemo && window.EduLabDemo.quizTermine) {
+            window.EduLabDemo.quizTermine();
+          }
+        }, function () {
+          while (boite.firstChild) boite.removeChild(boite.firstChild);
+          while (etatChoix.firstChild) boite.appendChild(etatChoix.firstChild);
+        });
+      });
+      boite.appendChild(passer);
     }
-    if (!std) return;
+    if (!std) {
+      boite.appendChild(el('p', { 'class': 'petit', texte: 'Aucun quiz n\'est disponible pour cette expérience.' }));
+      var continuer = el('button', { type: 'button', 'class': 'prim', texte: 'Terminer' });
+      continuer.addEventListener('click', function () {
+        if (window.EduLabDemo && window.EduLabDemo.quizTermine) {
+          window.EduLabDemo.quizTermine();
+        }
+      });
+      boite.appendChild(continuer);
+      return;
+    }
     choix('');
   }
 

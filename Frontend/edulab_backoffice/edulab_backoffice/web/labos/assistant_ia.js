@@ -72,7 +72,7 @@
     return code === 'delai' ? 'L\'assistant met trop de temps à répondre. Réessaie dans un instant.'
       : code === 'limite_depassee' ? 'Trop de questions en peu de temps. Attends une minute.'
       : code === 'session_expiree' ? 'Ta session a expiré. Reconnecte-toi pour utiliser l\'assistant.'
-      : 'L\'assistant n\'est pas disponible pour le moment.';
+      : 'L\'assistant n\'est pas disponible pour le moment.' + (code ? ' (code : ' + String(code).slice(0, 40) + ')' : '');
   }
 
   function demander(message, mode, fin) {
