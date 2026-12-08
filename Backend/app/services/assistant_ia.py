@@ -62,7 +62,26 @@ class FournisseurGemini:
                     if texte:
                         break
         except httpx.HTTPStatusError as exc:
-            logger.warning("Assistant IA echec HTTP: code=%s categorie=cle_ou_modele", exc.response.status_code)
+            # Journaliser les détails de l'erreur Google (tronqués pour sécurité)
+            try:
+                erreur_google = exc.response.json() if exc.response.text else {}
+                erreur_obj = erreur_google.get("error", {}) if isinstance(erreur_google, dict) else {}
+                status_detail = str(erreur_obj.get("status", ""))[:300]
+                message_detail = str(erreur_obj.get("message", ""))[:300]
+                if status_detail or message_detail:
+                    logger.warning(
+                        "Assistant IA erreur Google: code=%s status=%s message=%s",
+                        exc.response.status_code,
+                        status_detail,
+                        message_detail,
+                    )
+            except Exception:
+                pass
+            # Classifier l'erreur
+            if exc.response.status_code == 400:
+                logger.warning("Assistant IA echec HTTP: code=400 categorie=requete_invalide")
+            else:
+                logger.warning("Assistant IA echec HTTP: code=%s categorie=cle_ou_modele", exc.response.status_code)
             raise ErreurApi(503, "assistant_indisponible", "L'assistant ne répond pas pour le moment.") from exc
         except httpx.TimeoutException as exc:
             logger.warning("Assistant IA echec: categorie=delai")
