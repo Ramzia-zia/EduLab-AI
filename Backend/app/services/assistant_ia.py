@@ -223,7 +223,7 @@ async def generer_quiz(
     
     # Première tentative
     try:
-        texte = await fournisseur.repondre(prompt, [])
+        texte = await fournisseur.repondre(prompt, [{"role": "user", "content": "G\u00e9n\u00e8re le quiz demand\u00e9 dans les consignes."}])
         quiz_data = _valider_quiz_json(texte, demande.nombre)
         return QuizReponse(questions=quiz_data)
     except (json.JSONDecodeError, ValueError, KeyError) as exc:
@@ -232,7 +232,7 @@ async def generer_quiz(
     
     # Deuxième tentative
     try:
-        texte = await fournisseur.repondre(prompt, [])
+        texte = await fournisseur.repondre(prompt, [{"role": "user", "content": "G\u00e9n\u00e8re le quiz demand\u00e9 dans les consignes."}])
         quiz_data = _valider_quiz_json(texte, demande.nombre)
         return QuizReponse(questions=quiz_data)
     except (json.JSONDecodeError, ValueError, KeyError) as exc:
