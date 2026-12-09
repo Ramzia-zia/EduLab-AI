@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import 'package:web/web.dart' as web;
 
 import '../../core/api_provisoire/modeles.dart';
+import '../../core/calcul_score.dart';
 import '../../core/fournisseurs.dart';
 import '../experiences/etat_experiences.dart';
 import 'service_assistant.dart';
@@ -234,7 +235,7 @@ class _IframeLaboratoireState extends ConsumerState<IframeLaboratoire> {
       id: tentative.id,
       fin: fin,
       statut: 'terminee',
-      score: score,
+      score: scoreFinal(score, resultat['mesures']),
       resultat: resultat,
     );
     tentative.terminee = true;

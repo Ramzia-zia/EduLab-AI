@@ -235,6 +235,26 @@ class _Corps extends StatelessWidget {
             const SizedBox(height: Espace.x1),
             Text(_libelle(tentative.statut),
                 style: theme.textTheme.bodySmall),
+            if (tentative.score != null) ...[
+              const SizedBox(height: Espace.x1),
+              Row(
+                children: [
+                  Icon(
+                    tentative.score! >= 70 ? Icons.check_circle : Icons.info,
+                    size: 20,
+                    color: tentative.score! >= 70 ? Couleurs.vert : Couleurs.orange,
+                  ),
+                  const SizedBox(width: Espace.x1),
+                  Text(
+                    'Score de précision : ${tentative.score}%',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: tentative.score! >= 70 ? Couleurs.vert : Couleurs.orange,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: Espace.x3),
             Carte(
               child: Column(
