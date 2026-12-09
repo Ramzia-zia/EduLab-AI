@@ -60,20 +60,29 @@ class EcranTableauMinistere extends ConsumerWidget {
         Rangee2(
           gauche: Panneau(
             titre: 'Score moyen par matière',
-            enfant: d.par_matiere.isEmpty
-                ? const Text(
-                    'Pas encore de données. Les graphiques apparaîtront quand des élèves auront terminé des expériences.',
-                    style: TextStyle(color: Couleurs.texteDiscret),
-                  )
-                : GraphiqueBarres(
-                    parts: [
-                      for (final item in d.par_matiere)
-                        PartRegion(
-                          nom: item.matiere,
-                          pourcentage: item.score_moyen ?? 0,
-                        ),
-                    ],
-                  ),
+            enfant: () {
+              // Filtrer les matières avec un score disponible
+              final matieresAvecScore = d.par_matiere
+                  .where((item) => item.score_moyen != null)
+                  .toList();
+              
+              if (matieresAvecScore.isEmpty) {
+                return const Text(
+                  'Pas encore de données. Les graphiques apparaîtront quand des élèves auront terminé des expériences.',
+                  style: TextStyle(color: Couleurs.texteDiscret),
+                );
+              }
+              
+              return GraphiqueBarres(
+                parts: [
+                  for (final item in matieresAvecScore)
+                    PartRegion(
+                      nom: item.matiere,
+                      pourcentage: item.score_moyen!,
+                    ),
+                ],
+              );
+            }(),
           ),
           droite: Panneau(
             titre: 'Par matière',
