@@ -254,6 +254,10 @@ class _Corps extends StatelessWidget {
                   ),
                 ],
               ),
+                        ] else ...[
+              const SizedBox(height: Espace.x1),
+              Text('Score de précision : Non disponible',
+                  style: theme.textTheme.bodySmall),
             ],
             const SizedBox(height: Espace.x3),
             Carte(
